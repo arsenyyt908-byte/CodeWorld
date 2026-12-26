@@ -1,3 +1,10 @@
+# CodeWorld 1.1.0 Stable
+
+- Search and filter files with the Languages panel. Lua and Luau are separate categories.
+- Recognize 863 catalog entries by filename or extension, using linguist-languages 9.6.0.
+- Draw common Lua and Luau require links in local projects. Dynamic calls and custom module mappings may be missed.
+- Tested against lua/lua and luau-lang/luau and a mixed local project.
+
 # CodeWorld 1.0.0 Stable
 
 The first stable local distribution is a single HTML file for desktop Chrome and Edge. Open CodeWorld.html directly in a browser. No server, installer, account or access token is needed.

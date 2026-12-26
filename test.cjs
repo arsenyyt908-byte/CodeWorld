@@ -187,6 +187,18 @@ async function test() {
     await p.waitForTimeout(1100);
     assert.equal(await p.innerText("h1"), "fixture");
     assert((await p.isHidden("#watch")) && (await p.isHidden("#history")));
+    await p.setInputFiles("#files", path.resolve("fixture-lua"));
+    await wait("#stats", "2 imports");
+    await p.click("#languages");
+    await p.fill("#search", "luau");
+    await wait("#list", "Luau");
+    await p.click('#projectTypes button:has-text("Luau")');
+    await wait("#stats", "2 files");
+    await wait("#legend", "Luau");
+    await p.click("#languages");
+    await p.click('#projectTypes button:has-text("All")');
+    await wait("#stats", "4 files");
+    console.log("PASS Lua, Luau, import links, search and language filter");
     await p.setViewportSize({ width: 390, height: 844 });
     await p.click("#reset");
     assert(

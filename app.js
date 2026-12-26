@@ -1,3 +1,4 @@
+import { catalog, language } from "./language.mjs";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import demo from "./demo.json";
@@ -129,7 +130,7 @@ let scene,
   source,
   hover = -1;
 const group = (f) => (f.path.includes("/") ? f.path.split("/")[0] : "");
-const kind = (f) => f.path.split("/").pop().split(".").pop().toLowerCase();
+const kind = (f) => f.language;
 function layout(files) {
   const districts = groupBy(files, group),
     blocks = [...districts].sort((a, b) => b[1].length - a[1].length);
@@ -224,10 +225,11 @@ function build() {
     .map((a) => a[0]);
   const legend = $("#legend");
   legend.replaceChildren();
-  for (let [i, t] of [...types, "other"].entries()) {
+  if (groupBy(items, kind).size > 5) types.push("Other");
+  for (let [i, t] of types.entries()) {
     const el = document.createElement("span");
     el.style.setProperty("--c", "#" + palette[i]);
-    el.textContent = t.toUpperCase().slice(0, 16);
+    el.textContent = t;
     legend.append(el);
   }
   const g = box.clone(),
@@ -372,10 +374,13 @@ function center() {
   ctrl.update();
 }
 function load(city) {
+  if ($("#catalog").open) $("#catalog").close();
   if (city.local) $("#url").value = "";
   activeCity = city;
   repo = city.name;
+  for (const f of city.files) f.language = language(f.path) || "Other files";
   source = city.files;
+  $("#languages").textContent = "Languages";
   ref = city.ref || "HEAD";
   local = !!city.local;
   build();
@@ -408,7 +413,7 @@ function inspect(e) {
   hover = hit(e);
   tip.hidden = hover < 0;
   if (hover >= 0) {
-    tip.textContent = items[hover].path;
+    tip.textContent = items[hover].path + " · " + kind(items[hover]);
     tip.style.left =
       Math.max(0, Math.min(innerWidth - 310, e.clientX + 15)) + "px";
     tip.style.top = Math.min(innerHeight - 60, e.clientY + 15) + "px";
@@ -428,6 +433,8 @@ canvas.onclick = (e) => {
   p.textContent =
     f.path +
     "\n" +
+    kind(f) +
+    " · " +
     f.size.toLocaleString() +
     " bytes" +
     (local ? " · " + f.lines + " lines" : "");
@@ -669,7 +676,8 @@ $("#files").onchange = (e) => {
   });
 };
 function poll() {
-  if (!watching || pending || local || document.hidden) return;
+  if ($("#catalog").open || !watching || pending || local || document.hidden)
+    return;
   run(
     "Checking for updates…",
     async (signal) => {
@@ -696,6 +704,70 @@ live.onclick = () => {
   }
 };
 setInterval(poll, 120000);
+const dialog = $("#catalog"),
+  search = $("#search");
+function listLanguages() {
+  const query = search.value.trim().toLowerCase();
+  const results = catalog.filter(([name, type, extensions, names]) =>
+    [name, ...extensions, ...names].some((t) =>
+      t.toLowerCase().includes(query),
+    ),
+  );
+  $("#summary").textContent =
+    results.length +
+    " of " +
+    catalog.length +
+    " catalog entries · by filename and extension";
+  const rows = results.map(([name, type, extensions, names]) => {
+    const row = document.createElement("div"),
+      label = document.createElement("strong"),
+      suffix = document.createElement("span");
+    label.textContent = name;
+    label.title = type;
+    suffix.textContent = [...extensions, ...names].join(", ");
+    row.append(label, suffix);
+    return row;
+  });
+  $("#list").replaceChildren(...rows);
+  $("#list").scrollTop = 0;
+}
+function showTypes() {
+  const counts = [...groupBy(activeCity.files, kind)].sort(
+    (a, b) => b[1].length - a[1].length,
+  );
+  $("#projectTypes").replaceChildren(
+    ...[["All", activeCity.files], ...counts].map(([name, files]) => {
+      const btn = document.createElement("button");
+      btn.textContent = name + " · " + files.length;
+      btn.setAttribute(
+        "aria-pressed",
+        String(
+          source === activeCity.files
+            ? files === activeCity.files
+            : kind(source[0]) === name && files !== activeCity.files,
+        ),
+      );
+      btn.onclick = () => {
+        source = files;
+        $("#languages").textContent =
+          source === activeCity.files ? "Languages" : "Languages · " + name;
+        dialog.close();
+        build();
+      };
+      return btn;
+    }),
+  );
+}
+$("#languages").onclick = () => {
+  search.value = "";
+  showTypes();
+  listLanguages();
+  dialog.showModal();
+  search.focus();
+};
+search.oninput = listLanguages;
+$("#closeLanguages").onclick = () => dialog.close();
+
 window.onresize();
 load({
   name: "expressjs/express",

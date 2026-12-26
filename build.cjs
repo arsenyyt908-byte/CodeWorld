@@ -14,6 +14,13 @@ const html =
     .replace("/*bundle*/", () => code.replaceAll("</script", "<\\/script")) +
   "<!--" +
   fs.readFileSync("node_modules/three/LICENSE", "utf8") +
+  "\n" +
+  fs.readFileSync("node_modules/linguist-languages/LICENSE", "utf8") +
+  "\n" +
+  fs.readFileSync(
+    "node_modules/linguist-languages/ThirdPartyNoticeText.txt",
+    "utf8",
+  ) +
   "-->";
 for (const path of ["dist/index.html", "CodeWorld.html"])
   fs.writeFileSync(path, html);

@@ -98,3 +98,55 @@ test("skip heavy, unreadable and generated files, handle repeat cancellation", a
     { name: "AbortError" },
   );
 });
+
+import { language, catalog } from "./language.mjs";
+test("recognize common and specialist languages by path", () => {
+  assert(catalog.length >= 860);
+  for (const [name, expected] of Object.entries({
+    "main.server.luau": "Luau",
+    "a.LUA": "Lua",
+    "a.cpp": "C++",
+    "a.hpp": "C++",
+    "a.cs": "C#",
+    "a.rs": "Rust",
+    "a.gd": "GDScript",
+    "s/a.java": "Java",
+    Dockerfile: "Dockerfile",
+    "CMakeLists.txt": "CMake",
+    "src/user.ts": "TypeScript",
+    "a.kt": "Kotlin",
+    "a.py": "Python",
+    "a.png": null,
+  })) {
+    assert.equal(language(name), expected, name);
+  }
+});
+test("Lua and Luau module links with comments and init files", () => {
+  const paths = new Map([
+    ["foo/bar/init.lua", 1],
+    ["src/lib.luau", 2],
+    ["src/Tools/init.luau", 3],
+  ]);
+  assert.deepEqual(
+    readSource(
+      "main.lua",
+      123,
+      '-- require("notreal")\nlocal x = require "foo.bar"',
+    ).deps,
+    ["foo.bar"],
+  );
+  assert.equal(resolveImport(paths, "main.lua", "foo.bar"), 1);
+  const deps = readSource(
+    "src/main.server.luau",
+    123,
+    'local x = require(script.Parent.Tools)\nlocal y = require("./lib")',
+  ).deps;
+  assert.deepEqual(
+    deps.map((spec) => resolveImport(paths, "src/main.server.luau", spec)),
+    [3, 2],
+  );
+  assert.equal(
+    resolveImport(paths, "src/Tools/init.luau", "@script:script.Parent.lib"),
+    2,
+  );
+});

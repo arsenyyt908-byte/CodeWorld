@@ -1,3 +1,4 @@
+import { language, luaDeps, luaTarget } from "./language.mjs";
 export const MAX_FILES = 3500;
 export const MAX_LINKS = 430;
 export function repository(value) {
@@ -75,8 +76,6 @@ export function groupBy(files, key) {
 }
 
 const skip = /(^|\/)(node_modules|\.git|dist|build|vendor|\.venv)\//;
-const supported =
-  /\.(jsx?|tsx?|mjs|cjs|css|html|vue|py|rs|go|java|cs|cpp|c|h|rb|php|md|json|kt|swift)$/i;
 export function readSource(path, size, text) {
   let lines = 0;
   if (text) {
@@ -86,8 +85,8 @@ export function readSource(path, size, text) {
         lines++;
     if (/[\r\n]$/.test(text)) lines--;
   }
-  const deps = new Set();
-  if (/\.(jsx?|tsx?|mjs|cjs|vue)$/i.test(path)) {
+  const deps = /\.luau?$/i.test(path) ? luaDeps(text) : new Set();
+  if (/\.(jsx?|tsx?|mjs|cjs|mts|cts|svelte|vue)$/i.test(path)) {
     for (const match of text.matchAll(
       /\b(?:from\s*|import\s*(?:\(\s*)?|require\s*\(\s*)['"](\.\.?\/[^'"\r\n]{1,512})['"]/g,
     )) {
@@ -104,7 +103,7 @@ export async function indexFolder(files, signal, progress) {
     skipped = 0;
   for (const file of files) {
     const path = file.webkitRelativePath.split("/").slice(1).join("/");
-    if (!path || skip.test(path) || !supported.test(path)) continue;
+    if (!path || skip.test(path) || !language(path)) continue;
     if (file.size >= 500000) {
       skipped++;
       continue;
@@ -123,7 +122,12 @@ export async function indexFolder(files, signal, progress) {
     const batch = await Promise.all(
       selected.slice(i, i + 8).map(async ({ file, path }) => {
         try {
-          return readSource(path, file.size, await file.text());
+          const text = await file.text();
+          if (text.includes("\0")) {
+            skipped++;
+            return null;
+          }
+          return readSource(path, file.size, text);
         } catch {
           skipped++;
           return null;
@@ -146,6 +150,7 @@ export async function indexFolder(files, signal, progress) {
 }
 
 export function resolveImport(paths, from, spec) {
+  if (/\.luau?$/i.test(from)) return luaTarget(paths, from, spec);
   const parts = from.split("/");
   parts.pop();
   for (const item of spec.split(/[?#]/, 1)[0].split("/")) {
