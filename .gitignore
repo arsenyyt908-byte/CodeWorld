@@ -1,6 +1,8 @@
 node_modules/
 dist/
 *.zip
+CodeWorld.html
+release/
 sample.json
 extra.txt
 

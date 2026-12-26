@@ -1,0 +1,20 @@
+# CodeWorld 1.0.0 Stable
+
+The first stable local distribution is a single HTML file for desktop Chrome and Edge. Open CodeWorld.html directly in a browser. No server, installer, account or access token is needed.
+
+## Changes
+
+- Cancel long operations and open another project without waiting for outdated responses.
+- Keep the existing scene if a request fails. Handle network timeouts, missing repositories and unavailable revisions.
+- Fit the overview to tower bounds and viewport dimensions. Keep zoom and file selection when switching themes.
+- Use one instanced mesh for all district platforms. Skip redrawing the scene while the camera is still.
+- Index local files in batches, resolve relative imports and report partial results. Hide remote controls in local mode.
+- Export PNG asynchronously and display a fallback when WebGL 2 is unavailable.
+
+## Verification
+
+The local release passed five data tests and automated browser scenarios on Windows with Chrome 159.0.8154.113 and Edge 159.0.4402.78. Both browsers loaded expressjs/express from the public API and opened a historical revision. Controlled browser fixtures cover failed and cancelled requests, manual Live refresh, a 3,501-file input, repeat folder selection and switching to local files during a pending request. Other checks cover wheel zoom, tower selection, theme changes, flight controls, PNG output and a 390 × 844 viewport.
+
+## Known limits
+
+Desktop browsers with WebGL 2 are the target. The narrow layout was exercised using a simulated viewport. Physical phones and other browsers remain untested. The viewer displays up to 3,500 files and 430 relative import links. Commit history covers the latest 20 entries. GitHub availability and anonymous API limits can affect remote views. Local import detection is heuristic.

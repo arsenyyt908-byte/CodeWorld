@@ -1,18 +1,51 @@
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import demo from "./demo.json";
+import {
+  MAX_LINKS,
+  groupBy,
+  repository,
+  parseTree,
+  indexFolder,
+  api,
+  resolveImport,
+} from "./data.mjs";
 const $ = (s) => document.querySelector(s),
   note = (t) => ($("#note").textContent = t);
-const renderer = new T.WebGLRenderer({
-  alpha: true,
-  antialias: true,
-  preserveDrawingBuffer: true,
-});
+let atOverview = true;
+let dirty = true,
+  contextLost = false;
+const invalidate = () => {
+  dirty = true;
+};
+let renderer;
+try {
+  renderer = new T.WebGLRenderer({
+    alpha: true,
+    antialias: true,
+    preserveDrawingBuffer: true,
+  });
+} catch (error) {
+  $("#fallback").hidden = false;
+  throw error;
+}
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 const canvas = renderer.domElement;
 document.body.append(canvas);
+canvas.addEventListener("webglcontextlost", (e) => {
+  e.preventDefault();
+  contextLost = true;
+  note("Graphics paused. Waiting for WebGL to recover…");
+});
+canvas.addEventListener("webglcontextrestored", () => {
+  contextLost = false;
+  invalidate();
+  note("");
+});
+
 const camera = new T.PerspectiveCamera(40, 1, 0.05, 3000),
   ctrl = new OrbitControls(camera, canvas);
+ctrl.addEventListener("change", invalidate);
 ctrl.maxPolarAngle = 1.49;
 ctrl.enableDamping = true;
 ctrl.minDistance = 1.2;
@@ -20,6 +53,7 @@ let zoomGoal = null,
   focusGoal = null;
 const offset = new T.Vector3();
 ctrl.addEventListener("start", () => {
+  atOverview = false;
   zoomGoal = focusGoal = null;
 });
 // Intercept wheel input before OrbitControls applies an instantaneous dolly.
@@ -28,6 +62,7 @@ canvas.addEventListener(
   "wheel",
   (event) => {
     if (!ctrl.enabled) return;
+    atOverview = false;
     event.preventDefault();
     event.stopImmediatePropagation();
     const unit =
@@ -50,6 +85,7 @@ canvas.addEventListener(
 
 function glide(dt) {
   if (zoomGoal === null && !focusGoal) return;
+  invalidate();
   offset.subVectors(camera.position, ctrl.target);
   if (focusGoal) {
     ctrl.target.lerp(focusGoal, 1 - Math.exp(-10 * dt));
@@ -68,11 +104,14 @@ function glide(dt) {
   camera.position.copy(ctrl.target).add(offset);
 }
 window.onresize = () => {
+  if (!innerWidth || !innerHeight) return;
   renderer.setSize(innerWidth, innerHeight);
+  invalidate();
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
+  if (items && atOverview && ctrl.enabled && !ctrl.autoRotate) center();
+  else fitOnResize();
 };
-onresize();
 const palettes = [
   ["56f9ee", "bd88ff", "ff8893", "77baff", "ffce64", "77ffa8"],
   ["dcffff", "7dbbff", "b9ffbf", "8cffe9", "ffc285", "d3ccff"],
@@ -86,14 +125,13 @@ let scene,
   ref,
   local,
   span,
-  chosen,
-  epoch = 0,
+  activeCity,
   source,
   hover = -1;
-const group = (f) => (f.path.includes("/") ? f.path.split("/")[0] : "root");
+const group = (f) => (f.path.includes("/") ? f.path.split("/")[0] : "");
 const kind = (f) => f.path.split("/").pop().split(".").pop().toLowerCase();
 function layout(files) {
-  const districts = Map.groupBy(files, group),
+  const districts = groupBy(files, group),
     blocks = [...districts].sort((a, b) => b[1].length - a[1].length);
   const n = Math.ceil(Math.sqrt(blocks.length)),
     rows = [];
@@ -116,7 +154,7 @@ function layout(files) {
   }
   let depth = rows.reduce((a, b) => a + b.d, 0),
     z = -depth / 2;
-  span = Math.max(depth, ...rows.map((r) => r.w), 14);
+  span = Math.max(depth, ...rows.map((r) => r.w), 5.5);
   for (const row of rows) {
     let x = -row.w / 2;
     for (const b of row.line) {
@@ -143,30 +181,44 @@ function layout(files) {
   }
 }
 const box = new T.BoxGeometry(),
-  mats = new Map();
+  districts = [];
 function slab(x, y, z, w, h, d, color) {
-  if (!mats.has(color)) mats.set(color, new T.MeshBasicMaterial({ color }));
-  const obj = new T.Mesh(box, mats.get(color));
-  obj.scale.set(w, h, d);
-  obj.position.set(x, y, z);
-  scene.add(obj);
+  districts.push({
+    matrix: new T.Matrix4().makeScale(w, h, d).setPosition(x, y, z),
+    color,
+  });
+}
+function drawDistricts() {
+  const bases = new T.InstancedMesh(
+    box,
+    new T.MeshBasicMaterial(),
+    districts.length,
+  );
+  districts.forEach(({ matrix, color }, i) => {
+    bases.setMatrixAt(i, matrix);
+    bases.setColorAt(i, new T.Color(color));
+  });
+  scene.add(bases);
+  districts.length = 0;
 }
 function build() {
   if (scene) {
     scene.traverse((o) => {
       if (o.geometry !== box) o.geometry?.dispose();
-      if (![...mats.values()].includes(o.material)) o.material?.dispose();
+      o.material?.dispose();
       if (o.isInstancedMesh) o.dispose();
     });
   }
   scene = new T.Scene();
-  items = source.slice(0, 3500);
-  chosen = null;
+  items = source;
+  tip.hidden = true;
+  down = null;
   hover = -1;
   $("#detail").hidden = true;
   layout(items);
+  drawDistricts();
   let palette = palettes[$("#theme").selectedIndex];
-  let types = [...Map.groupBy(items, kind)]
+  let types = [...groupBy(items, kind)]
     .sort((a, b) => b[1].length - a[1].length)
     .slice(0, 5)
     .map((a) => a[0]);
@@ -200,6 +252,7 @@ function build() {
   );
   items.forEach((f, i) => {
     let k = types.indexOf(kind(f));
+    f.paletteIndex = k < 0 ? 5 : k;
     f.color = new T.Color("#" + palette[k < 0 ? 5 : k]);
     colors.push(...f.color);
     heights.push(f.h);
@@ -224,18 +277,9 @@ function build() {
     links = [];
   for (const f of items)
     for (const spec of f.deps || []) {
-      let path;
-      try {
-        path = decodeURIComponent(
-          new URL(spec, "https://local/" + f.path).pathname.slice(1),
-        );
-      } catch {
-        continue;
-      }
-      let dest = ["", ".js", ".ts", ".tsx", ".jsx", "/index.js", "/index.ts"]
-        .map((ext) => paths.get(path + ext))
-        .find(Boolean);
-      if (!dest || links.length >= 12000) continue;
+      if (links.length >= MAX_LINKS * 28) break;
+      const dest = resolveImport(paths, f.path, spec);
+      if (!dest || dest === f) continue;
       let a = new T.Vector3(f.x, f.h, f.z),
         b = new T.Vector3(dest.x, dest.h, dest.z),
         m = a.clone().lerp(b, 0.5);
@@ -255,41 +299,87 @@ function build() {
         }),
       ),
     );
+  const { demo: sample, treeId, skipped, partial } = activeCity;
   $("#tag").textContent = local
     ? "LOCAL  /  LINES OF CODE"
-    : "GITHUB  /  " + ref.slice(0, 7);
+    : (sample
+        ? "DEMO  /  TREE "
+        : ref === "HEAD"
+          ? "GITHUB  /  TREE "
+          : "GITHUB  /  COMMIT ") + (ref === "HEAD" ? treeId : ref).slice(0, 7);
   $("h1").textContent = repo;
-  $("#stats").textContent =
-    items.length.toLocaleString("en") +
-    " files  ·  " +
-    Map.groupBy(items, group).size +
-    " districts  ·  " +
-    (local ? links.length / 28 + " imports" : "height by bytes");
-  $("#history").hidden = local;
+  const count = (n, unit) =>
+    n.toLocaleString("en") + " " + unit + (n === 1 ? "" : "s");
+  $("#stats").textContent = [
+    count(items.length, "file"),
+    count(groupBy(items, group).size, "district"),
+    local ? count(links.length / 28, "import") : "height by bytes",
+  ].join("  ·  ");
+  $("#limits").textContent = [
+    partial ? "Partial tree · up to 3,500 files" : "",
+    skipped ? skipped + " skipped" : "",
+    links.length === MAX_LINKS * 28 ? "Link limit reached" : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  $("#history").hidden = $("#watch").hidden = local;
   center();
+}
+function fitOnResize() {
+  if (!span) return;
+  ctrl.maxDistance = Math.max(100, (span * 5) / Math.min(camera.aspect, 1));
+  camera.far = Math.max(3000, ctrl.maxDistance * 2);
+  camera.updateProjectionMatrix();
 }
 function center() {
   zoomGoal = focusGoal = null;
-  ctrl.maxDistance = Math.max(100, (span * 5) / Math.min(camera.aspect, 1));
+  fitOnResize();
+  invalidate();
   if (document.pointerLockElement) document.exitPointerLock();
-  ctrl.target.set(0, span * 0.085, 0);
-  camera.position
-    .set(0.62, 0.59, 0.82)
-    .multiplyScalar(span * Math.max(1, 1.18 / camera.aspect));
+  const tallest = items.reduce((h, f) => Math.max(h, f.h), 0);
+  // Fit all towers into the viewport from the default orbit direction.
+  atOverview = true;
+  ctrl.target.set(0, Math.max(span * 0.085, tallest * 0.42), 0);
+  const direction = new T.Vector3(0.62, 0.505, 0.82).normalize();
+  camera.position.copy(ctrl.target).add(direction);
+  camera.lookAt(ctrl.target);
+  const inverse = camera.quaternion.clone().invert();
+  const corner = new T.Vector3();
+  const tanY = Math.tan(T.MathUtils.degToRad(camera.fov / 2)),
+    tanX = tanY * camera.aspect;
+  let distance = ctrl.minDistance;
+  for (const f of items) {
+    for (let i = 0; i < 8; i++) {
+      corner
+        .set(
+          f.x + (i & 1 ? 0.65 : -0.65),
+          i & 2 ? f.h : 0,
+          f.z + (i & 4 ? 0.65 : -0.65),
+        )
+        .sub(ctrl.target)
+        .applyQuaternion(inverse);
+      distance = Math.max(
+        distance,
+        corner.z +
+          Math.max(
+            Math.abs(corner.x) / (tanX * 0.85),
+            Math.abs(corner.y) / (tanY * 0.74),
+          ),
+      );
+    }
+  }
+  camera.position.copy(ctrl.target).addScaledVector(direction, distance);
   ctrl.update();
 }
-function load(name, files, sha = "", isLocal = false, partial = false) {
-  if (!files.length) throw Error("No supported files");
-  repo = name;
-  source = files;
-  ref = sha;
-  local = isLocal;
+function load(city) {
+  if (city.local) $("#url").value = "";
+  activeCity = city;
+  repo = city.name;
+  source = city.files;
+  ref = city.ref || "HEAD";
+  local = !!city.local;
   build();
-  note(
-    partial || files.length > 3500
-      ? "Partial view · first 3,500 files maximum"
-      : "",
-  );
+  note("");
 }
 const ray = new T.Raycaster(),
   tip = $("#tip");
@@ -305,16 +395,25 @@ function hit(e) {
 }
 let down;
 canvas.onpointerdown = (e) => (down = [e.clientX, e.clientY]);
+let pointer = null;
+canvas.onpointerleave = () => {
+  pointer = null;
+  tip.hidden = true;
+};
 canvas.onpointermove = (e) => {
+  pointer = e;
+};
+function inspect(e) {
   if (document.pointerLockElement || e.buttons) return (tip.hidden = true);
   hover = hit(e);
   tip.hidden = hover < 0;
   if (hover >= 0) {
     tip.textContent = items[hover].path;
-    tip.style.left = Math.min(innerWidth - 310, e.clientX + 15) + "px";
-    tip.style.top = e.clientY + 15 + "px";
+    tip.style.left =
+      Math.max(0, Math.min(innerWidth - 310, e.clientX + 15)) + "px";
+    tip.style.top = Math.min(innerHeight - 60, e.clientY + 15) + "px";
   }
-};
+}
 canvas.onclick = (e) => {
   if (
     !down ||
@@ -346,21 +445,54 @@ canvas.onclick = (e) => {
     a.textContent = "View source ↗";
     p.append(a);
   }
+  atOverview = false;
   focusGoal = new T.Vector3(f.x, f.h * 0.5, f.z);
   zoomGoal = Math.min(ctrl.getDistance(), Math.max(6, f.h * 2.1));
 };
-$("#theme").onchange = build;
+$("#theme").onchange = () => {
+  const palette = palettes[$("#theme").selectedIndex];
+  const hue = mesh.geometry.getAttribute("hue");
+  items.forEach((f, i) => {
+    f.color.set("#" + palette[f.paletteIndex]);
+    hue.setXYZ(i, ...f.color);
+  });
+  hue.needsUpdate = true;
+  $("#legend")
+    .querySelectorAll("span")
+    .forEach((el, i) => el.style.setProperty("--c", "#" + palette[i]));
+  invalidate();
+};
 $("#reset").onclick = center;
-$("#spin").onclick = () => (ctrl.autoRotate = !ctrl.autoRotate);
-$("#fly").onclick = () => canvas.requestPointerLock();
+$("#spin").onclick = () =>
+  $("#spin").setAttribute(
+    "aria-pressed",
+    String((ctrl.autoRotate = !ctrl.autoRotate)),
+  );
+const lockFailed = () =>
+  note(
+    "First-person controls unavailable. Click Explore again or use orbit controls.",
+  );
+document.onpointerlockerror = lockFailed;
+$("#fly").hidden = !canvas.requestPointerLock;
+$("#fly").onclick = async () => {
+  try {
+    await canvas.requestPointerLock();
+  } catch {
+    lockFailed();
+  }
+};
 const keys = new Set();
-window.onkeydown = (e) => keys.add(e.code);
+window.onkeydown = (e) => {
+  if (!ctrl.enabled) keys.add(e.code);
+};
+window.onblur = () => keys.clear();
 window.onkeyup = (e) => keys.delete(e.code);
 document.onpointerlockchange = () => {
   ctrl.enabled = !document.pointerLockElement;
   keys.clear();
   tip.hidden = true;
   if (!ctrl.enabled) {
+    atOverview = false;
     camera.rotation.order = "YXZ";
     note("WASD move · Q/E down/up · Esc exit");
   } else {
@@ -381,12 +513,17 @@ document.onmousemove = (e) => {
 let last = 0;
 function frame(t) {
   const dt = Math.min(0.05, (t - last) / 1000);
-  let d = dt * span * 0.3;
+  let d = dt * Math.max(span, 14) * 0.3;
   last = t;
+  if (pointer) {
+    inspect(pointer);
+    pointer = null;
+  }
   if (ctrl.enabled) {
     glide(dt);
-    ctrl.update();
+    ctrl.update(dt);
   } else {
+    invalidate();
     camera.translateZ(d * (keys.has("KeyS") - keys.has("KeyW")));
     camera.translateX(d * (keys.has("KeyD") - keys.has("KeyA")));
     camera.position.y = Math.max(
@@ -394,10 +531,15 @@ function frame(t) {
       camera.position.y + d * (keys.has("KeyE") - keys.has("KeyQ")),
     );
   }
-  renderer.render(scene, camera);
+  if (dirty && !contextLost) {
+    renderer.render(scene, camera);
+    dirty = false;
+  }
   requestAnimationFrame(frame);
 }
 $("#save").onclick = () => {
+  if (contextLost) return;
+  renderer.render(scene, camera);
   let c = document.createElement("canvas");
   c.width = canvas.width;
   c.height = canvas.height;
@@ -410,165 +552,155 @@ $("#save").onclick = () => {
   ctx.fillText("◈  " + repo, 40, 64);
   let a = document.createElement("a");
   a.download = "codeworld.png";
-  a.href = c.toDataURL();
-  a.click();
+  c.toBlob((blob) => {
+    if (!blob) return note("Export failed. Try a smaller window.");
+    a.href = URL.createObjectURL(blob);
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  }, "image/png");
 };
-async function api(name, path) {
-  let r = await fetch("https://api.github.com/repos/" + name + "/" + path);
-  if (!r.ok)
-    throw Error(
-      r.status === 403
-        ? "GitHub API limit. Try a local folder."
-        : "GitHub HTTP " + r.status,
-    );
-  return r.json();
+
+// Only the current operation can replace the visible scene or its status.
+const versions = $("#versions"),
+  live = $("#watch"),
+  cancel = $("#cancel");
+let pending = null,
+  watching = false;
+function setLive(on) {
+  watching = on;
+  live.setAttribute("aria-pressed", String(on));
+  live.textContent = on ? "Live • on" : "Live";
 }
-async function github(name, sha = "HEAD") {
-  watch(false);
-  let id = ++epoch;
-  note("Reading GitHub…");
+function stop() {
+  pending?.abort();
+  pending = null;
+  cancel.hidden = true;
+  setLive(false);
+  note("");
+  if (!versions.hidden) versions.value = ref === "HEAD" ? "" : ref;
+}
+cancel.onclick = stop;
+async function run(status, task, polling = false) {
+  if (!polling) stop();
+  const operation = new AbortController();
+  pending = operation;
+  const { signal } = operation;
+  cancel.hidden = false;
+  note(status);
   try {
-    if (
-      !/^[\w.-]+\/[\w.-]+$/.test(name) ||
-      name.split("/").some((x) => /^\.+$/.test(x))
-    )
-      throw Error("Enter owner/repo");
-    let tree = await api(name, "git/trees/" + sha + "?recursive=1");
-    if (id !== epoch) return;
-    load(
-      name,
-      tree.tree.filter((f) => f.type === "blob"),
-      sha,
-      false,
-      tree.truncated,
-    );
-    $("#tag").textContent = "GITHUB  /  " + tree.sha.slice(0, 7);
-  } catch (e) {
-    if (id === epoch) note(e.message);
+    const commit = await task(signal);
+    if (!signal.aborted) {
+      note("");
+      commit();
+    }
+  } catch (error) {
+    if (signal.aborted) return;
+    stop();
+    note(error.message || "Could not open this project.");
+  } finally {
+    if (pending === operation) {
+      pending = null;
+      cancel.hidden = true;
+    }
   }
 }
-const versions = $("#versions");
+async function fetchCity(name, revision, signal) {
+  const tree = await api(
+    name,
+    "git/trees/" + revision + "?recursive=1",
+    signal,
+  );
+  return { ...parseTree(tree), name, ref: revision };
+}
 $("form").onsubmit = (e) => {
   e.preventDefault();
-  versions.hidden = true;
-  github(
-    $("#url")
-      .value.trim()
-      .replace(/^https?:\/\/github.com\//, "")
-      .replace(/\/$/, "")
-      .replace(/\.git$/, ""),
-  );
+  const input = $("#url").value;
+  run("Reading GitHub…", async (signal) => {
+    const city = await fetchCity(repository(input), "HEAD", signal);
+    return () => {
+      versions.hidden = true;
+      load(city);
+    };
+  });
 };
-$("#history").onclick = async () => {
-  watch(false);
-  let id = ++epoch;
-  note("Loading commits…");
-  try {
-    let list = await api(repo, "commits?per_page=20");
-    if (id !== epoch) return;
-    versions.replaceChildren(
-      new Option("Choose revision", ""),
-      ...list.map(
+$("#history").onclick = () =>
+  run("Loading commits…", async (signal) => {
+    const commits = await api(repo, "commits?per_page=20", signal);
+    if (!Array.isArray(commits) || !commits.length)
+      throw Error("No commits available.");
+    const options = commits
+      .filter((c) => /^[0-9a-f]{40,64}$/i.test(c.sha))
+      .map(
         (c) =>
           new Option(
-            c.sha.slice(0, 7) + " " + c.commit.message.slice(0, 28),
+            c.sha.slice(0, 7) + " " + c.commit.message.slice(0, 32),
             c.sha,
           ),
-      ),
-    );
-    versions.hidden = false;
-    note("");
-  } catch (e) {
-    note(e.message);
-  }
-};
-versions.onchange = () => versions.value && github(repo, versions.value);
-$("#folder").onclick = () => $("#files").click();
-$("#files").onchange = async (e) => {
-  watch(false);
-  const id = ++epoch;
-  versions.hidden = true;
-  note("Indexing locally…");
-  try {
-    let files = [...e.target.files].filter(
-      (f) =>
-        !/(^|\/)(node_modules|\.git|dist|build|vendor|\.venv)\//.test(
-          f.webkitRelativePath,
-        ) &&
-        f.size < 500000 &&
-        /\.(jsx?|tsx?|mjs|css|html|vue|py|rs|go|java|cs|cpp|c|h|rb|php|md|json|kt|swift)$/i.test(
-          f.name,
-        ),
-    );
-    let data = [];
-    for (let f of files.slice(0, 3500)) {
-      if (id !== epoch) return;
-      let s = await f.text();
-      data.push({
-        path: f.webkitRelativePath.split("/").slice(1).join("/"),
-        size: f.size,
-        lines: s ? s.split(/\r?\n/).length : 0,
-        deps: [
-          ...s.matchAll(
-            /(?:from\s*|import\s*|require\s*\(\s*)['"](\.[^'"]+)['"]/g,
-          ),
-        ].map((x) => x[1]),
-      });
-    }
-    if (id === epoch)
-      load(
-        files[0]?.webkitRelativePath.split("/")[0],
-        data,
-        "",
-        true,
-        files.length > 3500,
       );
-  } catch (e) {
-    note(e.message);
-  }
+    return () => {
+      versions.replaceChildren(new Option("Latest revision", ""), ...options);
+      versions.value = ref === "HEAD" ? "" : ref;
+      versions.hidden = false;
+    };
+  });
+versions.onchange = () => {
+  const revision = versions.value;
+  run("Opening revision…", async (signal) => {
+    const city = await fetchCity(repo, revision || "HEAD", signal);
+    return () => {
+      load(city);
+      versions.value = revision;
+    };
+  });
 };
-load("expressjs/express", demo.files, "HEAD");
-$("#tag").textContent = "DEMO  /  TREE " + demo.sha.slice(0, 7);
-requestAnimationFrame(frame);
-
-let watching = false,
-  previous = "",
-  busy = false;
-function watch(on) {
-  watching = on;
-  $("#watch").textContent = on ? "Live • on" : "Live";
+$("#folder").onclick = () => $("#files").click();
+$("#files").onchange = (e) => {
+  const files = Array.from(e.target.files);
+  e.target.value = "";
+  if (!files.length) return;
+  run("Indexing locally…", async (signal) => {
+    const city = await indexFolder(files, signal, (i, total) =>
+      note("Indexing locally · " + i + " / " + total),
+    );
+    return () => {
+      versions.hidden = true;
+      load(city);
+    };
+  });
+};
+function poll() {
+  if (!watching || pending || local || document.hidden) return;
+  run(
+    "Checking for updates…",
+    async (signal) => {
+      const city = await fetchCity(repo, "HEAD", signal);
+      return () => {
+        versions.hidden = true;
+        if (
+          activeCity.demo ||
+          ref !== "HEAD" ||
+          activeCity.treeId !== city.treeId
+        )
+          load(city);
+      };
+    },
+    true,
+  );
 }
-$("#watch").onclick = () => {
-  watch(!watching);
-  if (watching) {
-    previous = "";
+live.onclick = () => {
+  const next = !watching;
+  stop();
+  if (next && !local) {
+    setLive(true);
     poll();
   }
 };
-async function poll() {
-  if (!watching || busy || local || document.hidden) return;
-  busy = true;
-  let id = epoch;
-  try {
-    let tree = await api(repo, "git/trees/HEAD?recursive=1");
-    if (id === epoch && watching && tree.sha !== previous) {
-      previous = tree.sha;
-      versions.hidden = true;
-      load(
-        repo,
-        tree.tree.filter((f) => f.type === "blob"),
-        "HEAD",
-        false,
-        tree.truncated,
-      );
-    }
-  } catch (e) {
-    if (id === epoch) {
-      watch(false);
-      note(e.message);
-    }
-  } finally {
-    busy = false;
-  }
-}
 setInterval(poll, 120000);
+window.onresize();
+load({
+  name: "expressjs/express",
+  files: demo.files,
+  treeId: demo.sha,
+  demo: true,
+});
+requestAnimationFrame(frame);

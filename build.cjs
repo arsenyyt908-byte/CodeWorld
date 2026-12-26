@@ -1,4 +1,5 @@
 const fs = require("fs");
+const { version } = require("./package.json");
 const code = require("esbuild").buildSync({
   entryPoints: ["app.js"],
   bundle: true,
@@ -6,12 +7,13 @@ const code = require("esbuild").buildSync({
   write: false,
 }).outputFiles[0].text;
 fs.mkdirSync("dist", { recursive: true });
-fs.writeFileSync(
-  "dist/index.html",
+const html =
   fs
     .readFileSync("index.html", "utf8")
+    .replaceAll("__VERSION__", version)
     .replace("/*bundle*/", () => code.replaceAll("</script", "<\\/script")) +
-    "<!--" +
-    fs.readFileSync("node_modules/three/LICENSE", "utf8") +
-    "-->",
-);
+  "<!--" +
+  fs.readFileSync("node_modules/three/LICENSE", "utf8") +
+  "-->";
+for (const path of ["dist/index.html", "CodeWorld.html"])
+  fs.writeFileSync(path, html);

@@ -1,37 +1,210 @@
-const { chromium } = require("playwright-core"),
-  assert = require("node:assert");
-(async () => {
-  const browser = await chromium.launch({ channel: "chrome", headless: true });
+const { chromium } = require("playwright-core");
+const assert = require("node:assert/strict");
+const path = require("node:path"),
+  fs = require("node:fs");
+const url = require("node:url").pathToFileURL(
+  path.resolve("dist/index.html"),
+).href;
+const channel = process.env.BROWSER_CHANNEL || "chrome";
+const online = process.argv.includes("--online");
+async function test() {
+  const browser = await chromium.launch({ channel, headless: true });
+  console.log(channel, browser.version());
   try {
-    let p = await browser.newPage({ viewport: { width: 1280, height: 760 } });
-    p.on("pageerror", console.error);
-    p.on("console", (m) => console.log(m.text().slice(0, 350)));
-    await p.goto(
-      require("url").pathToFileURL(require("path").resolve("dist/index.html"))
-        .href,
+    const p = await browser.newPage({
+      viewport: { width: 1280, height: 760 },
+      acceptDownloads: true,
+    });
+    p.setDefaultTimeout(12000);
+    const errors = [];
+    p.on("pageerror", (e) => errors.push(e.message));
+    p.on("console", (m) => {
+      if (/Shader Error|GL_INVALID|WebGL: INVALID/.test(m.text()))
+        errors.push(m.text());
+    });
+    const wait = (selector, part) =>
+      p.waitForFunction(
+        ([s, t]) => document.querySelector(s).textContent.includes(t),
+        [selector, part],
+      );
+    async function submit(s) {
+      await p.fill("#url", s);
+      await p.click("form button");
+    }
+    if (online) {
+      await p.goto(url);
+      await submit("expressjs/express");
+      await wait("#tag", "GITHUB");
+      await p.click("#history");
+      await p.waitForSelector("#versions");
+      assert((await p.locator("#versions option").count()) > 1);
+      await p.selectOption("#versions", { index: 1 });
+      await wait("#tag", "COMMIT");
+      console.log(
+        "PASS GitHub live tree, history, revision",
+        await p.innerText("#tag"),
+      );
+      assert.deepEqual(errors, []);
+      return;
+    }
+    // Capture actual rendered camera distances without exposing a test API in the app.
+    await p.addInitScript(() => {
+      const proto = WebGL2RenderingContext.prototype;
+      const get = proto.getUniformLocation,
+        send = proto.uniformMatrix4fv,
+        view = new WeakSet();
+      window.samples = [];
+      proto.getUniformLocation = function (program, name) {
+        const loc = get.apply(this, arguments);
+        if (
+          loc &&
+          name === "modelViewMatrix" &&
+          this.getAttribLocation(program, "hue") >= 0
+        )
+          view.add(loc);
+        return loc;
+      };
+      proto.uniformMatrix4fv = function (loc, transpose, m) {
+        if (view.has(loc)) window.samples.push(Math.hypot(m[12], m[13], m[14]));
+        return send.apply(this, arguments);
+      };
+    });
+    let requests = 0;
+    const sha = "a".repeat(40),
+      old = "b".repeat(40);
+    await p.route("https://api.github.com/**", async (route) => {
+      const u = route.request().url();
+      requests++;
+      const send = (json) =>
+        route.fulfill({
+          json,
+          headers: { "Access-Control-Allow-Origin": "*" },
+        });
+      if (u.includes("/bad/"))
+        return route.fulfill({
+          status: 404,
+          headers: { "Access-Control-Allow-Origin": "*" },
+        });
+      if (u.includes("/slow/")) await new Promise((r) => setTimeout(r, 900));
+      if (u.includes("/commits?"))
+        return send([{ sha: old, commit: { message: "prior snapshot" } }]);
+      const count = u.includes("/large/") ? 3501 : u.includes(old) ? 1 : 5;
+      await send({
+        sha: u.includes(old) ? old : sha,
+        tree: Array.from({ length: count }, (_, i) => ({
+          path: "dir" + i + "/test.js",
+          size: 10000 + i,
+          type: "blob",
+        })),
+      }).catch(() => {});
+    });
+    await p.goto(url);
+    await wait("#stats", "216 files");
+    await p.waitForFunction(() => window.samples.length);
+    if (process.argv.includes("--preview"))
+      await p.screenshot({ path: "preview.png" });
+    assert.equal(requests, 0);
+    await p.evaluate(() => {
+      window.samples = [window.samples.at(-1)];
+      document
+        .querySelector("canvas")
+        .dispatchEvent(
+          new WheelEvent("wheel", { deltaY: -150, cancelable: true }),
+        );
+    });
+    await p.waitForFunction(
+      () => window.samples.at(-1) < window.samples[0] * 0.83,
     );
-    await p.waitForSelector("canvas", { timeout: 5000 });
-    await p.waitForTimeout(700);
-    await p.screenshot({ path: "preview.png" });
-    console.log(await p.innerText("#stats"));
-    await Promise.all([p.waitForEvent("download"), p.click("#save")]);
-    await p.selectOption("#theme", { index: 2 });
-    await p.fill("#url", "expressjs/express");
-    await p.click("form button");
-    await p.waitForTimeout(2200);
-    console.log("api", await p.innerText("#note"));
+    await p.waitForTimeout(750);
+    const steps = await p.evaluate(() => [...new Set(window.samples)]);
+    assert(steps.length > 4 && steps[0] > steps[1] && steps[1] > steps.at(-1));
+    await p.mouse.move(600, 400);
+    await p.mouse.wheel(0, 150);
+    await p.waitForFunction(
+      () => Math.abs(window.samples.at(-1) - window.samples[0]) < 0.01,
+    );
+    console.log("PASS offline demo and smooth wheel reversal");
+    await p.click("#reset");
+    await p.mouse.click(550, 370);
+    await p.waitForSelector("#detail");
+    const title = await p.innerText("#detail");
+    for (let index of [1, 2, 3, 0]) await p.selectOption("#theme", { index });
+    assert.equal(await p.innerText("#detail"), title);
+    const [file] = await Promise.all([
+      p.waitForEvent("download"),
+      p.click("#save"),
+    ]);
+    const png = fs.readFileSync(await file.path());
+    assert.equal(png.subarray(1, 4).toString(), "PNG");
+    assert.equal(png.readUInt32BE(16), 1280);
+    assert(png.length > 20000);
+    console.log("PASS picking, four themes and PNG", png.length);
+    await p.click("#fly");
+    await p.waitForFunction(() => !!document.pointerLockElement);
+    const before = await p.evaluate(() => window.samples.at(-1));
+    await p.keyboard.down("w");
+    await p.waitForFunction(
+      (start) => Math.abs(window.samples.at(-1) - start) > 0.05,
+      before,
+    );
+    await p.keyboard.up("w");
+    await p.evaluate(() => document.exitPointerLock());
+    await p.waitForFunction(() => !document.pointerLockElement);
+    console.log("PASS Explore, keyboard motion and pointer release");
+    await submit("invalid");
+    await wait("#note", "Enter owner");
+    assert.equal(requests, 0);
+    await submit("bad/repo");
+    await wait("#note", "not found");
+    assert.equal(await p.innerText("h1"), "expressjs/express");
+    await submit("slow/repo");
+    await p.click("#cancel");
+    await submit("new/repo");
+    await wait("h1", "new/repo");
     await p.click("#history");
-    await p.waitForTimeout(2000);
-    console.log(
-      "history",
-      await p.locator("#versions option").count(),
-      await p.innerText("#note"),
+    await p.waitForSelector("#versions");
+    await p.selectOption("#versions", { index: 1 });
+    await wait("#tag", "COMMIT");
+    await wait("#stats", "1 file ");
+    await p.click("#watch");
+    await wait("#stats", "5 files");
+    await p.click("#watch");
+    await p.waitForTimeout(1000);
+    assert.equal(await p.innerText("h1"), "new/repo");
+    console.log("PASS errors, cancellation, revision change and Live refresh");
+    await submit("large/repo");
+    await wait("#limits", "3,500");
+    await wait("#stats", "3,500 districts");
+    await p.click("#spin");
+    await p.waitForTimeout(300);
+    await p.click("#spin");
+    console.log("PASS 3500 separate districts and orbit");
+    await submit("slow/repo");
+    for (let i = 0; i < 2; i++) {
+      await p.setInputFiles("#files", path.resolve("fixture"));
+      await wait("#stats", "1 import");
+    }
+    await p.waitForTimeout(1100);
+    assert.equal(await p.innerText("h1"), "fixture");
+    assert((await p.isHidden("#watch")) && (await p.isHidden("#history")));
+    await p.setViewportSize({ width: 390, height: 844 });
+    await p.click("#reset");
+    assert(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
     );
-    await p.setInputFiles("#files", require("path").resolve("fixture"));
-    await p.waitForTimeout(400);
-    console.log(await p.innerText("#stats"));
-    assert.match(await p.innerText("#stats"), /1 imports?/);
+    if (process.argv.includes("--preview"))
+      await p.screenshot({ path: "dist/phone.png" });
+    assert.deepEqual(errors, []);
+    console.log(
+      "PASS local reload, request race, compact viewport and no JS errors",
+    );
   } finally {
     await browser.close();
   }
-})();
+}
+test().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});
