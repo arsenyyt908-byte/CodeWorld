@@ -1,3 +1,12 @@
+# CodeWorld 1.4.0 Stable
+
+[Explore a profile](https://arsenyyt908-byte.github.io/CodeWorld/#profile=octocat) · [Open the demo](https://arsenyyt908-byte.github.io/CodeWorld/)
+
+- Turn a GitHub username into a city of up to 3,500 public repositories grouped by language.
+- Inspect stars and forks, open the file view or share a filtered profile.
+- Start a cinematic flight with neon roof lighting and moving aerial lights. Drag or scroll to take over.
+- Download CodeWorld.html for offline use with local folders and the bundled demo. GitHub profiles require a connection.
+
 # CodeWorld 1.3.0 Stable
 
 - Play Git history on fixed building lots with pause, seek, replay and speed controls.

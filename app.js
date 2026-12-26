@@ -7,6 +7,7 @@ import {
   MAX_LINKS,
   groupBy,
   repository,
+  profile,
   parseTree,
   indexFolder,
   api,
@@ -51,10 +52,14 @@ ctrl.addEventListener("change", invalidate);
 ctrl.maxPolarAngle = 1.49;
 ctrl.enableDamping = true;
 ctrl.minDistance = 1.2;
+let tour = null,
+  air,
+  overviewDistance;
 let zoomGoal = null,
   focusGoal = null;
 const offset = new T.Vector3();
 ctrl.addEventListener("start", () => {
+  stopTour();
   atOverview = false;
   zoomGoal = focusGoal = null;
 });
@@ -64,6 +69,7 @@ canvas.addEventListener(
   "wheel",
   (event) => {
     if (!ctrl.enabled) return;
+    stopTour();
     atOverview = false;
     event.preventDefault();
     event.stopImmediatePropagation();
@@ -130,7 +136,12 @@ let scene,
   activeCity,
   source,
   hover = -1;
-const group = (f) => (f.path.includes("/") ? f.path.split("/")[0] : "");
+const group = (f) =>
+  activeCity.profile
+    ? f.language
+    : f.path.includes("/")
+      ? f.path.split("/")[0]
+      : "";
 const kind = (f) => f.language;
 function layout(files) {
   const districts = groupBy(files, group),
@@ -172,7 +183,15 @@ function layout(files) {
           f.h =
             0.42 +
             Math.pow(
-              Math.log10(1 + (local ? f.lines * 40 : f.size) / 230),
+              Math.log10(
+                1 +
+                  (local
+                    ? f.lines * 40
+                    : activeCity.profile
+                      ? (f.size / 1024) * 230
+                      : f.size) /
+                    230,
+              ),
               1.65,
             ) *
               Math.min(span / 21, 2.8);
@@ -245,8 +264,11 @@ function build() {
  void main(){vec2 cell=st*vec2(6.,4.);vec2 a=fract(cell);float r=fract(sin(dot(floor(cell),vec2(42.8,69.51)))*6243.23);
  float lit=step(.15,a.x)*step(a.x,.79)*step(.19,a.y)*step(a.y,.68);
  vec3 c=vec3(.006,.012,.036)+col*(.037+.085*level+lit*(.08+step(.56,r)*.86));
- c*=.66+.32*abs(nn.z);if(level>.97||st.x<.023)c=col*.93;
- if(nn.y>.5){float edge=min(min(st.x,1.-st.x),min(level,1.-level));c=col*(edge<.068?1.4:.39);}
+ c*=.66+.32*abs(nn.z);float rim=min(st.x,1.-st.x);
+ c+=col*(.48*exp(-rim*28.)+.42*exp(-abs(level-.96)*50.));
+ if(level>.972||rim<.014)c=col*1.25;
+ if(level<.035)c+=col*.65;
+ if(nn.y>.5){float edge=min(min(st.x,1.-st.x),min(level,1.-level));c=col*(edge<.055?1.55:.13+.55*exp(-edge*10.));if(edge>.22&&edge<.26)c+=col*.48;}
  gl_FragColor=vec4(c,1.);
  #include <colorspace_fragment>
  }`,
@@ -271,6 +293,16 @@ function build() {
     new T.InstancedBufferAttribute(new Float32Array(colors), 3),
   );
   scene.add(mesh);
+  air = new T.InstancedMesh(
+    box,
+    new T.MeshBasicMaterial(),
+    Math.min(18, Math.ceil(span / 4)),
+  );
+  air.userData.altitude = Math.max(...items.map((f) => f.peak ?? f.h)) + 0.9;
+  air.frustumCulled = false;
+  for (let i = 0; i < air.count; i++)
+    air.setColorAt(i, new T.Color(i % 2 ? 0xffac64 : 0x83ffff));
+  scene.add(air);
   const grid = new T.GridHelper(span * 5, 120, 0x395376, 0x354775);
   grid.position.y = -0.95;
   grid.material.transparent = true;
@@ -303,30 +335,44 @@ function build() {
       ),
     );
   const { demo: sample, treeId, skipped, partial } = activeCity;
-  $("#tag").textContent = local
-    ? "LOCAL  /  LINES OF CODE"
-    : (sample
-        ? "DEMO  /  TREE "
-        : ref === "HEAD"
-          ? "GITHUB  /  TREE "
-          : "GITHUB  /  COMMIT ") + (ref === "HEAD" ? treeId : ref).slice(0, 7);
+  $("#tag").textContent = activeCity.profile
+    ? "PROFILE CITY  /  PUBLIC REPOS"
+    : local
+      ? "LOCAL  /  LINES OF CODE"
+      : (sample
+          ? "DEMO  /  TREE "
+          : ref === "HEAD"
+            ? "GITHUB  /  TREE "
+            : "GITHUB  /  COMMIT ") +
+        (ref === "HEAD" ? treeId : ref).slice(0, 7);
   $("h1").textContent = repo;
   const count = (n, unit) =>
     n.toLocaleString("en") + " " + unit + (n === 1 ? "" : "s");
   $("#stats").textContent = [
-    count(items.length, "file"),
+    count(items.length, activeCity.profile ? "repo" : "file"),
     count(groupBy(items, group).size, "district"),
-    local ? count(links.length / 28, "import") : "height by bytes",
+    activeCity.profile
+      ? "height by repo size"
+      : local
+        ? count(links.length / 28, "import")
+        : "height by bytes",
   ].join("  ·  ");
   $("#limits").textContent = [
-    partial ? "Partial tree · up to 3,500 files" : "",
+    partial && activeCity.profile
+      ? "Profile limit · 3,500 repos"
+      : partial
+        ? "Partial tree · up to 3,500 files"
+        : "",
     skipped ? skipped + " skipped" : "",
     links.length === MAX_LINKS * 28 ? "Link limit reached" : "",
   ]
     .filter(Boolean)
     .join(" · ");
   if (!movie)
-    $("#machine").hidden = $("#history").hidden = $("#watch").hidden = local;
+    $("#machine").hidden =
+      $("#history").hidden =
+      $("#watch").hidden =
+        local || !!activeCity.profile;
   center();
 }
 function fitOnResize() {
@@ -336,6 +382,7 @@ function fitOnResize() {
   camera.updateProjectionMatrix();
 }
 function center() {
+  stopTour();
   zoomGoal = focusGoal = null;
   fitOnResize();
   invalidate();
@@ -372,6 +419,7 @@ function center() {
       );
     }
   }
+  overviewDistance = distance;
   camera.position.copy(ctrl.target).addScaledVector(direction, distance);
   ctrl.update();
 }
@@ -383,7 +431,8 @@ function load(city) {
   if (city.local) $("#url").value = "";
   activeCity = city;
   repo = city.name;
-  for (const f of city.files) f.language = language(f.path) || "Other files";
+  if (!city.profile)
+    for (const f of city.files) f.language = language(f.path) || "Other files";
   source = city.files;
   $("#languages").textContent = "Languages";
   ref = city.ref || "HEAD";
@@ -452,18 +501,39 @@ canvas.onclick = (e) => {
     f.size.toLocaleString() +
     " bytes" +
     (local ? " · " + f.lines + " lines" : "");
+  if (activeCity.profile) {
+    p.textContent =
+      f.path +
+      " · " +
+      kind(f) +
+      "\n" +
+      (f.size / 1024).toLocaleString() +
+      " KiB · ★ " +
+      f.stars +
+      " · " +
+      f.forks +
+      " forks";
+    const open = document.createElement("button");
+    open.textContent = "Explore repo";
+    open.onclick = () => {
+      $("#url").value = repo.slice(1) + "/" + f.path;
+      $("form").requestSubmit();
+    };
+    p.append(document.createElement("br"), open);
+  }
   if (!local) {
     let a = document.createElement("a");
-    a.href =
-      "https://github.com/" +
-      repo +
-      "/blob/" +
-      ref +
-      "/" +
-      f.path.split("/").map(encodeURIComponent).join("/");
+    a.href = activeCity.profile
+      ? "https://github.com/" + repo.slice(1) + "/" + f.path
+      : "https://github.com/" +
+        repo +
+        "/blob/" +
+        ref +
+        "/" +
+        f.path.split("/").map(encodeURIComponent).join("/");
     a.target = "_blank";
     a.rel = "noopener";
-    a.textContent = "View source ↗";
+    a.textContent = activeCity.profile ? "GitHub ↗" : "View source ↗";
     p.append(a);
   }
   atOverview = false;
@@ -484,11 +554,53 @@ $("#theme").onchange = () => {
   invalidate();
 };
 $("#reset").onclick = center;
-$("#spin").onclick = () =>
-  $("#spin").setAttribute(
-    "aria-pressed",
-    String((ctrl.autoRotate = !ctrl.autoRotate)),
-  );
+function stopTour() {
+  tour = null;
+  if (air) air.visible = false;
+  $("#spin").setAttribute("aria-pressed", "false");
+  invalidate();
+}
+$("#spin").onclick = () => {
+  if (tour) return stopTour();
+  atOverview = false;
+  zoomGoal = focusGoal = null;
+  tour = {
+    elapsed: 0,
+    start: new T.Spherical().setFromVector3(
+      offset.copy(camera.position).sub(ctrl.target),
+    ),
+  };
+  air.visible = true;
+  $("#spin").setAttribute("aria-pressed", "true");
+};
+function orbit(dt) {
+  const t = (tour.elapsed += dt),
+    s = tour.start;
+  const blend = T.MathUtils.smoothstep(t, 0, 5);
+  const radius = overviewDistance * (0.88 + 0.16 * Math.cos(t * 0.29));
+  camera.position
+    .setFromSphericalCoords(
+      T.MathUtils.lerp(s.radius, radius, blend),
+      T.MathUtils.lerp(s.phi, 1.05 + 0.25 * Math.sin(t * 0.21), blend),
+      s.theta + t * 0.115,
+    )
+    .add(ctrl.target);
+  const m = new T.Matrix4();
+  for (let i = 0; i < air.count; i++) {
+    const a = t * (0.22 + (i % 3) * 0.045) + i * 2.4;
+    const d = span * (0.29 + 0.045 * (i % 5));
+    m.makeRotationY(a)
+      .scale(new T.Vector3(0.38, 0.075, 0.11))
+      .setPosition(
+        d * Math.sin(a),
+        air.userData.altitude + 0.6 * Math.sin(t + i) + (i % 3),
+        d * Math.cos(a),
+      );
+    air.setMatrixAt(i, m);
+  }
+  air.instanceMatrix.needsUpdate = true;
+  invalidate();
+}
 const lockFailed = () =>
   note(
     "First-person controls unavailable. Click Explore again or use orbit controls.",
@@ -496,6 +608,7 @@ const lockFailed = () =>
 document.onpointerlockerror = lockFailed;
 $("#fly").hidden = !canvas.requestPointerLock;
 $("#fly").onclick = async () => {
+  stopTour();
   try {
     await canvas.requestPointerLock();
   } catch {
@@ -546,7 +659,8 @@ function frame(t) {
     pointer = null;
   }
   if (ctrl.enabled) {
-    glide(dt);
+    if (tour) orbit(dt);
+    else glide(dt);
     ctrl.update(dt);
   } else {
     invalidate();
@@ -646,7 +760,9 @@ $("form").onsubmit = (e) => {
   e.preventDefault();
   const input = $("#url").value;
   run("Reading GitHub…", async (signal) => {
-    const city = await fetchCity(repository(input), "HEAD", signal);
+    const city =
+      (await profile(input, signal)) ||
+      (await fetchCity(repository(input), "HEAD", signal));
     return () => {
       versions.hidden = true;
       load(city);
@@ -1052,7 +1168,8 @@ share.onclick = async () => {
   if (local) return;
   const url = new URL("https://arsenyyt908-byte.github.io/CodeWorld/");
   const params = new URLSearchParams();
-  if (!activeCity.demo) params.set("repo", repo);
+  if (activeCity.profile) params.set("profile", repo.slice(1));
+  else if (!activeCity.demo) params.set("repo", repo);
   if (ref !== "HEAD") params.set("ref", ref);
   if (source !== activeCity.files) params.set("language", kind(source[0]));
   if ($("#theme").selectedIndex) params.set("theme", $("#theme").selectedIndex);
@@ -1090,6 +1207,20 @@ function openLink() {
       } else note("This language isn't present in the current tree.");
     }
   };
+  if (params.has("profile")) {
+    run("Opening profile…", async (signal) => {
+      const city = await profile(params.get("profile"), signal);
+      if (!city) throw Error("Invalid profile.");
+      return () => {
+        versions.hidden = true;
+        $("#url").value = city.name;
+        $("#theme").selectedIndex = 0;
+        load(city);
+        apply();
+      };
+    });
+    return;
+  }
   if (!params.has("repo")) {
     stop();
     versions.hidden = true;

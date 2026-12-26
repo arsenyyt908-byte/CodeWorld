@@ -38,16 +38,21 @@ export function parseTree(tree) {
 }
 
 export async function api(name, path, signal) {
+  return request("repos/" + name + "/" + path, signal);
+}
+async function request(endpoint, signal) {
   const timeout = AbortSignal.timeout(20000);
   try {
-    const r = await fetch("https://api.github.com/repos/" + name + "/" + path, {
+    const r = await fetch("https://api.github.com/" + endpoint, {
       signal: AbortSignal.any([signal, timeout]),
       credentials: "omit",
     });
     if (!r.ok)
       throw Error(
         {
-          404: "Repository or revision not found. Check the URL and public access.",
+          404: endpoint.startsWith("users/")
+            ? "GitHub profile not found."
+            : "Repository or revision not found. Check the URL and public access.",
           403: "GitHub denied access or the request limit was reached.",
           429: "GitHub rate limit reached. Try again later.",
           409: "This Git repository has no commits.",
@@ -63,6 +68,45 @@ export async function api(name, path, signal) {
       );
     throw error;
   }
+}
+
+export async function profile(input, signal) {
+  const login = input
+    .trim()
+    .replace(/^https?:\/\/github\.com\//i, "")
+    .replace(/^@/, "")
+    .replace(/[?#].*$/, "")
+    .replace(/\/+$/, "");
+  if (!/^[a-z0-9][a-z0-9-]{0,38}$/i.test(login)) return null;
+  const files = [],
+    seen = new Set();
+  let partial = false;
+  for (let page = 1; page <= 35; page++) {
+    const rows = await request(
+      "users/" +
+        login +
+        "/repos?type=owner&sort=full_name&per_page=100&page=" +
+        page,
+      signal,
+    );
+    if (!Array.isArray(rows)) throw Error("Unexpected GitHub profile data.");
+    for (const row of rows) {
+      if (row.private || !/^[\w.-]+$/.test(row.name) || seen.has(row.name))
+        continue;
+      seen.add(row.name);
+      files.push({
+        path: row.name,
+        language: row.language || "Unclassified",
+        size: row.size * 1024,
+        stars: row.stargazers_count,
+        forks: row.forks_count,
+      });
+    }
+    if (rows.length < 100) break;
+    partial = page === 35;
+  }
+  if (!files.length) throw Error("No public repositories on this profile.");
+  return { profile: true, name: "@" + login, files, partial };
 }
 
 export function groupBy(files, key) {

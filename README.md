@@ -6,6 +6,10 @@
 
 [![Fly over the Express repository in CodeWorld](docs/tour.gif)](https://arsenyyt908-byte.github.io/CodeWorld/)
 
+**[Profile City](https://arsenyyt908-byte.github.io/CodeWorld/#profile=octocat)** · Enter a GitHub username or profile URL. Each public repository becomes a tower scaled by GitHub’s reported size. Districts group repositories by primary language. Select a tower to see stars and forks, then choose **Explore repo** to open its files. Profiles load up to 3,500 repositories in pages of 100.
+
+**Cinematic** flies around the skyline with changing altitude and distance. Drag or scroll to take control.
+
 **Choose a city** · [Express](https://arsenyyt908-byte.github.io/CodeWorld/) · [Luau scripts](https://arsenyyt908-byte.github.io/CodeWorld/#repo=luau-lang%2Fluau&language=Luau&theme=2) · [Lua in warm colors](https://arsenyyt908-byte.github.io/CodeWorld/#repo=lua%2Flua&theme=3)
 
 Use **Share** to copy a link to a public city with its selected revision, language and palette. Share is hidden for local folders.

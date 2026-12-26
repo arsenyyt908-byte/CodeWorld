@@ -6,6 +6,10 @@
 
 [![Полёт над городом Express](docs/tour.gif)](https://arsenyyt908-byte.github.io/CodeWorld/)
 
+**[Город профиля](https://arsenyyt908-byte.github.io/CodeWorld/#profile=octocat)** · Введи ник или ссылку на профиль GitHub. Каждая башня показывает размер публичного репозитория по данным GitHub. Районы объединяют проекты по основному языку. Выбери башню, чтобы увидеть звёзды и форки, затем нажми **Explore repo**, чтобы открыть файлы. Загружается до 3 500 репозиториев по 100 за запрос.
+
+**Cinematic** запускает плавный облёт с изменением высоты и расстояния. Потяни мышью или прокрути колесо, чтобы вернуть управление.
+
 **Примеры** · [Express](https://arsenyyt908-byte.github.io/CodeWorld/) · [Скрипты Luau](https://arsenyyt908-byte.github.io/CodeWorld/#repo=luau-lang%2Fluau&language=Luau&theme=2) · [Lua в тёплых тонах](https://arsenyyt908-byte.github.io/CodeWorld/#repo=lua%2Flua&theme=3)
 
 Кнопка **Share** копирует ссылку на публичный город с выбранной ревизией, языком и цветовой темой. Для локальных папок она скрыта.

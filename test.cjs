@@ -33,6 +33,9 @@ async function test() {
     }
     if (online) {
       await p.goto(url);
+      await submit("octocat");
+      await wait("h1", "@octocat");
+      console.log(await p.innerText("#stats"));
       await submit("expressjs/express");
       await wait("#tag", "GITHUB");
       await p.click("#history");
@@ -89,6 +92,23 @@ async function test() {
           json,
           headers: { "Access-Control-Allow-Origin": "*" },
         });
+      if (u.includes("/users/example/"))
+        return send([
+          {
+            name: "Hello",
+            language: "Lua",
+            size: 80,
+            stargazers_count: 3,
+            forks_count: 1,
+          },
+          {
+            name: "World",
+            language: "Luau",
+            size: 20,
+            stargazers_count: 0,
+            forks_count: 0,
+          },
+        ]);
       if (u.includes("/bad/"))
         return route.fulfill({
           status: 404,
@@ -181,12 +201,26 @@ async function test() {
     await p.click("#exitMovie");
     await wait("#stats", "216 files");
     console.log("PASS offline timeline, seek, next, replay and restore");
-    await submit("invalid");
+    await submit("invalid input");
     await wait("#note", "Enter owner");
     assert.equal(requests, 0);
     await submit("bad/repo");
     await wait("#note", "not found");
     assert.equal(await p.innerText("h1"), "expressjs/express");
+    await submit("@example");
+    await wait("#stats", "2 repos");
+    assert(await p.isHidden("#machine"));
+    await wait("#legend", "Luau");
+    await p.click("#spin");
+    await p.waitForTimeout(450);
+    await p.mouse.move(550, 370);
+    await p.mouse.wheel(0, 100);
+    await p.waitForFunction(
+      () =>
+        document.querySelector("#spin").getAttribute("aria-pressed") ===
+        "false",
+    );
+    console.log("PASS public profile and cinematic interruption");
     await submit("slow/repo");
     await p.click("#cancel");
     await submit("new/repo");
