@@ -301,7 +301,7 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
-    @media (max-width: 1050px) {
+    @media (max-width: 1170px) {
       #keys {
         display: none;
       }
@@ -465,13 +465,15 @@
       color: #78ffe2;
     }
     #project {
-      color: #d1e1fb;
+      color: #ffe299;
+      border-color: #ffce6466;
+      background: #241f20;
       white-space: nowrap;
     }
     #copyurl {
       width: min(350px, 90vw);
     }
-    @media (max-width: 1250px) {
+    @media (max-width: 1320px) {
       #version {
         display: none;
       }
@@ -499,7 +501,7 @@
       }
     }
     @media (max-width: 1050px) {
-      #project {
+      #project span {
         display: none;
       }
       header button {
@@ -520,7 +522,7 @@
         font-size: 0;
       }
       #project:after {
-        content: "GitHub";
+        content: "☆";
         font-size: 11px;
       }
       header {
@@ -530,7 +532,17 @@
         top: 118px;
       }
     }
-    @media (max-width: 386px) {
+    @media (max-width: 460px) {
+      #project {
+        position: absolute;
+        right: 10px;
+        top: 6px;
+        font-size: 11px;
+        padding: 4px 9px;
+      }
+      #project:after {
+        content: none;
+      }
       header b {
         width: 100%;
       }
@@ -631,7 +643,9 @@
       href="https://github.com/arsenyyt908-byte/CodeWorld"
       target="_blank"
       rel="noopener"
-      >☆ GitHub</a
+      aria-label="Star CodeWorld on GitHub"
+      title="Open CodeWorld on GitHub to star it"
+      >☆ Star<span> on GitHub</span></a
     >
   </header>
   <aside>

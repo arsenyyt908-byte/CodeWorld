@@ -4,7 +4,11 @@
 
 **[Открыть демо](https://arsenyyt908-byte.github.io/CodeWorld/)** · [Скачать HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html) · [Каталог языков](LANGUAGES.md) · [English](README.md)
 
-[![Полёт над городом Express](docs/tour.gif)](https://arsenyyt908-byte.github.io/CodeWorld/)
+[![Как Express вырос с 7 до 216 файлов на 12 снимках Git](docs/tour.gif)](https://arsenyyt908-byte.github.io/CodeWorld/)
+
+**Открыть город** · [React](https://arsenyyt908-byte.github.io/CodeWorld/#repo=facebook%2Freact) · [Linux](https://arsenyyt908-byte.github.io/CodeWorld/#repo=torvalds%2Flinux) · [Sodium, мод для Minecraft](https://arsenyyt908-byte.github.io/CodeWorld/#repo=CaffeineMC%2Fsodium)
+
+Для больших проектов отображаются до 3 500 файлов. Если CodeWorld пригодился, поставь звезду на GitHub, чтобы вернуться к нему позже.
 
 **[Город профиля](https://arsenyyt908-byte.github.io/CodeWorld/#profile=octocat)** · Введи ник или ссылку на профиль GitHub. Каждая башня показывает размер публичного репозитория по данным GitHub. Районы объединяют проекты по основному языку. Выбери башню, чтобы увидеть звёзды и форки, затем нажми **Explore repo**, чтобы открыть файлы. Загружается до 3 500 репозиториев по 100 за запрос.
 

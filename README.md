@@ -4,7 +4,11 @@
 
 **[Launch the demo](https://arsenyyt908-byte.github.io/CodeWorld/)** · [Download the standalone HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html) · [Language catalog](LANGUAGES.md) · [Release notes](CHANGELOG.md) · [Русский](README.ru.md)
 
-[![Fly over the Express repository in CodeWorld](docs/tour.gif)](https://arsenyyt908-byte.github.io/CodeWorld/)
+[![Watch Express grow from 7 to 216 files across 12 Git snapshots](docs/tour.gif)](https://arsenyyt908-byte.github.io/CodeWorld/)
+
+**Explore real projects** · [React](https://arsenyyt908-byte.github.io/CodeWorld/#repo=facebook%2Freact) · [Linux](https://arsenyyt908-byte.github.io/CodeWorld/#repo=torvalds%2Flinux) · [Sodium, a Minecraft mod](https://arsenyyt908-byte.github.io/CodeWorld/#repo=CaffeineMC%2Fsodium)
+
+Large trees show up to 3,500 files. If CodeWorld helps you explore a project, star it on GitHub to find it again.
 
 **[Profile City](https://arsenyyt908-byte.github.io/CodeWorld/#profile=octocat)** · Enter a GitHub username or profile URL. Each public repository becomes a tower scaled by GitHub’s reported size. Districts group repositories by primary language. Select a tower to see stars and forks, then choose **Explore repo** to open its files. Profiles load up to 3,500 repositories in pages of 100.
 
