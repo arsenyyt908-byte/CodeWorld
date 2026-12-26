@@ -15,6 +15,58 @@ const camera = new T.PerspectiveCamera(40, 1, 0.05, 3000),
   ctrl = new OrbitControls(camera, canvas);
 ctrl.maxPolarAngle = 1.49;
 ctrl.enableDamping = true;
+ctrl.minDistance = 1.2;
+let zoomGoal = null,
+  focusGoal = null;
+const offset = new T.Vector3();
+ctrl.addEventListener("start", () => {
+  zoomGoal = focusGoal = null;
+});
+// Intercept wheel input before OrbitControls applies an instantaneous dolly.
+// Keep native touch and middle-button controls intact.
+canvas.addEventListener(
+  "wheel",
+  (event) => {
+    if (!ctrl.enabled) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const unit =
+      event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1;
+    const delta = T.MathUtils.clamp(
+      event.deltaY * unit * (event.ctrlKey ? 6 : 1),
+      -240,
+      240,
+    );
+    const distance = ctrl.getDistance();
+    if (zoomGoal !== null && (zoomGoal - distance) * delta < 0) zoomGoal = null;
+    zoomGoal = T.MathUtils.clamp(
+      (zoomGoal ?? distance) * Math.exp(delta * 0.00145),
+      ctrl.minDistance,
+      ctrl.maxDistance,
+    );
+  },
+  { capture: true, passive: false },
+);
+
+function glide(dt) {
+  if (zoomGoal === null && !focusGoal) return;
+  offset.subVectors(camera.position, ctrl.target);
+  if (focusGoal) {
+    ctrl.target.lerp(focusGoal, 1 - Math.exp(-10 * dt));
+    if (ctrl.target.distanceToSquared(focusGoal) < 0.000001) {
+      ctrl.target.copy(focusGoal);
+      focusGoal = null;
+    }
+  }
+  if (zoomGoal !== null) {
+    const remaining = Math.log(zoomGoal / offset.length()) * Math.exp(-13 * dt);
+    if (Math.abs(remaining) < 0.0002) {
+      offset.setLength(zoomGoal);
+      zoomGoal = null;
+    } else offset.setLength(zoomGoal * Math.exp(-remaining));
+  }
+  camera.position.copy(ctrl.target).add(offset);
+}
 window.onresize = () => {
   renderer.setSize(innerWidth, innerHeight);
   camera.aspect = innerWidth / innerHeight;
@@ -217,6 +269,8 @@ function build() {
   center();
 }
 function center() {
+  zoomGoal = focusGoal = null;
+  ctrl.maxDistance = Math.max(100, (span * 5) / Math.min(camera.aspect, 1));
   if (document.pointerLockElement) document.exitPointerLock();
   ctrl.target.set(0, span * 0.085, 0);
   camera.position
@@ -292,7 +346,8 @@ canvas.onclick = (e) => {
     a.textContent = "View source ↗";
     p.append(a);
   }
-  ctrl.target.set(f.x, f.h * 0.5, f.z);
+  focusGoal = new T.Vector3(f.x, f.h * 0.5, f.z);
+  zoomGoal = Math.min(ctrl.getDistance(), Math.max(6, f.h * 2.1));
 };
 $("#theme").onchange = build;
 $("#reset").onclick = center;
@@ -325,10 +380,13 @@ document.onmousemove = (e) => {
 };
 let last = 0;
 function frame(t) {
-  let d = Math.min(0.05, (t - last) / 1000) * span * 0.3;
+  const dt = Math.min(0.05, (t - last) / 1000);
+  let d = dt * span * 0.3;
   last = t;
-  if (ctrl.enabled) ctrl.update();
-  else {
+  if (ctrl.enabled) {
+    glide(dt);
+    ctrl.update();
+  } else {
     camera.translateZ(d * (keys.has("KeyS") - keys.has("KeyW")));
     camera.translateX(d * (keys.has("KeyD") - keys.has("KeyA")));
     camera.position.y = Math.max(
