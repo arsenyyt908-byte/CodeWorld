@@ -136,7 +136,7 @@ async function test() {
     await p.evaluate(() => {
       window.samples = [window.samples.at(-1)];
       document
-        .querySelector("canvas")
+        .querySelector("body > canvas")
         .dispatchEvent(
           new WheelEvent("wheel", { deltaY: -150, cancelable: true }),
         );
@@ -209,6 +209,17 @@ async function test() {
     assert.equal(await p.innerText("h1"), "expressjs/express");
     await submit("@example");
     await wait("#stats", "2 repos");
+    await p.click("#card");
+    assert((await p.inputValue("#markdown")).includes("#profile=example"));
+    const [card] = await Promise.all([
+      p.waitForEvent("download"),
+      p.click("#cardSave"),
+    ]);
+    assert.equal(card.suggestedFilename(), "codeworld-city.png");
+    const cardPNG = fs.readFileSync(await card.path());
+    assert.equal(cardPNG.readUInt32BE(16), 1280);
+    assert.equal(cardPNG.readUInt32BE(20), 640);
+    await p.click("#cardClose");
     assert(await p.isHidden("#machine"));
     await wait("#legend", "Luau");
     await p.click("#spin");
@@ -264,6 +275,7 @@ async function test() {
     await wait("#stats", "4 files");
     console.log("PASS Lua, Luau, import links, search and language filter");
     assert(await p.isHidden("#share"));
+    assert(await p.isHidden("#card"));
     await p.evaluate(() => {
       location.hash =
         "repo=test/app&ref=" + "b".repeat(40) + "&theme=2&language=JavaScript";
@@ -283,6 +295,15 @@ async function test() {
     );
     await p.click("#share");
     const shared = await p.evaluate(() => window.copied);
+    await p.click("#card");
+    await p.click("#cardCopy");
+    await p.waitForFunction(() => window.copied.startsWith("[!["));
+    assert.equal(
+      await p.evaluate(() => window.copied),
+      "[![CodeWorld city for test/app](./codeworld-city.png)](" + shared + ")",
+    );
+    await p.keyboard.press("Escape");
+    console.log("PASS City Card PNG, Markdown and privacy");
     const q = new URLSearchParams(new URL(shared).hash.slice(1));
     assert.equal(q.get("ref"), "b".repeat(40));
     assert.equal(q.get("repo"), "test/app");

@@ -10,6 +10,12 @@
 
 **Cinematic** запускает плавный облёт с изменением высоты и расстояния. Потяни мышью или прокрути колесо, чтобы вернуть управление.
 
+### Карточка города для README
+
+Открой публичный город, выбери ракурс и нажми **City Card**. Сохрани PNG рядом с README.md, вставь скопированный Markdown и закоммить оба файла. Клик по снимку откроет интерактивный город. Проценты показывают долю репозиториев или файлов по языкам. Чтобы обновить снимок, создай его заново.
+
+[![CodeWorld city for @arsenyyt908-byte](docs/codeworld-city.png)](https://arsenyyt908-byte.github.io/CodeWorld/#profile=arsenyyt908-byte)
+
 **Примеры** · [Express](https://arsenyyt908-byte.github.io/CodeWorld/) · [Скрипты Luau](https://arsenyyt908-byte.github.io/CodeWorld/#repo=luau-lang%2Fluau&language=Luau&theme=2) · [Lua в тёплых тонах](https://arsenyyt908-byte.github.io/CodeWorld/#repo=lua%2Flua&theme=3)
 
 Кнопка **Share** копирует ссылку на публичный город с выбранной ревизией, языком и цветовой темой. Для локальных папок она скрыта.

@@ -1,3 +1,11 @@
+# CodeWorld 1.5.0 Stable
+
+[Try City Card](https://arsenyyt908-byte.github.io/CodeWorld/#profile=octocat)
+
+- Create a 1280 × 640 PNG with the skyline, name, district count and top languages of a public repository or profile.
+- Download the snapshot and copy README Markdown linking to the interactive city with the selected theme, language and revision.
+- Local folders stay private. City Card is hidden for local folders and during timeline playback.
+
 # CodeWorld 1.4.0 Stable
 
 [Explore a profile](https://arsenyyt908-byte.github.io/CodeWorld/#profile=octocat) · [Open the demo](https://arsenyyt908-byte.github.io/CodeWorld/)

@@ -394,6 +394,13 @@ function center() {
   const direction = new T.Vector3(0.62, 0.505, 0.82).normalize();
   camera.position.copy(ctrl.target).add(direction);
   camera.lookAt(ctrl.target);
+  overviewDistance = fitDistance(camera, ctrl.target);
+  camera.position
+    .copy(ctrl.target)
+    .addScaledVector(direction, overviewDistance);
+  ctrl.update();
+}
+function fitDistance(camera, target) {
   const inverse = camera.quaternion.clone().invert();
   const corner = new T.Vector3();
   const tanY = Math.tan(T.MathUtils.degToRad(camera.fov / 2)),
@@ -407,7 +414,7 @@ function center() {
           i & 2 ? (f.peak ?? f.h) : 0,
           f.z + (i & 4 ? 0.65 : -0.65),
         )
-        .sub(ctrl.target)
+        .sub(target)
         .applyQuaternion(inverse);
       distance = Math.max(
         distance,
@@ -419,14 +426,13 @@ function center() {
       );
     }
   }
-  overviewDistance = distance;
-  camera.position.copy(ctrl.target).addScaledVector(direction, distance);
-  ctrl.update();
+  return distance;
 }
 function load(city) {
   exitMovie();
   if ($("#catalog").open) $("#catalog").close();
-  $("#share").hidden = !!city.local;
+  if ($("#cardDialog").open) $("#cardDialog").close();
+  $("#card").hidden = $("#share").hidden = !!city.local;
   $("#copyurl").hidden = true;
   if (city.local) $("#url").value = "";
   activeCity = city;
@@ -694,15 +700,18 @@ $("#save").onclick = () => {
   ctx.fillStyle = "#b2fff5";
   ctx.font = "bold " + Math.round(c.width * 0.021) + "px Segoe UI";
   ctx.fillText("◈  " + repo, 40, 64);
+  downloadPNG(c, "codeworld.png");
+};
+function downloadPNG(c, filename) {
   let a = document.createElement("a");
-  a.download = "codeworld.png";
+  a.download = filename;
   c.toBlob((blob) => {
     if (!blob) return note("Export failed. Try a smaller window.");
     a.href = URL.createObjectURL(blob);
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 30000);
   }, "image/png");
-};
+}
 
 // Only the current operation can replace the visible scene or its status.
 const versions = $("#versions"),
@@ -815,7 +824,14 @@ $("#files").onchange = (e) => {
   });
 };
 function poll() {
-  if ($("#catalog").open || !watching || pending || local || document.hidden)
+  if (
+    $("#cardDialog").open ||
+    $("#catalog").open ||
+    !watching ||
+    pending ||
+    local ||
+    document.hidden
+  )
     return;
   run(
     "Checking for updates…",
@@ -1095,7 +1111,14 @@ function exitMovie() {
   if (!movie) return;
   movie = null;
   timeline.hidden = true;
-  for (const id of ["#languages", "#history", "#watch", "#machine", "#share"])
+  for (const id of [
+    "#languages",
+    "#history",
+    "#watch",
+    "#machine",
+    "#share",
+    "#card",
+  ])
     $(id).hidden = false;
 }
 $("#exitMovie").onclick = () => {
@@ -1118,6 +1141,7 @@ $("#machine").onclick = () =>
         "#watch",
         "#machine",
         "#share",
+        "#card",
       ])
         $(id).hidden = true;
       source = clip.files;
@@ -1164,8 +1188,134 @@ requestAnimationFrame(frame);
 const share = $("#share"),
   copyUrl = $("#copyurl");
 let copiedTimer;
-share.onclick = async () => {
-  if (local) return;
+
+const preview = $("#cardPreview"),
+  cardDialog = $("#cardDialog");
+function drawCard() {
+  const ctx = preview.getContext("2d");
+  const cameraCopy = camera.clone();
+  cameraCopy.aspect = 840 / 640;
+  cameraCopy.updateProjectionMatrix();
+  const target = new T.Vector3(
+    0,
+    Math.max(span * 0.085, Math.max(...items.map((f) => f.h)) * 0.42),
+    0,
+  );
+  const direction = new T.Vector3(0, 0, 1).applyQuaternion(camera.quaternion);
+  direction.y = Math.max(0.32, direction.y);
+  direction.normalize();
+  cameraCopy.position.copy(target).add(direction);
+  cameraCopy.lookAt(target);
+  cameraCopy.position
+    .copy(target)
+    .addScaledVector(direction, fitDistance(cameraCopy, target));
+  const sky = ctx.createRadialGradient(890, 190, 5, 890, 190, 740);
+  sky.addColorStop(0, "#284771");
+  sky.addColorStop(1, "#070e23");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, 1280, 640);
+  const size = renderer.getSize(new T.Vector2()),
+    ratio = renderer.getPixelRatio();
+  try {
+    renderer.setDrawingBufferSize(1680, 1280, 1);
+    renderer.render(scene, cameraCopy);
+    ctx.drawImage(canvas, 440, 0, 840, 640);
+  } finally {
+    renderer.setDrawingBufferSize(size.x, size.y, ratio);
+    invalidate();
+  }
+  const shade = ctx.createLinearGradient(440, 0, 540, 0);
+  shade.addColorStop(0, "#080f23");
+  shade.addColorStop(1, "#080f2300");
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, 0, 540, 640);
+  const colors = palettes[$("#theme").selectedIndex];
+  const accent = "#" + colors[0];
+  function label(value, x, y, size, color, max = 405) {
+    ctx.fillStyle = color;
+    ctx.font = "600 " + size + "px Segoe UI, sans-serif";
+    ctx.fillText(value, x, y, max);
+  }
+  label("◈  CodeWorld", 54, 76, 32, accent);
+  label(
+    activeCity.profile ? "GITHUB   /   PROFILE" : "GITHUB   /   REPOSITORY",
+    56,
+    164,
+    19,
+    "#a7bbdc",
+  );
+  const parts = repo.split("/");
+  if (parts.length > 1) label(parts[0] + "/", 54, 208, 26, "#baccdf");
+  label(parts.at(-1), 52, 263, 50, "white");
+  label(
+    items.length.toLocaleString("en") +
+      (activeCity.profile
+        ? items.length === 1
+          ? " repo"
+          : " repos"
+        : items.length === 1
+          ? " file"
+          : " files") +
+      "   ·   " +
+      groupBy(items, group).size +
+      " district" +
+      (groupBy(items, group).size === 1 ? "" : "s"),
+    56,
+    312,
+    26,
+    "#c5d6f2",
+  );
+  const groups = [...groupBy(items, kind)].sort(
+    (a, b) => b[1].length - a[1].length,
+  );
+  let x = 56;
+  for (const [, files] of groups) {
+    const w = (385 * files.length) / items.length;
+    ctx.fillStyle = "#" + colors[files[0].paletteIndex];
+    ctx.fillRect(x, 356, w, 10);
+    x += w;
+  }
+  groups.slice(0, 3).forEach(([name, files], i) => {
+    const y = 414 + 40 * i;
+    ctx.fillStyle = "#" + colors[files[0].paletteIndex];
+    ctx.fillRect(56, y - 15, 14, 14);
+    label(name, 85, y, 22, "#e6f0ff", 260);
+    label(
+      ((100 * files.length) / items.length).toFixed(1) + "%",
+      358,
+      y,
+      21,
+      "#a7bbdc",
+    );
+  });
+  label("Explore city  ↗", 55, 588, 26, accent);
+  if (activeCity.partial) label("Partial data", 302, 588, 18, "#a7bbdc");
+}
+$("#card").onclick = () => {
+  if (local || movie || contextLost) return;
+  drawCard();
+  $("#markdown").value =
+    "[![CodeWorld city for " +
+    repo +
+    "](./codeworld-city.png)](" +
+    cityURL().href +
+    ")";
+  $("#cardStatus").textContent = "";
+  cardDialog.showModal();
+};
+$("#cardClose").onclick = () => cardDialog.close();
+$("#cardSave").onclick = () => downloadPNG(preview, "codeworld-city.png");
+$("#cardCopy").onclick = async () => {
+  const field = $("#markdown");
+  try {
+    await navigator.clipboard.writeText(field.value);
+    $("#cardStatus").textContent = "Copied!";
+  } catch {
+    field.select();
+    $("#cardStatus").textContent = "Selected for manual copy.";
+  }
+};
+function cityURL() {
   const url = new URL("https://arsenyyt908-byte.github.io/CodeWorld/");
   const params = new URLSearchParams();
   if (activeCity.profile) params.set("profile", repo.slice(1));
@@ -1174,6 +1324,11 @@ share.onclick = async () => {
   if (source !== activeCity.files) params.set("language", kind(source[0]));
   if ($("#theme").selectedIndex) params.set("theme", $("#theme").selectedIndex);
   url.hash = params.toString();
+  return url;
+}
+share.onclick = async () => {
+  if (local || movie) return;
+  const url = cityURL();
   copyUrl.hidden = true;
   const current = activeCity;
   try {

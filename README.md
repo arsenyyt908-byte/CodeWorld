@@ -10,6 +10,12 @@
 
 **Cinematic** flies around the skyline with changing altitude and distance. Drag or scroll to take control.
 
+### Add a City Card to your README
+
+Open a public city, rotate to your preferred angle and click **City Card**. Download the PNG next to your README.md, copy the Markdown and commit both files. The image is a snapshot. Click it to explore the interactive city. Percentages count repositories or files by language. Regenerate the image to refresh it.
+
+[![CodeWorld city for @arsenyyt908-byte](docs/codeworld-city.png)](https://arsenyyt908-byte.github.io/CodeWorld/#profile=arsenyyt908-byte)
+
 **Choose a city** · [Express](https://arsenyyt908-byte.github.io/CodeWorld/) · [Luau scripts](https://arsenyyt908-byte.github.io/CodeWorld/#repo=luau-lang%2Fluau&language=Luau&theme=2) · [Lua in warm colors](https://arsenyyt908-byte.github.io/CodeWorld/#repo=lua%2Flua&theme=3)
 
 Use **Share** to copy a link to a public city with its selected revision, language and palette. Share is hidden for local folders.
