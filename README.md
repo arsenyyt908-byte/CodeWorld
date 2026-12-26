@@ -10,6 +10,14 @@
 
 Use **Share** to copy a link to a public city with its selected revision, language and palette. Share is hidden for local folders.
 
+## Git Time Machine
+
+Press **Time Machine** in the Express demo to watch 12 sampled snapshots from 2009 to 2026 offline. The sample includes file paths, byte counts, dates and commit IDs from [Express](https://github.com/expressjs/express). Select the date to inspect the original commit.
+
+For a public repo the viewer samples up to 12 recent commits from the default branch, using up to 13 GitHub API calls. This is a sequence of snapshots, not a reconstruction of merge ancestry. Each path keeps a fixed lot. Height follows byte size, so equal-size edits are invisible and renames appear as removal and creation. Incomplete trees and histories above 3,500 distinct paths are rejected. Local folders provide no Git history.
+
+Pause, step or drag the timeline. Choose a speed, then **Export MP4** (or WebM in supported browsers) to record the full sequence at the current angle. Keep the tab visible until the silent video downloads. The export button requires browser support for canvas recording.
+
 ## Take a 30-second tour
 
 1. [Open the demo](https://arsenyyt908-byte.github.io/CodeWorld/) in Chrome or Edge. For offline use, download CodeWorld.html.

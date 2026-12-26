@@ -1,3 +1,4 @@
+import { snapshots } from "./evolution.mjs";
 import { catalog, language } from "./language.mjs";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -324,7 +325,8 @@ function build() {
   ]
     .filter(Boolean)
     .join(" · ");
-  $("#history").hidden = $("#watch").hidden = local;
+  if (!movie)
+    $("#machine").hidden = $("#history").hidden = $("#watch").hidden = local;
   center();
 }
 function fitOnResize() {
@@ -338,7 +340,7 @@ function center() {
   fitOnResize();
   invalidate();
   if (document.pointerLockElement) document.exitPointerLock();
-  const tallest = items.reduce((h, f) => Math.max(h, f.h), 0);
+  const tallest = items.reduce((h, f) => Math.max(h, f.peak ?? f.h), 0);
   // Fit all towers into the viewport from the default orbit direction.
   atOverview = true;
   ctrl.target.set(0, Math.max(span * 0.085, tallest * 0.42), 0);
@@ -355,7 +357,7 @@ function center() {
       corner
         .set(
           f.x + (i & 1 ? 0.65 : -0.65),
-          i & 2 ? f.h : 0,
+          i & 2 ? (f.peak ?? f.h) : 0,
           f.z + (i & 4 ? 0.65 : -0.65),
         )
         .sub(ctrl.target)
@@ -374,6 +376,7 @@ function center() {
   ctrl.update();
 }
 function load(city) {
+  exitMovie();
   if ($("#catalog").open) $("#catalog").close();
   $("#share").hidden = !!city.local;
   $("#copyurl").hidden = true;
@@ -398,7 +401,15 @@ function hit(e) {
     ),
     camera,
   );
-  return ray.intersectObject(mesh)[0]?.instanceId ?? -1;
+  return (
+    ray
+      .intersectObject(mesh)
+      .find(
+        (hit) =>
+          !movie ||
+          movie.frames[movie.index].sizes.has(items[hit.instanceId].path),
+      )?.instanceId ?? -1
+  );
 }
 let down;
 canvas.onpointerdown = (e) => (down = [e.clientX, e.clientY]);
@@ -432,6 +443,7 @@ canvas.onclick = (e) => {
     p = $("#detail");
   p.hidden = !f;
   if (!f) return;
+  if (movie && !capture) playing(false);
   p.textContent =
     f.path +
     "\n" +
@@ -524,6 +536,11 @@ function frame(t) {
   const dt = Math.min(0.05, (t - last) / 1000);
   let d = dt * Math.max(span, 14) * 0.3;
   last = t;
+  if (movie?.running) {
+    const end = movie.frames.length - 1;
+    paint(Math.min(end, movie.pos + (dt * Number($("#speed").value)) / 1.45));
+    if (movie.pos >= end) playing(false);
+  }
   if (pointer) {
     inspect(pointer);
     pointer = null;
@@ -543,6 +560,10 @@ function frame(t) {
   if (dirty && !contextLost) {
     renderer.render(scene, camera);
     dirty = false;
+  }
+  if (capture) {
+    drawVideo();
+    if (!movie.running) stopVideo();
   }
   requestAnimationFrame(frame);
 }
@@ -769,6 +790,250 @@ $("#languages").onclick = () => {
 };
 search.oninput = listLanguages;
 $("#closeLanguages").onclick = () => dialog.close();
+
+let capture = null;
+const record = $("#record");
+const format =
+  window.MediaRecorder &&
+  canvas.captureStream &&
+  ["video/mp4;codecs=avc1.42001f", "video/webm;codecs=vp9", "video/webm"].find(
+    (type) => MediaRecorder.isTypeSupported(type),
+  );
+record.hidden = !format;
+const extension = format && format.includes("mp4") ? "mp4" : "webm";
+const label = "Export " + extension.toUpperCase();
+record.textContent = label;
+function drawVideo() {
+  const { ctx, w, h } = capture;
+  ctx.fillStyle = "#091329";
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(canvas, 0, 0, w, h);
+  ctx.fillStyle = "#0b1428ea";
+  ctx.fillRect(0, 0, w, 62);
+  ctx.font = "bold 24px Segoe UI";
+  ctx.fillStyle = "#70ffe3";
+  ctx.fillText("CodeWorld", 18, 39);
+  ctx.fillStyle = "white";
+  ctx.font = "21px Segoe UI";
+  ctx.fillText(repo, 170, 39, w - 475);
+  ctx.fillText(
+    movie.frames[movie.index].date +
+      "   ·   " +
+      movie.frames[movie.index].files.length +
+      " files",
+    w - 282,
+    39,
+    265,
+  );
+  ctx.fillStyle = "#70ffe3";
+  ctx.fillRect(0, h - 6, (w * movie.pos) / (movie.frames.length - 1), 6);
+}
+function stopVideo(cancel = false) {
+  if (!capture) return;
+  const previous = capture;
+  capture = null;
+  previous.cancel = cancel;
+  if (previous.recorder.state !== "inactive") previous.recorder.stop();
+  previous.stream.getTracks().forEach((t) => t.stop());
+  for (const el of timeline.querySelectorAll("button,input,select"))
+    el.disabled = false;
+  record.textContent = label;
+}
+record.onclick = () => {
+  if (capture) {
+    stopVideo(true);
+    playing(false);
+    return;
+  }
+  const surface = document.createElement("canvas");
+  const scale = Math.min(1280 / canvas.width, 720 / canvas.height);
+  const w = (surface.width = Math.max(
+    2,
+    2 * Math.round((canvas.width * scale) / 2),
+  ));
+  const h = (surface.height = Math.max(
+    2,
+    2 * Math.round((canvas.height * scale) / 2),
+  ));
+  const ctx = surface.getContext("2d"),
+    chunks = [];
+  let stream;
+  try {
+    stream = surface.captureStream(30);
+    const recorder = new MediaRecorder(stream, {
+      mimeType: format,
+      videoBitsPerSecond: 5000000,
+    });
+    const job = (capture = { ctx, w, h, stream, recorder });
+    recorder.ondataavailable = (e) => {
+      if (e.data.size) chunks.push(e.data);
+    };
+    recorder.onstop = () => {
+      if (job.cancel) return;
+      if (!chunks.length) return note("Video export failed.");
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob(chunks, { type: format }));
+      link.download = "CodeWorld-Timeline." + extension;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    };
+    recorder.onerror = () => {
+      if (job === capture) {
+        stopVideo(true);
+        note("Video encoder unavailable.");
+      }
+    };
+    for (const el of timeline.querySelectorAll("button,input,select"))
+      el.disabled = el !== record;
+    record.textContent = "Cancel export";
+    paint(0);
+    playing(true);
+    recorder.start();
+  } catch {
+    stream?.getTracks().forEach((t) => t.stop());
+    stopVideo(true);
+    note("Video export not supported in this browser.");
+  }
+};
+
+let movie = null;
+const timeline = $("#timeline"),
+  slider = $("#scrub"),
+  player = $("#play");
+function playing(on) {
+  movie.running = on;
+  player.textContent = on
+    ? "Ⅱ Pause"
+    : movie.pos >= movie.frames.length - 1
+      ? "↻ Replay"
+      : "▶ Play";
+}
+function paint(t) {
+  const { frames } = movie;
+  const index = Math.round(t),
+    frame = frames[index],
+    a = frames[Math.floor(t)],
+    b = frames[Math.ceil(t)];
+  const x = T.MathUtils.clamp((t - Math.floor(t) - 0.24) / 0.52, 0, 1),
+    blend = x * x * (3 - 2 * x);
+  movie.pos = t;
+  if (movie.index !== index) {
+    movie.index = index;
+    $("#detail").hidden = tip.hidden = true;
+    ref = frame.ref;
+    $("#revision").textContent = frame.date + "   /   " + frame.ref.slice(0, 7);
+    $("#revision").href = "https://github.com/" + repo + "/commit/" + ref;
+    $("#tag").textContent =
+      "GIT TIME MACHINE  /  " + (index + 1) + " OF " + frames.length;
+    const prev = frames[index - 1]?.sizes;
+    let added = 0,
+      removed = 0,
+      changed = 0;
+    for (const f of items) {
+      const size = frame.sizes.get(f.path),
+        old = prev?.get(f.path);
+      if (size !== undefined && old === undefined) added++;
+      else if (size === undefined && old !== undefined) removed++;
+      else if (old !== size) changed++;
+      f.size = size ?? 0;
+    }
+    $("#stats").textContent =
+      frame.sizes.size +
+      " files" +
+      (prev
+        ? "   ·   +" +
+          added +
+          " added   −" +
+          removed +
+          " removed   ·   " +
+          changed +
+          " resized"
+        : "   ·   First snapshot");
+  }
+  slider.value = t;
+  const floors = mesh.geometry.getAttribute("floors");
+  const matrix = mesh.instanceMatrix;
+  for (let i = 0; i < items.length; i++) {
+    const f = items[i];
+    const start = heightOf(a.sizes.get(f.path)),
+      end = heightOf(b.sizes.get(f.path));
+    const h = (f.h = start + (end - start) * blend);
+    const w = 1.19 * Math.min(1, h / 0.35);
+    const offset = i * 16;
+    matrix.array[offset] = matrix.array[offset + 10] = w;
+    matrix.array[offset + 5] = h;
+    matrix.array[offset + 13] = h * 0.5;
+    floors.array[i] = h;
+  }
+  matrix.needsUpdate = floors.needsUpdate = true;
+  invalidate();
+}
+function heightOf(bytes) {
+  return bytes === undefined
+    ? 0
+    : 0.42 +
+        Math.pow(Math.log10(1 + bytes / 230), 1.65) * Math.min(span / 21, 2.8);
+}
+function exitMovie() {
+  stopVideo(true);
+  if (!movie) return;
+  movie = null;
+  timeline.hidden = true;
+  for (const id of ["#languages", "#history", "#watch", "#machine", "#share"])
+    $(id).hidden = false;
+}
+$("#exitMovie").onclick = () => {
+  exitMovie();
+  load(activeCity);
+};
+$("#machine").onclick = () =>
+  run("Preparing history…", async (signal) => {
+    const city = activeCity;
+    const clip = await snapshots(city, signal, (i, n) =>
+      note("Loading revision " + i + " / " + n),
+    );
+    return () => {
+      if ($("#catalog").open) $("#catalog").close();
+      movie = clip;
+      versions.hidden = $("#copyurl").hidden = true;
+      for (const id of [
+        "#languages",
+        "#history",
+        "#watch",
+        "#machine",
+        "#share",
+      ])
+        $(id).hidden = true;
+      source = clip.files;
+      for (const f of source) f.language = language(f.path) || "Other files";
+      build();
+      for (const f of items) f.peak = f.h;
+      mesh.computeBoundingSphere();
+      timeline.hidden = false;
+      slider.max = clip.frames.length - 1;
+      paint(0);
+      playing(true);
+    };
+  });
+slider.oninput = () => {
+  paint(Number(slider.value));
+  playing(false);
+};
+player.onclick = () => {
+  if (movie.pos >= movie.frames.length - 1) paint(0);
+  playing(!movie.running);
+};
+for (const [id, increment] of [
+  ["#prev", -1],
+  ["#next", 1],
+]) {
+  $(id).onclick = () => {
+    paint(
+      T.MathUtils.clamp(movie.index + increment, 0, movie.frames.length - 1),
+    );
+    playing(false);
+  };
+}
 
 window.onresize();
 load({

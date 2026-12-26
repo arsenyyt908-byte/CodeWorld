@@ -499,6 +499,77 @@
         top: 145px;
       }
     }
+
+    #machine {
+      color: #78ffe2;
+    }
+    #timeline {
+      position: absolute;
+      bottom: 90px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(760px, 94vw);
+      background: #08132bed;
+      border: 1px solid #476381;
+      padding: 13px 16px;
+      border-radius: 16px;
+      z-index: 4;
+      box-shadow: 0 12px 40px #0005;
+    }
+    #timeline div {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    #timeline button,
+    #timeline select,
+    #timeline a {
+      padding: 7px 11px;
+    }
+    #timeline a {
+      color: #89f4e5;
+      font:
+        14px Consolas,
+        monospace;
+      margin-right: auto;
+      background: none;
+      border: none;
+    }
+    #scrub {
+      padding: 0;
+      width: 100%;
+      accent-color: #68efda;
+      cursor: pointer;
+    }
+    #play {
+      min-width: 92px;
+      color: #79f4de;
+    }
+    @media (max-width: 800px) {
+      #timeline {
+        bottom: 116px;
+        padding: 8px;
+      }
+      #timeline div {
+        flex-wrap: wrap;
+      }
+      #timeline a {
+        width: 100%;
+      }
+      #timeline button,
+      #timeline select {
+        font-size: 12px;
+        padding: 5px 8px;
+      }
+      #exitMovie {
+        margin-left: auto;
+      }
+    }
+    @media (max-width: 1340px) {
+      #keys {
+        display: none;
+      }
+    }
   </style>
   <header>
     <b><i>◈</i> CodeWorld<span id="version">v__VERSION__ STABLE</span></b>
@@ -536,7 +607,32 @@
     <input id="copyurl" readonly hidden aria-label="Copy city URL" />
     <button id="cancel" hidden>Cancel</button>
   </div>
+  <section hidden id="timeline" aria-label="Git Time Machine">
+    <input
+      id="scrub"
+      type="range"
+      aria-label="Snapshot"
+      min="0"
+      step="0.001"
+      value="0"
+    />
+    <div>
+      <a id="revision" target="_blank" rel="noopener"></a>
+      <button id="prev" aria-label="Previous snapshot">◀</button>
+      <button id="play">Play</button
+      ><button id="next" aria-label="Next snapshot">▶</button>
+      <select id="speed" aria-label="Playback speed">
+        <option value=".5">0.5×</option>
+        <option value="1" selected>1×</option>
+        <option value="2">2×</option>
+        <option value="4">4×</option>
+      </select>
+      <button id="record">Export video</button
+      ><button id="exitMovie">Close</button>
+    </div>
+  </section>
   <footer>
+    <button id="machine">▷ Time Machine</button>
     <select id="theme" aria-label="Theme">
       <option>Neon dusk</option>
       <option>Nordic</option>

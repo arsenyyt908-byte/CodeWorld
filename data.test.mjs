@@ -150,3 +150,28 @@ test("Lua and Luau module links with comments and init files", () => {
     2,
   );
 });
+import { sequence, snapshots } from "./evolution.mjs";
+test("Time Machine preserves paths, sizes and zero-byte files across snapshots", async () => {
+  const clip = sequence([
+    {
+      files: [
+        ["a", 0],
+        ["b", 50],
+      ],
+    },
+    {
+      files: [
+        ["a", 500],
+        ["c", 42],
+      ],
+    },
+  ]);
+  assert.equal(clip.files.length, 3);
+  assert.equal(clip.frames[0].sizes.get("a"), 0);
+  assert.equal(clip.frames[1].sizes.has("b"), false);
+  assert.throws(() => sequence([{ files: [] }]));
+  const demo = await snapshots({ demo: true });
+  assert.equal(demo.frames.length, 12);
+  assert.equal(demo.frames[0].sizes.size, 7);
+  assert.equal(demo.frames.at(-1).sizes.size, 216);
+});

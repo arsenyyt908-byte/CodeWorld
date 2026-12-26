@@ -40,6 +40,15 @@ async function test() {
       assert((await p.locator("#versions option").count()) > 1);
       await p.selectOption("#versions", { index: 1 });
       await wait("#tag", "COMMIT");
+      await p.click("#machine");
+      await p.waitForSelector("#timeline", { timeout: 60000 });
+      await p.click("#next");
+      console.log(
+        "GitHub snapshots",
+        await p.locator("#scrub").getAttribute("max"),
+        await p.innerText("#stats"),
+      );
+      await p.click("#exitMovie");
       console.log(
         "PASS GitHub live tree, history, revision",
         await p.innerText("#tag"),
@@ -151,6 +160,27 @@ async function test() {
     await p.evaluate(() => document.exitPointerLock());
     await p.waitForFunction(() => !document.pointerLockElement);
     console.log("PASS Explore, keyboard motion and pointer release");
+
+    await p.click("#machine");
+    await p.waitForSelector("#timeline");
+    await p.waitForFunction(
+      () => +document.querySelector("#scrub").value > 0.05,
+    );
+    await p.click("#play");
+    await p.locator("#scrub").fill("0");
+    await wait("#stats", "7 files");
+    await p.click("#next");
+    await wait("#stats", "13 files");
+    await p.locator("#scrub").fill("6");
+    if (process.argv.includes("--preview"))
+      await p.screenshot({ path: "release/machine.png" });
+    await p.locator("#scrub").fill("11");
+    await wait("#stats", "216 files");
+    await p.click("#play");
+    await wait("#stats", "7 files");
+    await p.click("#exitMovie");
+    await wait("#stats", "216 files");
+    console.log("PASS offline timeline, seek, next, replay and restore");
     await submit("invalid");
     await wait("#note", "Enter owner");
     assert.equal(requests, 0);

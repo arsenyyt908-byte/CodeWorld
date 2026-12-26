@@ -1,3 +1,9 @@
+# CodeWorld 1.3.0 Stable
+
+- Play Git history on fixed building lots with pause, seek, replay and speed controls.
+- Explore twelve offline Express snapshots or load recent GitHub commits.
+- Record dated skyline videos in compatible browsers.
+
 # CodeWorld 1.2.0 Stable
 
 - Copy links to public repositories, selected commits, language filters and palettes. Local folders stay private.
