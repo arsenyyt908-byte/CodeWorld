@@ -1,0 +1,20 @@
+{
+  "name": "codeworld",
+  "version": "0.1.0",
+  "description": "Explore local code and public GitHub repositories as a 3D city",
+  "scripts": {
+    "test": "node build.cjs && node test.cjs",
+    "build": "node build.cjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "esbuild": "^0.25.11",
+    "playwright-core": "^1.55.0",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "prettier": "^3.6.2"
+  }
+}

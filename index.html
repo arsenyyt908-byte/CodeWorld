@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>CodeWorld • Repository atlas</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: radial-gradient(
+        ellipse at 55% 33%,
+        #21375c,
+        #0a1026 58%,
+        #050819
+      );
+      color: #eef7ff;
+      font:
+        14px "Segoe UI",
+        sans-serif;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      touch-action: none;
+    }
+    header,
+    footer,
+    aside,
+    #rail {
+      position: absolute;
+      z-index: 2;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    header {
+      top: 0;
+      width: 100%;
+      padding: 22px 3%;
+      background: linear-gradient(#070b1ce6, transparent);
+    }
+    b {
+      font-size: 22px;
+      letter-spacing: -1px;
+      margin-right: auto;
+    }
+    b i {
+      color: #65fff1;
+      font-style: normal;
+    }
+    button,
+    input,
+    select,
+    a {
+      background: #111d36eb;
+      border: 1px solid #ffffff26;
+      color: inherit;
+      padding: 11px 15px;
+      border-radius: 10px;
+      font: inherit;
+      outline-color: #54fcec;
+      text-decoration: none;
+      min-width: 0;
+    }
+    button,
+    select,
+    a {
+      cursor: pointer;
+    }
+    button:hover,
+    a:hover {
+      border-color: #65fff1;
+    }
+    form {
+      display: flex;
+      gap: 6px;
+    }
+    input {
+      width: 235px;
+    }
+    form button {
+      background: #68efda;
+      color: #08142a;
+      font-weight: bold;
+    }
+    aside {
+      top: 17%;
+      left: 3%;
+      align-items: flex-start;
+      flex-direction: column;
+      pointer-events: none;
+      text-shadow: 0 2px 7px #000;
+    }
+    small,
+    #note {
+      font:
+        11px Consolas,
+        monospace;
+      color: #79eddd;
+      letter-spacing: 2px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(23px, 3vw, 52px);
+      letter-spacing: -1.5px;
+      max-width: 52vw;
+      overflow-wrap: anywhere;
+    }
+    #stats,
+    #keys {
+      color: #bfcee5;
+    }
+    #legend {
+      display: grid;
+      gap: 8px;
+      margin-top: 13px;
+    }
+    #legend span:before {
+      content: "";
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      background: var(--c);
+      border-radius: 3px;
+      margin-right: 10px;
+    }
+    footer {
+      bottom: 22px;
+      left: 3%;
+      right: 3%;
+      flex-wrap: wrap;
+    }
+    #keys {
+      margin-left: auto;
+      font-size: 12px;
+    }
+    #rail {
+      right: 3%;
+      bottom: 17%;
+      flex-direction: column;
+      align-items: end;
+    }
+    #detail {
+      max-width: 320px;
+      padding: 15px;
+      line-height: 1.75;
+      overflow-wrap: anywhere;
+      background: #081126eb;
+      border: 1px solid #54719b;
+      border-radius: 14px;
+      white-space: pre-line;
+    }
+    #detail a {
+      display: block;
+      margin-top: 9px;
+    }
+    #note {
+      letter-spacing: 0;
+      max-width: 300px;
+      background: #071324bf;
+    }
+    #tip {
+      position: fixed;
+      pointer-events: none;
+      background: #050a1eee;
+      padding: 8px;
+      border-radius: 8px;
+      max-width: 300px;
+      overflow-wrap: anywhere;
+    }
+    @media (max-width: 900px) {
+      header {
+        flex-wrap: wrap;
+        padding: 10px;
+      }
+      form {
+        order: 3;
+        width: 100%;
+      }
+      form input {
+        flex: 1;
+      }
+      aside {
+        top: 125px;
+      }
+      #legend,
+      #keys {
+        display: none;
+      }
+      button,
+      select,
+      input {
+        padding: 8px;
+        font-size: 12px;
+      }
+      footer {
+        bottom: 10px;
+      }
+      #rail {
+        bottom: 22%;
+      }
+      b {
+        font-size: 17px;
+      }
+    }
+  </style>
+  <header>
+    <b><i>◈</i> CodeWorld</b>
+    <form>
+      <input
+        id="url"
+        aria-label="GitHub repository"
+        placeholder="owner/repo or GitHub URL"
+        required
+      /><button>Build city ↗</button>
+    </form>
+    <button id="folder">Open folder</button
+    ><input type="file" id="files" webkitdirectory hidden /><button id="save">
+      Export PNG ↓
+    </button>
+  </header>
+  <aside>
+    <small id="tag"></small>
+    <h1></h1>
+    <div id="stats"></div>
+    <div id="legend"></div>
+  </aside>
+  <div id="rail">
+    <div id="detail" hidden></div>
+    <div id="note" role="status"></div>
+  </div>
+  <footer>
+    <select id="theme" aria-label="Theme">
+      <option>Neon dusk</option>
+      <option>Nordic</option>
+      <option>Orbital</option>
+      <option>Solar</option></select
+    ><button id="reset">Recenter</button><button id="fly">Explore</button
+    ><button id="spin">Auto orbit</button><button id="watch">Live</button
+    ><button id="history">History</button
+    ><select id="versions" hidden aria-label="Commit"></select
+    ><span id="keys">Drag to orbit · Scroll to zoom · Click a tower</span>
+  </footer>
+  <div id="tip" hidden></div>
+  <script>
+    /*bundle*/
+  </script>
+</html>
