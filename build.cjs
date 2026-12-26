@@ -23,4 +23,4 @@ const html =
   ) +
   "-->";
 for (const path of ["dist/index.html", "CodeWorld.html"])
-  fs.writeFileSync(path, html);
+  fs.writeFileSync(path, html.replaceAll("\r\n", "\n"));
