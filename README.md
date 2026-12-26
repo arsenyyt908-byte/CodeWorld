@@ -2,7 +2,7 @@
 
 **Explore a codebase as a 3D city.** Every file becomes a tower. Top-level folders form districts. Fly between them, inspect a file or compare the skyline across commits.
 
-[Download the standalone HTML](https://github.com/arsenyyt908-byte/CodeWorld/raw/refs/heads/main/docs/index.html?download=1) · [Language catalog](LANGUAGES.md) · [Release notes](CHANGELOG.md) · [Русский](README.ru.md)
+**[Launch the demo](https://arsenyyt908-byte.github.io/CodeWorld/)** · [Download the standalone HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v1.1.0/CodeWorld.html) · [Language catalog](LANGUAGES.md) · [Release notes](CHANGELOG.md) · [Русский](README.ru.md)
 
 ![The Express codebase rendered as a city with color-coded towers](preview.png)
 

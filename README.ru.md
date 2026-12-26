@@ -2,7 +2,7 @@
 
 **Посмотрите на код своего проекта с высоты.** Каждый файл становится башней, а каталоги верхнего уровня образуют районы. Цвет показывает тип файла.
 
-[Скачать HTML](https://github.com/arsenyyt908-byte/CodeWorld/raw/refs/heads/main/docs/index.html?download=1) · [Каталог языков](LANGUAGES.md) · [English](README.md)
+**[Открыть демо](https://arsenyyt908-byte.github.io/CodeWorld/)** · [Скачать HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v1.1.0/CodeWorld.html) · [Каталог языков](LANGUAGES.md) · [English](README.md)
 
 ![Город из файлов Express](preview.png)
 
