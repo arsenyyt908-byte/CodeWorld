@@ -5,7 +5,8 @@
   "scripts": {
     "test": "node build.cjs && node --test data.test.mjs && node test.cjs",
     "build": "node build.cjs",
-    "test:online": "node build.cjs && node test.cjs --online"
+    "test:online": "node build.cjs && node test.cjs --online",
+    "pages": "node build.cjs && node -e require('fs').mkdirSync('docs',{recursive:true});require('fs').copyFileSync('dist/index.html','docs/index.html')"
   },
   "keywords": [],
   "author": "",
