@@ -199,6 +199,32 @@ async function test() {
     await p.click('#projectTypes button:has-text("All")');
     await wait("#stats", "4 files");
     console.log("PASS Lua, Luau, import links, search and language filter");
+    assert(await p.isHidden("#share"));
+    await p.evaluate(() => {
+      location.hash =
+        "repo=test/app&ref=" + "b".repeat(40) + "&theme=2&language=JavaScript";
+    });
+    await wait("#tag", "COMMIT");
+    await wait("#languages", "JavaScript");
+    assert.equal(await p.innerText("h1"), "test/app");
+    assert.equal(await p.inputValue("#theme"), "Orbital");
+    await p.evaluate(() =>
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          writeText: async (value) => {
+            window.copied = value;
+          },
+        },
+      }),
+    );
+    await p.click("#share");
+    const shared = await p.evaluate(() => window.copied);
+    const q = new URLSearchParams(new URL(shared).hash.slice(1));
+    assert.equal(q.get("ref"), "b".repeat(40));
+    assert.equal(q.get("repo"), "test/app");
+    assert.equal(q.get("theme"), "2");
+    assert.equal(q.get("language"), "JavaScript");
+    console.log("PASS shareable public links, private folder exclusion");
     await p.setViewportSize({ width: 390, height: 844 });
     await p.click("#reset");
     assert(

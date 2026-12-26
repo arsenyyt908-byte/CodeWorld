@@ -2,9 +2,13 @@
 
 **Посмотрите на код своего проекта с высоты.** Каждый файл становится башней, а каталоги верхнего уровня образуют районы. Цвет показывает тип файла.
 
-**[Открыть демо](https://arsenyyt908-byte.github.io/CodeWorld/)** · [Скачать HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v1.1.0/CodeWorld.html) · [Каталог языков](LANGUAGES.md) · [English](README.md)
+**[Открыть демо](https://arsenyyt908-byte.github.io/CodeWorld/)** · [Скачать HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html) · [Каталог языков](LANGUAGES.md) · [English](README.md)
 
-![Город из файлов Express](preview.png)
+[![Полёт над городом Express](docs/tour.gif)](https://arsenyyt908-byte.github.io/CodeWorld/)
+
+**Примеры** · [Express](https://arsenyyt908-byte.github.io/CodeWorld/) · [Скрипты Luau](https://arsenyyt908-byte.github.io/CodeWorld/#repo=luau-lang%2Fluau&language=Luau&theme=2) · [Lua в тёплых тонах](https://arsenyyt908-byte.github.io/CodeWorld/#repo=lua%2Flua&theme=3)
+
+Кнопка **Share** копирует ссылку на публичный город с выбранной ревизией, языком и цветовой темой. Для локальных папок она скрыта.
 
 ## Первая прогулка
 

@@ -2,13 +2,17 @@
 
 **Explore a codebase as a 3D city.** Every file becomes a tower. Top-level folders form districts. Fly between them, inspect a file or compare the skyline across commits.
 
-**[Launch the demo](https://arsenyyt908-byte.github.io/CodeWorld/)** · [Download the standalone HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v1.1.0/CodeWorld.html) · [Language catalog](LANGUAGES.md) · [Release notes](CHANGELOG.md) · [Русский](README.ru.md)
+**[Launch the demo](https://arsenyyt908-byte.github.io/CodeWorld/)** · [Download the standalone HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html) · [Language catalog](LANGUAGES.md) · [Release notes](CHANGELOG.md) · [Русский](README.ru.md)
 
-![The Express codebase rendered as a city with color-coded towers](preview.png)
+[![Fly over the Express repository in CodeWorld](docs/tour.gif)](https://arsenyyt908-byte.github.io/CodeWorld/)
+
+**Choose a city** · [Express](https://arsenyyt908-byte.github.io/CodeWorld/) · [Luau scripts](https://arsenyyt908-byte.github.io/CodeWorld/#repo=luau-lang%2Fluau&language=Luau&theme=2) · [Lua in warm colors](https://arsenyyt908-byte.github.io/CodeWorld/#repo=lua%2Flua&theme=3)
+
+Use **Share** to copy a link to a public city with its selected revision, language and palette. Share is hidden for local folders.
 
 ## Take a 30-second tour
 
-1. Download the HTML above, save it as `CodeWorld.html` and open it in Chrome or Edge. The Express example works offline.
+1. [Open the demo](https://arsenyyt908-byte.github.io/CodeWorld/) in Chrome or Edge. For offline use, download CodeWorld.html.
 2. Click a tower to inspect the file. Drag to orbit and scroll to move closer.
 3. Enter `luau-lang/luau` and choose **Build city**. Open **Languages**, select **Luau**, then compare the layout with **C++**.
 4. Choose **Export PNG** to save the skyline for your project's README.

@@ -375,6 +375,8 @@ function center() {
 }
 function load(city) {
   if ($("#catalog").open) $("#catalog").close();
+  $("#share").hidden = !!city.local;
+  $("#copyurl").hidden = true;
   if (city.local) $("#url").value = "";
   activeCity = city;
   repo = city.name;
@@ -776,3 +778,81 @@ load({
   demo: true,
 });
 requestAnimationFrame(frame);
+
+// Public links contain only repository metadata. Never include a local path.
+const share = $("#share"),
+  copyUrl = $("#copyurl");
+let copiedTimer;
+share.onclick = async () => {
+  if (local) return;
+  const url = new URL("https://arsenyyt908-byte.github.io/CodeWorld/");
+  const params = new URLSearchParams();
+  if (!activeCity.demo) params.set("repo", repo);
+  if (ref !== "HEAD") params.set("ref", ref);
+  if (source !== activeCity.files) params.set("language", kind(source[0]));
+  if ($("#theme").selectedIndex) params.set("theme", $("#theme").selectedIndex);
+  url.hash = params.toString();
+  copyUrl.hidden = true;
+  const current = activeCity;
+  try {
+    await navigator.clipboard.writeText(url.href);
+    if (current !== activeCity) return;
+    share.textContent = "Copied!";
+    clearTimeout(copiedTimer);
+    copiedTimer = setTimeout(() => (share.textContent = "Share"), 1800);
+  } catch {
+    if (current !== activeCity) return;
+    copyUrl.value = url.href;
+    copyUrl.hidden = false;
+    copyUrl.select();
+  }
+};
+function openLink() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  const theme = params.get("theme");
+  const lang = params.get("language");
+  const apply = () => {
+    if (/^[0-3]$/.test(theme)) {
+      $("#theme").selectedIndex = Number(theme);
+      $("#theme").onchange();
+    }
+    if (lang) {
+      const files = activeCity.files.filter((f) => kind(f) === lang);
+      if (files.length) {
+        source = files;
+        $("#languages").textContent = "Languages · " + lang;
+        build();
+      } else note("This language isn't present in the current tree.");
+    }
+  };
+  if (!params.has("repo")) {
+    stop();
+    versions.hidden = true;
+    $("#url").value = "";
+    $("#theme").selectedIndex = 0;
+    load({
+      name: "expressjs/express",
+      files: demo.files,
+      treeId: demo.sha,
+      demo: true,
+    });
+    apply();
+    return;
+  }
+  run("Opening shared city…", async (signal) => {
+    const name = repository(params.get("repo"));
+    const revision = params.get("ref") || "HEAD";
+    if (revision !== "HEAD" && !/^[a-f0-9]{40}$/i.test(revision))
+      throw Error("Invalid commit ID.");
+    const city = await fetchCity(name, revision, signal);
+    return () => {
+      versions.hidden = true;
+      $("#url").value = name;
+      $("#theme").selectedIndex = 0;
+      load(city);
+      apply();
+    };
+  });
+}
+window.addEventListener("hashchange", openLink);
+if (location.hash) openLink();

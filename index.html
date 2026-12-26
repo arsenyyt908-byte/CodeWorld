@@ -3,7 +3,38 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width, initial-scale=1"
-  /><title>CodeWorld v__VERSION__ • Repository atlas</title>
+  /><title>CodeWorld — Explore a GitHub repository as a 3D city</title>
+  <meta
+    name="description"
+    content="Turn a GitHub repository or local folder into a 3D skyline. Fly between files, explore commits, filter by language and share your city."
+  />
+  <meta
+    property="og:title"
+    content="CodeWorld — What does your codebase look like?"
+  />
+  <meta
+    property="og:description"
+    content="Fly through a 3D city built from your repository. Each tower is a file. Open the live demo in your browser."
+  />
+  <meta property="og:type" content="website" />
+  <meta
+    property="og:url"
+    content="https://arsenyyt908-byte.github.io/CodeWorld/"
+  />
+  <meta
+    property="og:image"
+    content="https://arsenyyt908-byte.github.io/CodeWorld/skyline.png"
+  />
+  <meta
+    property="og:image:alt"
+    content="The Express repository rendered as a city of neon towers"
+  />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="canonical" href="https://arsenyyt908-byte.github.io/CodeWorld/" />
+  <link
+    rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23091225'/%3E%3Cpath fill='%2368efda' d='M3 16 16 3 29 16 16 29ZM8 16 16 24 24 16 16 8Z' fill-rule='evenodd'/%3E%3C/svg%3E"
+  />
   <style>
     * {
       box-sizing: border-box;
@@ -400,6 +431,74 @@
         display: none;
       }
     }
+    #share {
+      color: #78ffe2;
+    }
+    #project {
+      color: #d1e1fb;
+      white-space: nowrap;
+    }
+    #copyurl {
+      width: min(350px, 90vw);
+    }
+    @media (max-width: 1130px) {
+      #version {
+        display: none;
+      }
+      header {
+        gap: 6px;
+      }
+      header button,
+      #project {
+        padding: 9px;
+        font-size: 13px;
+      }
+      #url {
+        width: 190px;
+      }
+    }
+    @media (max-width: 900px) {
+      header {
+        flex-wrap: wrap;
+      }
+      form {
+        order: 5;
+      }
+      #url {
+        width: auto;
+      }
+    }
+    @media (max-width: 560px) {
+      header button,
+      #project {
+        padding: 7px;
+        font-size: 11px;
+      }
+      header b {
+        font-size: 15px;
+      }
+      #project {
+        font-size: 0;
+      }
+      #project:after {
+        content: "GitHub";
+        font-size: 11px;
+      }
+      header {
+        gap: 5px;
+      }
+      aside {
+        top: 118px;
+      }
+    }
+    @media (max-width: 386px) {
+      header b {
+        width: 100%;
+      }
+      aside {
+        top: 145px;
+      }
+    }
   </style>
   <header>
     <b><i>◈</i> CodeWorld<span id="version">v__VERSION__ STABLE</span></b>
@@ -415,6 +514,14 @@
     ><input type="file" id="files" webkitdirectory hidden /><button id="save">
       Export PNG ↓
     </button>
+    <button id="share" title="Copy a link to this public city">Share</button>
+    <a
+      id="project"
+      href="https://github.com/arsenyyt908-byte/CodeWorld"
+      target="_blank"
+      rel="noopener"
+      >☆ GitHub</a
+    >
   </header>
   <aside>
     <small id="tag"></small>
@@ -426,6 +533,7 @@
   <div id="rail">
     <div id="detail" hidden></div>
     <div id="note" role="status"></div>
+    <input id="copyurl" readonly hidden aria-label="Copy city URL" />
     <button id="cancel" hidden>Cancel</button>
   </div>
   <footer>

@@ -1,3 +1,9 @@
+# CodeWorld 1.2.0 Stable
+
+- Copy links to public repositories, selected commits, language filters and palettes. Local folders stay private.
+- Open example projects directly from either README and return to the GitHub project from the viewer.
+- Add a rendered tour of Express and a preview for shared links.
+
 # CodeWorld 1.1.0 Stable
 
 - Search and filter files with the Languages panel. Lua and Luau are separate categories.
