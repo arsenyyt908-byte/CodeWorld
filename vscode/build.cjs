@@ -69,7 +69,7 @@ const html = fs
   .replace("<script>", '<script nonce="__CW_NONCE__">')
   .replace(
     "</style>",
-    `header form,#project,#folder,#save,#fly,#tools h3,#tools h3~*,#history,#machine,#watch,#share,#card{display:none!important}
+    `header form,#project,#install,#actions,#fly,#tools h3,#tools h3~*,#history,#machine,#watch,#share,#card{display:none!important}
 body{padding:0!important} body:not(.loaded) canvas,body:not(.loaded) aside,body:not(.loaded) footer{visibility:hidden}
 header{flex-wrap:wrap} #editorBar button{padding:7px 10px}#rail{max-width:90vw}
 </style>`,

@@ -2,15 +2,36 @@
 
 **Посмотрите на код своего проекта с высоты.** Каждый файл становится башней, а каталоги верхнего уровня образуют районы. Цвет показывает тип файла.
 
-**[Открыть демо](https://arsenyyt908-byte.github.io/CodeWorld/)** · [Скачать HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html) · [Каталог языков](LANGUAGES.md) · [English](README.md)
+**[Открыть демо](https://arsenyyt908-byte.github.io/CodeWorld/)** · **[Установить в VS Code](https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city)** · [Скачать HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html) · [Каталог языков](LANGUAGES.md) · [English](README.md)
 
 [![Как Express вырос с 7 до 216 файлов на 12 снимках Git](docs/tour.gif)](https://arsenyyt908-byte.github.io/CodeWorld/)
 
-### Расширение VS Code
+## CodeWorld в VS Code
 
-[Скачать VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v1.7.0/CodeWorld-1.7.0.vsix). В VS Code 1.85 или новее нажми Ctrl+Shift+P, выбери **Extensions: Install from VSIX…** и укажи скачанный файл. Открой доверенную локальную папку и выполни **CodeWorld: Open City**. Выбери башню, чтобы открыть файл или перейти к связанным модулям. **Git heat** показывает, как часто путь встречался в последних 50 локальных коммитах.
+1. [Установи расширение из Marketplace](https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city) в VS Code 1.85 или новее.
+2. Открой локальную папку с проектом, которому доверяешь. В ограниченном режиме команда недоступна.
+3. Нажми **F1** и выбери **CodeWorld: Open City**. Нажми **/**, чтобы найти файл по пути.
 
-В браузере **Time Machine → Heatmap** учитывает появление, исчезновение и изменение размера файла между снимками. Правки без изменения размера не видны. **Find & City → Walk streets** включает прогулку с управлением мышью и WASD, Esc возвращает обзор. **City Score** начисляет очки за число башен, районов и типов файлов.
+Включи **Git heat**, чтобы увидеть, какие файлы менялись чаще всего за последние 50 локальных коммитов. Выбери башню и нажми **Open in VS Code**. В разделах **Imports** и **Imported by** можно перейти к связанным модулям.
+
+[![CodeWorld показывает собственный код. У файла app.js 10 изменений и 5 локальных импортов](docs/vscode.png)](https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city)
+
+<details>
+<summary>Установка через терминал или из файла VSIX</summary>
+
+```sh
+code --install-extension arsenyyt908-byte.codeworld-city
+```
+
+Для ручной установки [скачай VSIX 1.7.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v1.7.0/CodeWorld-1.7.0.vsix), нажми **F1** и выбери **Extensions: Install from VSIX…**.
+
+</details>
+
+## В браузере
+
+[Посмотреть видео на русском](https://youtu.be/Gcm1cvUByDQ)
+
+**Time Machine → Heatmap** учитывает появление, исчезновение и изменение размера файла между снимками. Правки без изменения размера не видны. **Find & City → Walk streets** включает прогулку с управлением мышью и WASD, Esc возвращает обзор. **City Score** начисляет очки за число башен, районов и типов файлов.
 
 ### Живой город
 

@@ -129,6 +129,45 @@ async function test() {
     });
     await p.goto(url);
     await wait("#stats", "216 files");
+    const install = p.getByRole("link", {
+      name: /Install CodeWorld for VS Code/,
+    });
+    assert.equal(
+      await install.getAttribute("href"),
+      "https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city",
+    );
+    assert.match(await install.getAttribute("rel"), /noreferrer/);
+    for (const width of [320, 390, 561, 701, 901, 1141, 1451, 1280]) {
+      await p.setViewportSize({ width, height: 760 });
+      assert(await install.isVisible());
+      assert(
+        await p.evaluate(() => {
+          const controls = document.querySelectorAll(
+            "header a,header button,#url",
+          );
+          const top = document
+            .querySelector("#tag")
+            .getBoundingClientRect().top;
+          return Array.from(controls).every((el) => {
+            const r = el.getBoundingClientRect();
+            return (
+              r.width > 0 &&
+              r.left >= 0 &&
+              r.right <= innerWidth &&
+              r.bottom < top &&
+              el.contains(
+                document.elementFromPoint(
+                  r.left + r.width / 2,
+                  r.top + r.height / 2,
+                ),
+              )
+            );
+          });
+        }),
+        `Header controls must stay reachable at ${width}px`,
+      );
+    }
+    console.log("PASS Marketplace link and responsive controls");
     await p.waitForFunction(() => window.samples.length);
     if (process.argv.includes("--preview"))
       await p.screenshot({ path: "preview.png" });

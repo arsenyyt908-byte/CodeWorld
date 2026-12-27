@@ -72,6 +72,7 @@
       width: 100%;
       padding: 22px 3%;
       background: linear-gradient(#070b1ce6, transparent);
+      white-space: nowrap;
     }
     b {
       font-size: 22px;
@@ -108,11 +109,13 @@
     form {
       display: flex;
       gap: 6px;
+      min-width: 0;
     }
     input {
       width: 235px;
     }
     form button {
+      flex-shrink: 0;
       background: #68efda;
       color: #08142a;
       font-weight: bold;
@@ -464,6 +467,22 @@
     #share {
       color: #78ffe2;
     }
+    #install {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #aedbff;
+      background: #102949;
+      border-color: #65baff70;
+    }
+    #install:hover {
+      background: #173b63;
+      border-color: #99cfff;
+    }
+    #install svg {
+      width: 1.15em;
+      height: 1.15em;
+    }
     #project {
       color: #ffe299;
       border-color: #ffce6466;
@@ -473,7 +492,7 @@
     #copyurl {
       width: min(350px, 90vw);
     }
-    @media (max-width: 1320px) {
+    @media (max-width: 1450px) {
       #version {
         display: none;
       }
@@ -481,7 +500,8 @@
         gap: 6px;
       }
       header button,
-      #project {
+      header a,
+      #url {
         padding: 9px;
         font-size: 13px;
       }
@@ -500,54 +520,55 @@
         width: auto;
       }
     }
-    @media (max-width: 1050px) {
+    @media (max-width: 1140px) {
       #project span {
         display: none;
       }
-      header button {
-        white-space: nowrap;
+      header button,
+      header a,
+      #url {
         padding: 8px;
+      }
+    }
+    @media (max-width: 700px) {
+      header a {
+        order: -1;
+      }
+      header b {
+        order: -2;
+        flex: 1;
+      }
+      #actions {
+        display: flex;
+        gap: 5px;
+        width: 100%;
+      }
+      #actions button {
+        flex: auto;
+      }
+      aside {
+        top: 142px;
+      }
+    }
+    @media (min-width: 701px) {
+      #actions {
+        display: contents;
       }
     }
     @media (max-width: 560px) {
       header button,
-      #project {
+      header a {
         padding: 7px;
         font-size: 11px;
       }
       header b {
         font-size: 15px;
       }
-      #project {
-        font-size: 0;
-      }
-      #project:after {
-        content: "☆";
-        font-size: 11px;
-      }
       header {
         gap: 5px;
       }
       aside {
-        top: 118px;
-      }
-    }
-    @media (max-width: 460px) {
-      #project {
-        position: absolute;
-        right: 10px;
-        top: 6px;
-        font-size: 11px;
-        padding: 4px 9px;
-      }
-      #project:after {
-        content: none;
-      }
-      header b {
-        width: 100%;
-      }
-      aside {
-        top: 145px;
+        top: 126px;
       }
     }
 
@@ -724,16 +745,38 @@
       <input
         id="url"
         aria-label="GitHub repository or username"
-        placeholder="owner/repo or @username"
+        placeholder="owner/repo or @user"
         required
       /><button>Build city ↗</button>
     </form>
-    <button id="folder">Open folder</button
-    ><input type="file" id="files" webkitdirectory hidden /><button id="save">
-      Export PNG ↓
-    </button>
-    <button id="card">City Card</button>
-    <button id="share" title="Copy a link to this public city">Share</button>
+    <div id="actions">
+      <button id="folder">Open folder</button>
+      <input type="file" id="files" webkitdirectory hidden />
+      <button id="save">Export PNG ↓</button>
+      <button id="card">City Card</button>
+      <button id="share" title="Copy a link to this public city">Share</button>
+    </div>
+    <a
+      id="install"
+      href="https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Install CodeWorld for VS Code from the Visual Studio Marketplace"
+      title="Install CodeWorld for VS Code"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
+      </svg>
+      VS Code
+    </a>
     <a
       id="project"
       href="https://github.com/arsenyyt908-byte/CodeWorld"

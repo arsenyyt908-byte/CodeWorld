@@ -2,17 +2,36 @@
 
 **Explore a codebase as a 3D city.** Every file becomes a tower. Top-level folders form districts. Fly between them, inspect a file or compare the skyline across commits.
 
-**[Launch the demo](https://arsenyyt908-byte.github.io/CodeWorld/)** · [Download the standalone HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html) · [Language catalog](LANGUAGES.md) · [Release notes](CHANGELOG.md) · [Русский](README.ru.md)
+**[Launch the demo](https://arsenyyt908-byte.github.io/CodeWorld/)** · **[Install for VS Code](https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city)** · [Download the standalone HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html) · [Language catalog](LANGUAGES.md) · [Release notes](CHANGELOG.md) · [Русский](README.ru.md)
 
 [![Watch Express grow from 7 to 216 files across 12 Git snapshots](docs/tour.gif)](https://arsenyyt908-byte.github.io/CodeWorld/)
 
-### VS Code and developer tools
+## CodeWorld in VS Code
 
-[Download the VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v1.7.0/CodeWorld-1.7.0.vsix). In VS Code 1.85+ run **Extensions: Install from VSIX…**, select the file, then run **CodeWorld: Open City** in a trusted local folder. Select a tower to open its file or follow **Imports** and **Imported by**. **Git heat** counts path changes over up to 50 local commits. [Extension details](vscode/README.md)
+1. [Install the extension from the Marketplace](https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city) in VS Code 1.85 or later.
+2. Open a local project you trust. The command is unavailable in Restricted Mode.
+3. Press **F1** and run **CodeWorld: Open City**. Press **/** to find a file by path.
 
-In the browser, **Time Machine → Heatmap** counts changes in file size or presence across the loaded snapshots. Equal-size edits are invisible. **Find & City → Walk streets** uses WASD and mouse look. Press Esc to exit. **City Score** rewards the number and variety of visible buildings and districts.
+Turn on **Git heat** to see which files changed most often over the last 50 local commits. Select a tower and choose **Open in VS Code**, or follow **Imports** and **Imported by** to explore related modules. [Supported imports and scan limits](vscode/README.md)
 
-Build and test the extension with `npm ci` and `npm run test:extension`. To package, run `npx @vscode/vsce package --no-dependencies` inside `dist/vscode`.
+[![CodeWorld exploring its own source. The app.js tower shows 10 changes and 5 local imports](docs/vscode.png)](https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city)
+
+<details>
+<summary>Install with the command line or a VSIX file</summary>
+
+```sh
+code --install-extension arsenyyt908-byte.codeworld-city
+```
+
+For manual installation, [download the 1.7.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v1.7.0/CodeWorld-1.7.0.vsix), press **F1** and run **Extensions: Install from VSIX…**.
+
+</details>
+
+## In the browser
+
+[Watch the walkthrough in Russian](https://youtu.be/Gcm1cvUByDQ)
+
+**Time Machine → Heatmap** counts changes in file size or presence across the loaded snapshots. Equal-size edits are invisible. **Find & City → Walk streets** uses WASD and mouse look. Press Esc to exit. **City Score** rewards the number and variety of visible buildings and districts.
 
 ### Living City
 
@@ -76,6 +95,8 @@ Pause, step or drag the timeline. Choose a speed, then **Export MP4** (or WebM i
 The viewer caps scenes at 3,500 files and 430 import arcs. The local scanner examines at most 128 distinct relative specifiers per supported script. Use Cancel to stop indexing or a pending GitHub request. Local mode skips files of 500,000 bytes or more and common dependency and output directories. GitHub trees may be truncated. The demo contains only path and size metadata from [Express](https://github.com/expressjs/express), tree 43fca52d28a422c8be48fd489cbd4f2d6152bab6. Source links from the demo follow HEAD.
 
 ## Development
+
+Build and test the extension with `npm ci` and `npm run test:extension`. To package, run `npx @vscode/vsce package --no-dependencies` inside `dist/vscode`.
 
 Use Node.js 22. Run `npm ci` followed by `npm run build`. Open `dist/index.html` directly or serve the dist folder with a static web server. Run `npm run pages` to refresh the standalone copy in docs.
 

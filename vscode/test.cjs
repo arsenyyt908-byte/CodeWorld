@@ -41,6 +41,8 @@ const fs = require("node:fs"),
     city.files[0].changes = 3;
     await p.evaluate((city) => postMessage({ type: "city", city }, "*"), city);
     await p.waitForSelector("body.loaded");
+    for (const selector of ["#install", "#folder", "#project"])
+      assert.equal(await p.isVisible(selector), false, selector);
     await p.click("#heat");
     assert.match(await p.innerText("#legend"), /3 changes/);
     await p.click("#imports");
