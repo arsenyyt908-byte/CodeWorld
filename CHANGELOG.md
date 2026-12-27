@@ -1,3 +1,13 @@
+# CodeWorld 1.6.0 Stable
+
+[Try City Battle](https://arsenyyt908-byte.github.io/CodeWorld/#battle=arsenyyt908-byte%2Coctocat) · [Launch CodeWorld](https://arsenyyt908-byte.github.io/CodeWorld/)
+
+- Compare two public GitHub profiles in adjacent districts. Filter by language and share the comparison.
+- Press / to find a tower and fly to it.
+- Open Find & City for traffic, rain with stylized reflections, fog and day/night lighting.
+- Explore varied tower shapes and marked roads. Traffic defaults to off when reduced motion is enabled.
+- Local folders and the demo work offline. Profile comparisons require GitHub access.
+
 # CodeWorld 1.5.0 Stable
 
 [Try City Card](https://arsenyyt908-byte.github.io/CodeWorld/#profile=octocat)

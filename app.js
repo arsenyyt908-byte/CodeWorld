@@ -1,3 +1,4 @@
+import { streets } from "./living.mjs";
 import { snapshots } from "./evolution.mjs";
 import { catalog, language } from "./language.mjs";
 import * as T from "three";
@@ -136,16 +137,22 @@ let scene,
   activeCity,
   source,
   hover = -1;
+const roads = [];
+let living;
 const group = (f) =>
-  activeCity.profile
+  f.owner ||
+  (activeCity.profile
     ? f.language
     : f.path.includes("/")
       ? f.path.split("/")[0]
-      : "";
+      : "");
 const kind = (f) => f.language;
 function layout(files) {
+  roads.length = 0;
   const districts = groupBy(files, group),
-    blocks = [...districts].sort((a, b) => b[1].length - a[1].length);
+    blocks = activeCity.battle
+      ? [...districts]
+      : [...districts].sort((a, b) => b[1].length - a[1].length);
   const n = Math.ceil(Math.sqrt(blocks.length)),
     rows = [];
   for (let j = 0; j < blocks.length; j += n) {
@@ -172,6 +179,7 @@ function layout(files) {
     let x = -row.w / 2;
     for (const b of row.line) {
       const cz = z + row.d / 2;
+      roads.push({ x, z: cz - b.d / 2, w: b.w, d: b.d });
       slab(x + b.w / 2, -0.42, cz, b.w - 0.41, 0.62, b.d - 0.41, 0x10233e);
       slab(x + b.w / 2, -0.115, cz, b.w - 0.48, 0.04, b.d - 0.48, 0x315775);
       slab(x + b.w / 2, -0.06, cz, b.w - 0.6, 0.09, b.d - 0.6, 0x111d35);
@@ -259,8 +267,13 @@ function build() {
   mesh = new T.InstancedMesh(
     g,
     new T.ShaderMaterial({
-      vertexShader: `attribute float floors;attribute vec3 hue;varying vec3 col;varying vec2 st;varying vec3 nn;varying float level;void main(){col=hue;nn=normal;st=uv;st.y*=floors;level=uv.y;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}`,
-      fragmentShader: `varying vec3 col;varying vec2 st;varying vec3 nn;varying float level;
+      uniforms: {
+        day: { value: 0 },
+        mist: { value: 0 },
+        extent: { value: span },
+      },
+      vertexShader: `attribute float floors;attribute vec3 hue;varying vec3 col;varying vec2 st;varying vec3 nn;varying float level;varying float distanceToEye;void main(){col=hue;nn=normal;st=uv;st.y*=floors;level=uv.y;vec3 p=position;float shape=fract(float(gl_InstanceID)*.618);if(shape>.66)p.xz*=1.-uv.y*.27*step(abs(normal.y),.5)-.27*step(.5,normal.y);else if(shape>.33)p.z*=.72;vec4 eye=modelViewMatrix*instanceMatrix*vec4(p,1.);distanceToEye=length(eye.xyz);gl_Position=projectionMatrix*eye;}`,
+      fragmentShader: `uniform float day;uniform float mist;uniform float extent;varying float distanceToEye;varying vec3 col;varying vec2 st;varying vec3 nn;varying float level;
  void main(){vec2 cell=st*vec2(6.,4.);vec2 a=fract(cell);float r=fract(sin(dot(floor(cell),vec2(42.8,69.51)))*6243.23);
  float lit=step(.15,a.x)*step(a.x,.79)*step(.19,a.y)*step(a.y,.68);
  vec3 c=vec3(.006,.012,.036)+col*(.037+.085*level+lit*(.08+step(.56,r)*.86));
@@ -269,7 +282,7 @@ function build() {
  if(level>.972||rim<.014)c=col*1.25;
  if(level<.035)c+=col*.65;
  if(nn.y>.5){float edge=min(min(st.x,1.-st.x),min(level,1.-level));c=col*(edge<.055?1.55:.13+.55*exp(-edge*10.));if(edge>.22&&edge<.26)c+=col*.48;}
- gl_FragColor=vec4(c,1.);
+ c=mix(c,c*.54+vec3(.16,.21,.28)*(.7+.4*nn.x+.28*nn.y),day);c=mix(c,vec3(.34,.48,.61),mist*smoothstep(.22,1.7,distanceToEye/extent)); gl_FragColor=vec4(c,1.);
  #include <colorspace_fragment>
  }`,
     }),
@@ -293,6 +306,8 @@ function build() {
     new T.InstancedBufferAttribute(new Float32Array(colors), 3),
   );
   scene.add(mesh);
+  living = streets(scene, roads, span, box, mesh);
+  updateEnvironment(0);
   air = new T.InstancedMesh(
     box,
     new T.MeshBasicMaterial(),
@@ -346,6 +361,23 @@ function build() {
             : "GITHUB  /  COMMIT ") +
         (ref === "HEAD" ? treeId : ref).slice(0, 7);
   $("h1").textContent = repo;
+  $("#battleStats").textContent = (activeCity.battle || [])
+    .map((name) => {
+      const a = items.filter((f) => f.owner === name);
+      return (
+        "@" +
+        name +
+        "   ·   " +
+        a.length +
+        " repos   ·   ★ " +
+        a.reduce((n, f) => n + f.stars, 0) +
+        "   ·   " +
+        a.reduce((n, f) => n + f.forks, 0) +
+        " forks"
+      );
+    })
+    .join("\n");
+  if (activeCity.battle) $("#tag").textContent = "CITY BATTLE  /  PUBLIC REPOS";
   const count = (n, unit) =>
     n.toLocaleString("en") + " " + unit + (n === 1 ? "" : "s");
   $("#stats").textContent = [
@@ -430,6 +462,7 @@ function fitDistance(camera, target) {
 }
 function load(city) {
   exitMovie();
+  if (toolsDialog.open) toolsDialog.close();
   if ($("#catalog").open) $("#catalog").close();
   if ($("#cardDialog").open) $("#cardDialog").close();
   $("#card").hidden = $("#share").hidden = !!city.local;
@@ -494,8 +527,11 @@ canvas.onclick = (e) => {
     Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5
   )
     return;
-  let f = items[hit(e)],
-    p = $("#detail");
+  selectTower(items[hit(e)]);
+};
+function selectTower(f) {
+  stopTour();
+  const p = $("#detail");
   p.hidden = !f;
   if (!f) return;
   if (movie && !capture) playing(false);
@@ -522,7 +558,7 @@ canvas.onclick = (e) => {
     const open = document.createElement("button");
     open.textContent = "Explore repo";
     open.onclick = () => {
-      $("#url").value = repo.slice(1) + "/" + f.path;
+      $("#url").value = f.owner ? f.path : repo.slice(1) + "/" + f.path;
       $("form").requestSubmit();
     };
     p.append(document.createElement("br"), open);
@@ -530,7 +566,8 @@ canvas.onclick = (e) => {
   if (!local) {
     let a = document.createElement("a");
     a.href = activeCity.profile
-      ? "https://github.com/" + repo.slice(1) + "/" + f.path
+      ? "https://github.com/" +
+        (f.owner ? f.path : repo.slice(1) + "/" + f.path)
       : "https://github.com/" +
         repo +
         "/blob/" +
@@ -545,7 +582,7 @@ canvas.onclick = (e) => {
   atOverview = false;
   focusGoal = new T.Vector3(f.x, f.h * 0.5, f.z);
   zoomGoal = Math.min(ctrl.getDistance(), Math.max(6, f.h * 2.1));
-};
+}
 $("#theme").onchange = () => {
   const palette = palettes[$("#theme").selectedIndex];
   const hue = mesh.geometry.getAttribute("hue");
@@ -554,6 +591,7 @@ $("#theme").onchange = () => {
     hue.setXYZ(i, ...f.color);
   });
   hue.needsUpdate = true;
+  living.recolor();
   $("#legend")
     .querySelectorAll("span")
     .forEach((el, i) => el.style.setProperty("--c", "#" + palette[i]));
@@ -677,6 +715,7 @@ function frame(t) {
       camera.position.y + d * (keys.has("KeyE") - keys.has("KeyQ")),
     );
   }
+  if (!document.hidden && !contextLost) updateEnvironment(dt);
   if (dirty && !contextLost) {
     renderer.render(scene, camera);
     dirty = false;
@@ -826,6 +865,7 @@ $("#files").onchange = (e) => {
 function poll() {
   if (
     $("#cardDialog").open ||
+    $("#toolsDialog").open ||
     $("#catalog").open ||
     !watching ||
     pending ||
@@ -1176,6 +1216,141 @@ for (const [id, increment] of [
 }
 
 window.onresize();
+const toolsDialog = $("#toolsDialog"),
+  findTower = $("#findTower");
+const traffic = $("#traffic"),
+  weather = $("#weather"),
+  light = $("#light");
+traffic.checked = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+let elapsed = 0,
+  age = 0;
+function updateEnvironment(dt) {
+  if (
+    dt &&
+    !traffic.checked &&
+    weather.value !== "Rain" &&
+    light.value !== "Cycle"
+  )
+    return;
+  age += dt;
+  if (
+    dt &&
+    ((!traffic.checked &&
+      weather.value !== "Rain" &&
+      light.value !== "Cycle") ||
+      age < 1 / 30)
+  )
+    return;
+  elapsed += age;
+  age = 0;
+  const day =
+    light.value === "Cycle"
+      ? 0.5 - 0.5 * Math.cos((elapsed * Math.PI) / 45)
+      : Number(light.value === "Day");
+  const mist =
+    weather.value === "Fog" ? 0.9 : weather.value === "Rain" ? 0.24 : 0;
+  mesh.material.uniforms.day.value = day;
+  mesh.material.uniforms.mist.value = mist;
+  const sky = new T.Color(0x080f24)
+    .lerp(new T.Color(0x95c6ee), day)
+    .lerp(new T.Color(0x8ca6c5), mist);
+  scene.background = day || mist ? sky : null;
+  document.querySelector("aside").classList.toggle("backlit", !!day || !!mist);
+  living.draw(elapsed, traffic.checked, weather.value, day);
+  invalidate();
+}
+for (const control of [traffic, light, weather])
+  control.onchange = () => updateEnvironment(0);
+function searchTowers() {
+  const term = findTower.value.trim().toLowerCase();
+  const results = items
+    .filter(
+      (f) =>
+        (!movie || movie.frames[movie.index].sizes.has(f.path)) &&
+        f.path.toLowerCase().includes(term),
+    )
+    .sort((a, b) => a.path.length - b.path.length)
+    .slice(0, 20);
+  const list = $("#matches");
+  list.replaceChildren();
+  if (!term) {
+    list.textContent = "Press / to search the current city.";
+    return;
+  }
+  if (!results.length) list.textContent = "No matching towers.";
+  for (const f of results) {
+    const btn = document.createElement("button");
+    btn.textContent = f.path + "  ·  " + kind(f);
+    btn.onclick = () => {
+      toolsDialog.close();
+      selectTower(f);
+    };
+    list.append(btn);
+  }
+}
+findTower.oninput = searchTowers;
+findTower.onkeydown = (e) => {
+  if (e.key === "Enter" && findTower.value.trim()) {
+    e.preventDefault();
+    $("#matches button")?.click();
+  }
+};
+$("#openTools").onclick = () => {
+  if (capture) return;
+  if (movie) playing(false);
+  toolsDialog.showModal();
+  findTower.value = "";
+  searchTowers();
+  findTower.focus();
+};
+window.addEventListener("keydown", (e) => {
+  if (
+    e.key === "/" &&
+    !$("dialog[open]") &&
+    ctrl.enabled &&
+    !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)
+  ) {
+    e.preventDefault();
+    $("#openTools").click();
+  }
+});
+$("#closeTools").onclick = () => toolsDialog.close();
+$("#compare").onclick = () => {
+  toolsDialog.close();
+  compare([$("#leftUser").value, $("#rightUser").value]);
+};
+function compare(inputs, apply) {
+  run("Building both profiles…", async (signal) => {
+    const names = inputs.map((n) => n.trim().replace(/^@/, ""));
+    if (
+      names.length !== 2 ||
+      names.some((n) => !/^[a-z0-9][a-z0-9-]{0,38}$/i.test(n)) ||
+      names[0].toLowerCase() === names[1].toLowerCase()
+    )
+      throw Error("Enter two different GitHub usernames.");
+    const cities = await Promise.all(names.map((n) => profile(n, signal)));
+    const files = cities.flatMap((city, i) =>
+      city.files.map((f) => ({
+        ...f,
+        owner: names[i],
+        path: names[i] + "/" + f.path,
+      })),
+    );
+    return () => {
+      versions.hidden = true;
+      $("#url").value = "";
+      load({
+        name: "@" + names.join(" vs @"),
+        profile: true,
+        battle: names,
+        partial: cities.some((c) => c.partial),
+        files,
+      });
+      apply?.();
+    };
+  });
+}
+
 load({
   name: "expressjs/express",
   files: demo.files,
@@ -1318,7 +1493,8 @@ $("#cardCopy").onclick = async () => {
 function cityURL() {
   const url = new URL("https://arsenyyt908-byte.github.io/CodeWorld/");
   const params = new URLSearchParams();
-  if (activeCity.profile) params.set("profile", repo.slice(1));
+  if (activeCity.battle) params.set("battle", activeCity.battle.join(","));
+  else if (activeCity.profile) params.set("profile", repo.slice(1));
   else if (!activeCity.demo) params.set("repo", repo);
   if (ref !== "HEAD") params.set("ref", ref);
   if (source !== activeCity.files) params.set("language", kind(source[0]));
@@ -1362,6 +1538,10 @@ function openLink() {
       } else note("This language isn't present in the current tree.");
     }
   };
+  if (params.has("battle")) {
+    compare(params.get("battle").split(","), apply);
+    return;
+  }
   if (params.has("profile")) {
     run("Opening profile…", async (signal) => {
       const city = await profile(params.get("profile"), signal);

@@ -6,6 +6,12 @@
 
 [![Как Express вырос с 7 до 216 файлов на 12 снимках Git](docs/tour.gif)](https://arsenyyt908-byte.github.io/CodeWorld/)
 
+### Живой город
+
+Нажми **Find & City** или **/**. Введи часть пути или названия репозитория и нажми Enter для подлёта к первому результату. Доступны день, ночь и цикл длиной 90 секунд. В режиме Rain появляются дождь и отражения, а в режиме Fog дальние башни скрываются в тумане. Если выключить Traffic при постоянном освещении и ясной погоде, неподвижная сцена перестанет перерисовываться.
+
+**[City Battle](https://arsenyyt908-byte.github.io/CodeWorld/#battle=arsenyyt908-byte%2Coctocat)** сравнивает два профиля GitHub. Первый район соответствует первому нику. Масштаб высоты общий. Количество проектов, звёзд и форков считается по видимым публичным репозиториям, включая форки. Фильтр языка меняет статистику обоих районов. Кнопка Share копирует ссылку на сравнение. Действуют ограничения GitHub на запросы.
+
 **Открыть город** · [React](https://arsenyyt908-byte.github.io/CodeWorld/#repo=facebook%2Freact) · [Linux](https://arsenyyt908-byte.github.io/CodeWorld/#repo=torvalds%2Flinux) · [Sodium, мод для Minecraft](https://arsenyyt908-byte.github.io/CodeWorld/#repo=CaffeineMC%2Fsodium)
 
 Для больших проектов отображаются до 3 500 файлов. Если CodeWorld пригодился, поставь звезду на GitHub, чтобы вернуться к нему позже.

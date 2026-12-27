@@ -92,7 +92,7 @@ async function test() {
           json,
           headers: { "Access-Control-Allow-Origin": "*" },
         });
-      if (u.includes("/users/example/"))
+      if (u.includes("/users/second/") || u.includes("/users/example/"))
         return send([
           {
             name: "Hello",
@@ -232,6 +232,38 @@ async function test() {
         "false",
     );
     console.log("PASS public profile and cinematic interruption");
+    await p.keyboard.press("/");
+    await p.selectOption("#light", "Day");
+    await p.selectOption("#weather", "Rain");
+    await p.uncheck("#traffic");
+    await p.fill("#leftUser", "example");
+    await p.fill("#rightUser", "second");
+    await p.click("#compare");
+    await wait("#battleStats", "@second");
+    await wait("#stats", "4 repos");
+    await p.click("#openTools");
+    await p.selectOption("#weather", "Fog");
+    await p.selectOption("#light", "Cycle");
+    await p.fill("#findTower", "second/hello");
+    await p.keyboard.press("Enter");
+    await wait("#detail", "second/Hello");
+    assert(await p.isHidden("#toolsDialog"));
+    assert.equal(
+      await p.getAttribute("#detail a", "href"),
+      "https://github.com/second/Hello",
+    );
+    await p.click("#card");
+    assert(
+      (await p.inputValue("#markdown")).includes("battle=example%2Csecond"),
+    );
+    await p.click("#cardClose");
+    await p.click("#openTools");
+    await p.selectOption("#weather", "Clear");
+    await p.selectOption("#light", "Night");
+    await p.click("#closeTools");
+    console.log(
+      "PASS weather, lighting, profile comparison, search and battle link",
+    );
     await submit("slow/repo");
     await p.click("#cancel");
     await submit("new/repo");

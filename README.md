@@ -6,6 +6,12 @@
 
 [![Watch Express grow from 7 to 216 files across 12 Git snapshots](docs/tour.gif)](https://arsenyyt908-byte.github.io/CodeWorld/)
 
+### Living City
+
+Open **Find & City** or press **/**. Type part of a path or repository name and press Enter to fly to the first result. Switch between night, day and a 90-second cycle. Rain adds reflections, Fog softens distant towers. Turn off Traffic with static lighting and clear skies to let the scene rest when idle.
+
+**[City Battle](https://arsenyyt908-byte.github.io/CodeWorld/#battle=arsenyyt908-byte%2Coctocat)** compares two GitHub usernames. The first district belongs to the first username. Tower height uses the same scale on both sides. Each total counts the visible public repositories and their stars and forks, including forked projects. A language filter updates both totals. Share copies a link to the comparison. GitHub request limits apply.
+
 **Explore real projects** · [React](https://arsenyyt908-byte.github.io/CodeWorld/#repo=facebook%2Freact) · [Linux](https://arsenyyt908-byte.github.io/CodeWorld/#repo=torvalds%2Flinux) · [Sodium, a Minecraft mod](https://arsenyyt908-byte.github.io/CodeWorld/#repo=CaffeineMC%2Fsodium)
 
 Large trees show up to 3,500 files. If CodeWorld helps you explore a project, star it on GitHub to find it again.

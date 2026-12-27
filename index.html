@@ -621,6 +621,83 @@
         display: none;
       }
     }
+    #tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    #tools section {
+      width: 100%;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    #tools input:not([type="checkbox"]) {
+      flex: 1;
+      width: 120px;
+    }
+    #tools h2 {
+      margin: 0 auto 0 0;
+    }
+    #matches {
+      width: 100%;
+      max-height: 28vh;
+      overflow: auto;
+    }
+    #matches button {
+      width: 100%;
+      text-align: left;
+      overflow-wrap: anywhere;
+      margin: 2px 0;
+    }
+    #battleStats {
+      white-space: pre-line;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    #tools label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    #tools select {
+      padding: 9px;
+    }
+    #toolsDialog {
+      background: #0b152d;
+    }
+    #toolsDialog h3 {
+      margin: 6px 0 0;
+      color: #85ffe8;
+    }
+    #openTools {
+      color: #81ffdd;
+    }
+    #tools input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: #69f1d3;
+    }
+    @media (max-width: 1350px) {
+      #keys {
+        display: none;
+      }
+    }
+    aside.backlit {
+      background: #070e23be;
+      border-radius: 12px;
+      padding: 12px;
+      max-width: 94vw;
+    }
+    #tools small {
+      letter-spacing: normal;
+      color: #b5c7e1;
+      font:
+        13px Segoe UI,
+        sans-serif;
+    }
   </style>
   <header>
     <b><i>◈</i> CodeWorld<span id="version">v__VERSION__ STABLE</span></b>
@@ -653,6 +730,7 @@
     <h1></h1>
     <div id="stats"></div>
     <div id="limits"></div>
+    <div id="battleStats"></div>
     <div id="legend"></div>
   </aside>
   <div id="rail">
@@ -686,6 +764,9 @@
     </div>
   </section>
   <footer>
+    <button id="openTools" title="Search (/) · Traffic · Weather · City Battle">
+      ⌕ Find &amp; City
+    </button>
     <button id="machine">▷ Time Machine</button>
     <select id="theme" aria-label="Theme">
       <option>Neon dusk</option>
@@ -699,6 +780,54 @@
     ><select id="versions" hidden aria-label="Commit"></select
     ><span id="keys">Drag to orbit · Scroll to zoom · Click a tower</span>
   </footer>
+  <dialog id="toolsDialog" aria-labelledby="toolsTitle">
+    <div id="tools">
+      <h2 id="toolsTitle">Living City</h2>
+      <button id="closeTools" aria-label="Close">×</button>
+      <section>
+        <label
+          >Light<select id="light">
+            <option>Night</option>
+            <option>Day</option>
+            <option>Cycle</option>
+          </select></label
+        >
+        <label
+          >Weather<select id="weather">
+            <option>Clear</option>
+            <option>Rain</option>
+            <option>Fog</option>
+          </select></label
+        >
+        <label><input id="traffic" type="checkbox" checked />Traffic</label>
+      </section>
+      <section>
+        <input
+          type="search"
+          id="findTower"
+          aria-label="Find tower"
+          placeholder="Find a file or repository…"
+        />
+      </section>
+      <div id="matches"></div>
+      <h3>City Battle</h3>
+      <section>
+        <input
+          id="leftUser"
+          placeholder="@username"
+          aria-label="First GitHub profile"
+        /><span>vs</span
+        ><input
+          id="rightUser"
+          placeholder="@username"
+          aria-label="Second GitHub profile"
+        /><button id="compare">Compare</button>
+      </section>
+      <small
+        >Compare public repositories, stars and forks in two districts.</small
+      >
+    </div>
+  </dialog>
   <dialog id="cardDialog" aria-labelledby="cardTitle">
     <button id="cardClose" aria-label="Close">×</button>
     <h2 id="cardTitle">City Card</h2>
