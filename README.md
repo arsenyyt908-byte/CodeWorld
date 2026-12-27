@@ -4,7 +4,17 @@
 
 **[Launch the demo](https://arsenyyt908-byte.github.io/CodeWorld/)** · **[Install for VS Code](https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city)** · [Download the standalone HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html) · [Language catalog](LANGUAGES.md) · [Release notes](CHANGELOG.md) · [Русский](README.ru.md)
 
-[![Watch Express grow from 7 to 216 files across 12 Git snapshots](docs/tour.gif)](https://arsenyyt908-byte.github.io/CodeWorld/)
+## What changed between two commits?
+
+**[Try the Express comparison](https://arsenyyt908-byte.github.io/CodeWorld/#compare=express)** · [July 2011](https://github.com/expressjs/express/commit/9f2b344be8246f540b9ab6256f8f499d26c38fc0) and [April 2012](https://github.com/expressjs/express/commit/27b1b5e3b38c0eb90d74fd70a29d54f902a4964d) both have **209 files**. Only **52** stayed identical at the same path. Switch between **Base**, **Both** and **Head** to see how the city changed. This demo works offline.
+
+[![Express in Git Compare with 108 added, 108 removed, 49 modified and 52 unchanged paths](docs/compare.png)](https://arsenyyt908-byte.github.io/CodeWorld/#compare=express)
+
+Open **Compare** in the browser, enter a public GitHub repository and pick two branches, tags or commits. Each path keeps its lot. Green marks additions, red marks removals, orange marks edits, and blue-gray marks unchanged files. Select a count to filter the list, then pick a file to fly to it. **Share** pins the comparison to both commits.
+
+Compare checks Git object IDs and modes, so it catches equal-size edits. It compares two snapshots directly. A rename appears as one removal and one addition. Incomplete trees and pairs with more than 3,500 distinct file paths are rejected. The browser reads GitHub metadata and links to the source at each revision.
+
+**[Download the 2.0.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.0.0/CodeWorld-2.0.0.vsix)** to compare commits in a local repository. Select a modified tower and choose **Open diff in VS Code**. Both snapshots are read-only and your working tree stays untouched.
 
 ## CodeWorld in VS Code
 
@@ -23,7 +33,7 @@ Turn on **Git heat** to see which files changed most often over the last 50 loca
 code --install-extension arsenyyt908-byte.codeworld-city
 ```
 
-For manual installation, [download the 1.7.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v1.7.0/CodeWorld-1.7.0.vsix), press **F1** and run **Extensions: Install from VSIX…**.
+For manual installation, [download the 2.0.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.0.0/CodeWorld-2.0.0.vsix), press **F1** and run **Extensions: Install from VSIX…**.
 
 </details>
 
@@ -34,6 +44,8 @@ For manual installation, [download the 1.7.0 VSIX](https://github.com/arsenyyt90
 **Time Machine → Heatmap** counts changes in file size or presence across the loaded snapshots. Equal-size edits are invisible. **Find & City → Walk streets** uses WASD and mouse look. Press Esc to exit. **City Score** rewards the number and variety of visible buildings and districts.
 
 ### Living City
+
+Choose **Find & City → Guided flight** for an automatic street-to-skyline tour. It also works in VS Code. For manual control in a desktop browser, select **Fly**. Steer with the mouse, use **WASD** to move, **Q/E** to descend or climb, **Shift** to accelerate and **Space** to brake. Aim at a tower and click to inspect it. **Esc** returns to orbit.
 
 Open **Find & City** or press **/**. Type part of a path or repository name and press Enter to fly to the first result. Switch between night, day and a 90-second cycle. Rain adds reflections, Fog softens distant towers. Turn off Traffic with static lighting and clear skies to let the scene rest when idle.
 
@@ -58,6 +70,8 @@ Open a public city, rotate to your preferred angle and click **City Card**. Down
 Use **Share** to copy a link to a public city with its selected revision, language and palette. Share is hidden for local folders.
 
 ## Git Time Machine
+
+[![Watch Express grow from 7 to 216 files across 12 Git snapshots](docs/tour.gif)](https://arsenyyt908-byte.github.io/CodeWorld/)
 
 Press **Time Machine** in the Express demo to watch 12 sampled snapshots from 2009 to 2026 offline. The sample includes file paths, byte counts, dates and commit IDs from [Express](https://github.com/expressjs/express). Select the date to inspect the original commit.
 
@@ -87,7 +101,7 @@ Pause, step or drag the timeline. Choose a speed, then **Export MP4** (or WebM i
 * **Open folder** reads supported text files on your computer. No local file contents are uploaded. Height represents line count. Gold arcs show relative JS/TS imports and common Lua/Luau require patterns, including dotted modules, relative paths and script.Parent references. Aliases, computed imports and some syntax are missed.
 * **Build city** accepts owner/repo or a public GitHub repository URL. GitHub mode uses the tree API and height represents byte size. Colors represent file types. Each top-level directory gets a district.
 * **History** loads up to 20 recent commits. Choose a revision to rebuild the city. **Live** checks the default branch every two minutes while the tab is visible. Public API rate limits apply.
-* Drag to orbit, wheel to zoom, click to inspect. **Explore** captures the pointer. Fly with WASD, Q/E and mouse. Escape returns to orbit.
+* Drag to orbit, wheel to zoom, click to inspect. **Fly** captures the pointer. Escape returns to orbit.
 * **Export PNG** saves the current view. Add the image to your repository and reference it in Markdown with `![City](codeworld.png)`. Review visible names before sharing.
 
 ## Scope
@@ -102,7 +116,7 @@ Use Node.js 22. Run `npm ci` followed by `npm run build`. Open `dist/index.html`
 
 `npm test` builds the app, runs the Node data tests and exercises desktop Chrome using controlled network responses. The default suite needs no live API access. Use `npm run test:online` to check Express and its history against GitHub. Set the environment variable `BROWSER_CHANNEL=msedge` to run the same tests in Edge. Both browser suites require the selected browser to be installed. Run `node test.cjs --preview` after a build to refresh the screenshot.
 
-The app is split into app.js (scene, controls and state), data.mjs (input validation and indexing), index.html (UI), and build.cjs (standalone packaging).
+Run `node comparison.test.cjs --online` after a build for a live GitHub comparison. The browser and the extension share the snapshot comparison logic in `comparison.mjs`. Navigation lives in `flight.mjs`, the comparison controls in `revisions-ui.mjs`, and the local Git adapter in `vscode/git.js`.
 
 Contributions welcome, particularly language-aware dependency parsers, accessible navigation and file-level CI annotations. Include a test fixture or a screenshot for visual changes.
 

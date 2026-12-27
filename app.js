@@ -1,4 +1,7 @@
 import { streets } from "./living.mjs";
+import { setupRevisions } from "./revisions-ui.mjs";
+import { comparePublic, statusColors } from "./comparison.mjs";
+import { flightModel, guidedFlight } from "./flight.mjs";
 import { snapshots } from "./evolution.mjs";
 import { catalog, language } from "./language.mjs";
 import * as T from "three";
@@ -58,6 +61,8 @@ ctrl.maxPolarAngle = 1.49;
 ctrl.enableDamping = true;
 ctrl.minDistance = 1.2;
 let tour = null,
+  route = null,
+  flight,
   air,
   overviewDistance;
 let zoomGoal = null,
@@ -133,6 +138,7 @@ const palettes = [
 ];
 let scene,
   mesh,
+  marker,
   items,
   repo,
   ref,
@@ -141,6 +147,8 @@ let scene,
   activeCity,
   source,
   hover = -1;
+let revisionSide = "both",
+  morph = null;
 const roads = [];
 let living;
 const group = (f) =>
@@ -197,7 +205,7 @@ function layout(files) {
             Math.pow(
               Math.log10(
                 1 +
-                  (local
+                  (local && !activeCity.comparison
                     ? f.lines * 40
                     : activeCity.profile
                       ? (f.size / 1024) * 230
@@ -207,6 +215,8 @@ function layout(files) {
               1.65,
             ) *
               Math.min(span / 21, 2.8);
+          if (activeCity.comparison)
+            f.peak = heightOf(Math.max(f.before ?? 0, f.after ?? 0));
         });
       x += b.w;
     }
@@ -243,12 +253,17 @@ function build() {
     });
   }
   scene = new T.Scene();
+  morph = null;
+  revisionSide = "both";
+  for (const btn of $("#snapshotMode").children)
+    btn.setAttribute("aria-pressed", String(btn.dataset.side === revisionSide));
   items = source;
   tip.hidden = true;
   down = null;
   hover = -1;
   $("#detail").hidden = true;
   layout(items);
+  flight = flightModel(items);
   drawDistricts();
   let palette = palettes[$("#theme").selectedIndex];
   let types = [...groupBy(items, kind)]
@@ -279,8 +294,10 @@ function build() {
       vertexShader: `attribute float floors;attribute vec3 hue;varying vec3 col;varying vec2 st;varying vec3 nn;varying float level;varying float distanceToEye;void main(){col=hue;nn=normal;st=uv;st.y*=floors;level=uv.y;vec3 p=position;float shape=fract(float(gl_InstanceID)*.618);if(shape>.66)p.xz*=1.-uv.y*.27*step(abs(normal.y),.5)-.27*step(.5,normal.y);else if(shape>.33)p.z*=.72;vec4 eye=modelViewMatrix*instanceMatrix*vec4(p,1.);distanceToEye=length(eye.xyz);gl_Position=projectionMatrix*eye;}`,
       fragmentShader: `uniform float day;uniform float mist;uniform float extent;varying float distanceToEye;varying vec3 col;varying vec2 st;varying vec3 nn;varying float level;
  void main(){vec2 cell=st*vec2(6.,4.);vec2 a=fract(cell);float r=fract(sin(dot(floor(cell),vec2(42.8,69.51)))*6243.23);
- float lit=step(.15,a.x)*step(a.x,.79)*step(.19,a.y)*step(a.y,.68);
- vec3 c=vec3(.006,.012,.036)+col*(.037+.085*level+lit*(.08+step(.56,r)*.86));
+ vec2 fw=max(vec2(.003),fwidth(cell)*.56);
+ vec2 bars=smoothstep(vec2(.15,.19)-fw,vec2(.15,.19)+fw,a)*(1.-smoothstep(vec2(.79,.68)-fw,vec2(.79,.68)+fw,a));
+ float lit=mix(bars.x*bars.y*(.08+step(.56,r)*.86),.145,smoothstep(.18,.5,max(fw.x,fw.y)));
+ vec3 c=vec3(.006,.012,.036)+col*(.037+.085*level+lit);
  c*=.66+.32*abs(nn.z);float rim=min(st.x,1.-st.x);
  c+=col*(.48*exp(-rim*28.)+.42*exp(-abs(level-.96)*50.));
  if(level>.972||rim<.014)c=col*1.25;
@@ -295,7 +312,11 @@ function build() {
   items.forEach((f, i) => {
     let k = types.indexOf(kind(f));
     f.paletteIndex = k < 0 ? 5 : k;
-    f.color = new T.Color("#" + palette[k < 0 ? 5 : k]);
+    f.color = new T.Color(
+      activeCity.comparison
+        ? statusColors[f.status]
+        : "#" + palette[k < 0 ? 5 : k],
+    );
     colors.push(...f.color);
     heights.push(f.h);
     matrix.makeScale(1.19, f.h, 1.19).setPosition(f.x, f.h / 2, f.z);
@@ -310,6 +331,18 @@ function build() {
     new T.InstancedBufferAttribute(new Float32Array(colors), 3),
   );
   scene.add(mesh);
+  if (activeCity.comparison)
+    mesh.boundingSphere = new T.Sphere(
+      new T.Vector3(),
+      span * 2 + Math.max(...items.map((f) => f.peak)),
+    );
+  marker = new T.Mesh(
+    new T.RingGeometry(0.72, 0.79, 48),
+    new T.MeshBasicMaterial({ color: 0xffffff, side: T.DoubleSide }),
+  );
+  marker.rotation.x = -Math.PI / 2;
+  marker.visible = false;
+  scene.add(marker);
   living = streets(scene, roads, span, box, mesh);
   updateEnvironment(0);
   air = new T.InstancedMesh(
@@ -356,16 +389,19 @@ function build() {
     );
   if (editor) applyEditorView();
   const { demo: sample, treeId, skipped, partial } = activeCity;
-  $("#tag").textContent = activeCity.profile
-    ? "PROFILE CITY  /  PUBLIC REPOS"
-    : local
-      ? "LOCAL  /  LINES OF CODE"
-      : (sample
-          ? "DEMO  /  TREE "
-          : ref === "HEAD"
-            ? "GITHUB  /  TREE "
-            : "GITHUB  /  COMMIT ") +
-        (ref === "HEAD" ? treeId : ref).slice(0, 7);
+  $("#tag").textContent = activeCity.comparison
+    ? (activeCity.sampleDiff ? "OFFLINE" : local ? "LOCAL" : "GITHUB") +
+      "  /  GIT COMPARE"
+    : activeCity.profile
+      ? "PROFILE CITY  /  PUBLIC REPOS"
+      : local
+        ? "LOCAL  /  LINES OF CODE"
+        : (sample
+            ? "DEMO  /  TREE "
+            : ref === "HEAD"
+              ? "GITHUB  /  TREE "
+              : "GITHUB  /  COMMIT ") +
+          (ref === "HEAD" ? treeId : ref).slice(0, 7);
   $("h1").textContent = repo;
   $("#battleStats").textContent = (activeCity.battle || [])
     .map((name) => {
@@ -406,15 +442,40 @@ function build() {
   ]
     .filter(Boolean)
     .join(" · ");
+  if (activeCity.comparison) {
+    const { counts } = activeCity.comparison;
+    $("#stats").textContent =
+      items.length -
+      counts.added +
+      " → " +
+      (items.length - counts.removed) +
+      " files · " +
+      (items.length - counts.unchanged) +
+      " changed paths";
+  }
   if (!movie)
     $("#machine").hidden =
       $("#history").hidden =
       $("#watch").hidden =
-        local || !!activeCity.profile;
+        local || !!activeCity.profile || !!activeCity.comparison;
   center();
 }
 function fitOnResize() {
   if (!span) return;
+  camera.clearViewOffset();
+  if (activeCity?.comparison && innerWidth <= 700 && !route && ctrl.enabled) {
+    const gapStart = $("#comparison").getBoundingClientRect().bottom;
+    const gapEnd = $("footer").getBoundingClientRect().top;
+    const offset = Math.max(0, (gapStart + gapEnd - innerHeight) / 2);
+    camera.setViewOffset(
+      innerWidth,
+      innerHeight,
+      0,
+      -offset,
+      innerWidth,
+      innerHeight,
+    );
+  }
   ctrl.maxDistance = Math.max(100, (span * 5) / Math.min(camera.aspect, 1));
   camera.far = Math.max(3000, ctrl.maxDistance * 2);
   camera.updateProjectionMatrix();
@@ -424,6 +485,8 @@ function center() {
   zoomGoal = focusGoal = null;
   fitOnResize();
   invalidate();
+  if (marker) marker.visible = false;
+  $("#detail").hidden = true;
   if (document.pointerLockElement) document.exitPointerLock();
   const tallest = items.reduce((h, f) => Math.max(h, f.peak ?? f.h), 0);
   // Fit all towers into the viewport from the default orbit direction.
@@ -475,6 +538,7 @@ function load(city) {
   $("#copyurl").hidden = true;
   if (city.local) $("#url").value = "";
   activeCity = city;
+  revisions.setCity(city);
   repo = city.name;
   if (!city.profile)
     for (const f of city.files) f.language = language(f.path) || "Other files";
@@ -520,13 +584,22 @@ function inspect(e) {
   hover = hit(e);
   tip.hidden = hover < 0;
   if (hover >= 0) {
-    tip.textContent = items[hover].path + " · " + kind(items[hover]);
+    tip.textContent =
+      items[hover].path + " · " + (items[hover].status || kind(items[hover]));
     tip.style.left =
       Math.max(0, Math.min(innerWidth - 310, e.clientX + 15)) + "px";
     tip.style.top = Math.min(innerHeight - 60, e.clientY + 15) + "px";
   }
 }
 canvas.onclick = (e) => {
+  if (document.pointerLockElement === canvas) {
+    const index = hit({ clientX: innerWidth / 2, clientY: innerHeight / 2 });
+    if (index >= 0) {
+      focusAfterFlight = items[index];
+      document.exitPointerLock();
+    }
+    return;
+  }
   if (
     !down ||
     document.pointerLockElement ||
@@ -537,7 +610,16 @@ canvas.onclick = (e) => {
 };
 function selectTower(f) {
   stopTour();
+  if (
+    activeCity.comparison &&
+    f &&
+    (morph || (revisionSide !== "both" && f[revisionSide] === null))
+  )
+    showRevision("both", true);
   const p = $("#detail");
+  marker.visible = !!f;
+  if (f) marker.position.set(f.x, f.h + 0.08, f.z);
+  invalidate();
   p.hidden = !f;
   if (!f) return;
   if (movie && !capture) playing(false);
@@ -573,7 +655,8 @@ function selectTower(f) {
     p.append(
       document.createTextNode("\n" + f.changes + " snapshot size changes"),
     );
-  if (local) {
+  if (activeCity.comparison) revisions.decorate(p, f);
+  else if (local) {
     if (editor) {
       const open = document.createElement("button");
       open.textContent = "Open in VS Code";
@@ -614,7 +697,7 @@ function selectTower(f) {
       p.append(list);
     }
   }
-  if (!local) {
+  if (!local && !activeCity.comparison) {
     let a = document.createElement("a");
     a.href = activeCity.profile
       ? "https://github.com/" +
@@ -630,11 +713,19 @@ function selectTower(f) {
     a.textContent = activeCity.profile ? "GitHub ↗" : "View source ↗";
     p.append(a);
   }
+  const dismiss = document.createElement("button");
+  dismiss.className = "dismiss";
+  dismiss.textContent = "×";
+  dismiss.setAttribute("aria-label", "Close file details");
+  dismiss.onclick = () => selectTower(null);
+  p.append(dismiss);
+  p.scrollTop = 0;
   atOverview = false;
   focusGoal = new T.Vector3(f.x, f.h * 0.5, f.z);
   zoomGoal = Math.min(ctrl.getDistance(), Math.max(6, f.h * 2.1));
 }
 $("#theme").onchange = () => {
+  if (activeCity.comparison) return;
   const palette = palettes[$("#theme").selectedIndex];
   const hue = mesh.geometry.getAttribute("hue");
   items.forEach((f, i) => {
@@ -659,12 +750,26 @@ $("#theme").onchange = () => {
 $("#reset").onclick = center;
 function stopTour() {
   tour = null;
+  if (route) {
+    route = null;
+    fitOnResize();
+    $("#routeStop").hidden = true;
+    const ahead = camera.getWorldDirection(new T.Vector3());
+    ctrl.target
+      .copy(camera.position)
+      .addScaledVector(ahead, Math.max(1.5, camera.position.y * 1.35));
+    ctrl.target.y = Math.max(
+      0,
+      Math.min(ctrl.target.y, camera.position.y - 0.15),
+    );
+  }
   if (air) air.visible = false;
   $("#spin").setAttribute("aria-pressed", "false");
   invalidate();
 }
 $("#spin").onclick = () => {
   if (tour) return stopTour();
+  stopTour();
   atOverview = false;
   zoomGoal = focusGoal = null;
   tour = {
@@ -710,7 +815,22 @@ const lockFailed = () =>
   );
 document.onpointerlockerror = lockFailed;
 $("#fly").hidden = !canvas.requestPointerLock;
-let walking = false;
+let walking = false,
+  focusAfterFlight = null,
+  aimTime = 0;
+$("#route").onclick = () => {
+  toolsDialog.close();
+  stopTour();
+  atOverview = false;
+  zoomGoal = focusGoal = null;
+  $("#detail").hidden = tip.hidden = true;
+  marker.visible = false;
+  if (movie) playing(false);
+  route = { pose: guidedFlight(items, roads, span, overviewDistance), time: 0 };
+  camera.clearViewOffset();
+  $("#routeStop").hidden = false;
+};
+$("#routeStop").onclick = center;
 $("#walk").hidden = !!editor || !canvas.requestPointerLock;
 $("#walk").onclick = () => {
   toolsDialog.close();
@@ -720,6 +840,10 @@ $("#fly").onclick = () => enterCamera(false);
 async function enterCamera(onFoot) {
   walking = onFoot;
   stopTour();
+  focusAfterFlight = null;
+  flight.reset();
+  zoomGoal = focusGoal = null;
+  if (movie) playing(false);
   try {
     await canvas.requestPointerLock();
   } catch {
@@ -728,12 +852,27 @@ async function enterCamera(onFoot) {
 }
 const keys = new Set();
 window.onkeydown = (e) => {
-  if (!ctrl.enabled) keys.add(e.code);
+  if (!ctrl.enabled) {
+    if (e.code === "Space") e.preventDefault();
+    keys.add(e.code);
+  } else if (e.key === "Escape" && !$("dialog[open]")) {
+    if (route) center();
+    else selectTower(null);
+  }
 };
-window.onblur = () => keys.clear();
+window.onblur = () => {
+  keys.clear();
+  flight?.reset();
+};
 window.onkeyup = (e) => keys.delete(e.code);
 document.onpointerlockchange = () => {
   ctrl.enabled = !document.pointerLockElement;
+  if (!ctrl.enabled) camera.clearViewOffset();
+  document.body.classList.toggle("flying", !ctrl.enabled);
+  $("#flightHud").hidden = ctrl.enabled;
+  $("#targetName").textContent = "";
+  $("#flightStatus").textContent = walking ? "STREET VIEW" : "FREE FLIGHT";
+  aimTime = 0;
   keys.clear();
   tip.hidden = true;
   if (!ctrl.enabled) {
@@ -744,10 +883,16 @@ document.onpointerlockchange = () => {
       camera.position.set(street.x + 0.38, 0.55, street.z + 0.32);
       camera.rotation.set(0.1, -1.47, 0, "YXZ");
       note("WASD walk · Mouse look · Esc exit");
-    } else note("WASD move · Q/E down/up · Esc exit");
+    } else
+      note(
+        "WASD fly · Q/E down/up · Shift boost · Space brake · Click a tower · Esc exit",
+      );
   } else {
     note("");
     center();
+    if (focusAfterFlight && items.includes(focusAfterFlight))
+      selectTower(focusAfterFlight);
+    focusAfterFlight = null;
   }
 };
 document.onmousemove = (e) => {
@@ -763,18 +908,31 @@ document.onmousemove = (e) => {
 let last = 0;
 function frame(t) {
   const dt = Math.min(0.05, (t - last) / 1000);
-  let d = dt * Math.max(span, 14) * 0.3;
   last = t;
+  if (morph) animateRevision(dt);
   if (movie?.running) {
     const end = movie.frames.length - 1;
     paint(Math.min(end, movie.pos + (dt * Number($("#speed").value)) / 1.45));
     if (movie.pos >= end) playing(false);
   }
+  if (route) pointer = null;
   if (pointer) {
     inspect(pointer);
     pointer = null;
   }
-  if (ctrl.enabled) {
+  if (route) {
+    if (route.pose(camera, (route.time += dt))) {
+      route = null;
+      $("#routeStop").hidden = true;
+      fitOnResize();
+      ctrl.target.set(
+        0,
+        Math.max(span * 0.085, (air.userData.altitude - 0.9) * 0.42),
+        0,
+      );
+    }
+    invalidate();
+  } else if (ctrl.enabled) {
     if (tour) orbit(dt);
     else glide(dt);
     ctrl.update(dt);
@@ -799,12 +957,20 @@ function frame(t) {
     invalidate();
   } else {
     invalidate();
-    camera.translateZ(d * (keys.has("KeyS") - keys.has("KeyW")));
-    camera.translateX(d * (keys.has("KeyD") - keys.has("KeyA")));
-    camera.position.y = Math.max(
-      0.5,
-      camera.position.y + d * (keys.has("KeyE") - keys.has("KeyQ")),
-    );
+    const speed = flight.update(camera, keys, span, dt);
+    if (t >= aimTime)
+      $("#flightStatus").textContent =
+        "FREE FLIGHT  /  " +
+        speed.toFixed(1) +
+        " u/s  ·  ALT " +
+        camera.position.y.toFixed(1);
+  }
+  if (!ctrl.enabled && t >= aimTime) {
+    camera.updateMatrixWorld();
+    const target =
+      items[hit({ clientX: innerWidth / 2, clientY: innerHeight / 2 })];
+    $("#targetName").textContent = target?.path || "";
+    aimTime = t + 100;
   }
   if (!document.hidden && !contextLost) updateEnvironment(dt);
   if (dirty && !contextLost) {
@@ -1181,6 +1347,7 @@ function paint(t) {
     blend = x * x * (3 - 2 * x);
   movie.pos = t;
   if (movie.index !== index) {
+    marker.visible = false;
     movie.index = index;
     $("#detail").hidden = tip.hidden = true;
     ref = frame.ref;
@@ -1237,6 +1404,46 @@ function heightOf(bytes) {
     : 0.42 +
         Math.pow(Math.log10(1 + bytes / 230), 1.65) * Math.min(span / 21, 2.8);
 }
+
+function showRevision(side, instant = false) {
+  if (!activeCity.comparison) return;
+  revisionSide = side;
+  for (const btn of $("#snapshotMode").children)
+    btn.setAttribute("aria-pressed", String(btn.dataset.side === side));
+  $("#detail").hidden = tip.hidden = true;
+  marker.visible = false;
+  morph = {
+    time: 0,
+    start: items.map((f) => f.h),
+    end: items.map((f) =>
+      side === "both"
+        ? heightOf(f.size)
+        : f[side] === null
+          ? 0
+          : heightOf(f[side]),
+    ),
+  };
+  if (instant || matchMedia("(prefers-reduced-motion: reduce)").matches)
+    animateRevision(1);
+}
+for (const btn of $("#snapshotMode").children)
+  btn.onclick = () => showRevision(btn.dataset.side);
+function animateRevision(dt) {
+  const { start, end } = morph;
+  const k = T.MathUtils.smootherstep((morph.time += dt), 0, 0.62);
+  const floors = mesh.geometry.getAttribute("floors"),
+    matrix = mesh.instanceMatrix;
+  for (let i = 0; i < items.length; i++) {
+    const h = (items[i].h = T.MathUtils.lerp(start[i], end[i], k));
+    const n = i * 16;
+    matrix.array[n] = matrix.array[n + 10] = 1.19 * Math.min(1, h / 0.35);
+    matrix.array[n + 5] = floors.array[i] = h;
+    matrix.array[n + 13] = h * 0.5;
+  }
+  matrix.needsUpdate = floors.needsUpdate = true;
+  if (k === 1) morph = null;
+  invalidate();
+}
 function exitMovie() {
   stopVideo(true);
   if (!movie) return;
@@ -1249,6 +1456,7 @@ function exitMovie() {
     "#history",
     "#watch",
     "#machine",
+    "#compareGit",
     "#share",
     "#card",
   ])
@@ -1282,6 +1490,7 @@ $("#machine").onclick = () =>
         "#history",
         "#watch",
         "#machine",
+        "#compareGit",
         "#share",
         "#card",
       ])
@@ -1404,6 +1613,10 @@ $("#score").onclick = () => {
   const visible = items.filter((f) => f.h > 0),
     types = groupBy(visible, kind).size,
     districts = groupBy(visible, group).size;
+  if (!visible.length) {
+    board.textContent = "No files in this snapshot.";
+    return;
+  }
   const tall = visible.reduce((a, b) => (a.h > b.h ? a : b));
   const points = visible.length + 5 * districts + 10 * types;
   const badges = [
@@ -1430,6 +1643,7 @@ $("#score").onclick = () => {
 $("#openTools").onclick = () => {
   $("#scoreboard").hidden = true;
   if (capture) return;
+  if (route) center();
   if (movie) playing(false);
   toolsDialog.showModal();
   findTower.value = "";
@@ -1485,6 +1699,7 @@ function compare(inputs, apply) {
 }
 
 function applyEditorView() {
+  if (activeCity.comparison) return;
   $("#heat").disabled = !activeCity.historyAvailable;
   if (!activeCity.historyAvailable) heat = false;
   $("#heat").setAttribute("aria-pressed", String(heat));
@@ -1515,6 +1730,7 @@ function colorActivity(unit) {
   $("#legend").textContent = "Blue → red · up to " + max + " " + unit;
   invalidate();
 }
+const revisions = setupRevisions({ editor, load, select: selectTower, stop });
 if (editor) {
   $("#refresh").onclick = () => editor.postMessage({ type: "refresh" });
   $("#heat").onclick = () => {
@@ -1529,6 +1745,7 @@ if (editor) {
   };
 
   window.addEventListener("message", (e) => {
+    if (!revisions.editorMessage(e.data)) return;
     if (e.data?.type === "city" && e.data.city?.local) {
       load(e.data.city);
       document.body.classList.add("loaded");
@@ -1683,6 +1900,17 @@ $("#cardCopy").onclick = async () => {
 function cityURL() {
   const url = new URL("https://arsenyyt908-byte.github.io/CodeWorld/");
   const params = new URLSearchParams();
+  if (activeCity.comparison) {
+    if (activeCity.sampleDiff) params.set("compare", "express");
+    else {
+      params.set("repo", repo);
+      params.set("base", activeCity.comparison.base.sha);
+      params.set("head", activeCity.comparison.head.sha);
+    }
+    if (revisionSide !== "both") params.set("view", revisionSide);
+    url.hash = params.toString();
+    return url;
+  }
   if (activeCity.battle) params.set("battle", activeCity.battle.join(","));
   else if (activeCity.profile) params.set("profile", repo.slice(1));
   else if (!activeCity.demo) params.set("repo", repo);
@@ -1711,7 +1939,35 @@ share.onclick = async () => {
   }
 };
 function openLink() {
+  if (editor) return;
   const params = new URLSearchParams(location.hash.slice(1));
+  const loadDiff = (city) => {
+    load(city);
+    const side = params.get("view");
+    if (["before", "after"].includes(side)) showRevision(side, true);
+  };
+  if (params.get("compare") === "express") {
+    stop();
+    $("#url").value = "";
+    loadDiff(revisions.sampleCity());
+    return;
+  }
+  if (params.has("base") || params.has("head")) {
+    run("Comparing shared revisions…", async (signal) => {
+      const name = repository(params.get("repo") || "");
+      const city = await comparePublic(
+        name,
+        params.get("base"),
+        params.get("head"),
+        signal,
+      );
+      return () => {
+        $("#url").value = name;
+        loadDiff(city);
+      };
+    });
+    return;
+  }
   const theme = params.get("theme");
   const lang = params.get("language");
   const apply = () => {

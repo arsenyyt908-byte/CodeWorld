@@ -10,6 +10,7 @@ fs.mkdirSync("dist", { recursive: true });
 const html =
   fs
     .readFileSync("index.html", "utf8")
+    .replace("/*ui*/", () => fs.readFileSync("ui.css", "utf8"))
     .replaceAll("__VERSION__", version)
     .replace("/*bundle*/", () => code.replaceAll("</script", "<\\/script")) +
   "<!--" +

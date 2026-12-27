@@ -1,5 +1,4 @@
 const fs = require("node:fs"),
-  path = require("node:path"),
   esbuild = require("esbuild");
 const dir = "dist/vscode";
 fs.mkdirSync(dir, { recursive: true });
@@ -10,9 +9,12 @@ const manifest = {
   version,
   publisher: "arsenyyt908-byte",
   description:
-    "Explore your workspace as an interactive city, jump to files and visualize recent Git changes.",
+    "Compare Git branches in 3D, open file diffs, trace imports and explore your workspace as a city.",
   categories: ["Visualization", "Other"],
-  keywords: ["code city", "webgl", "git", "visualization", "luau"],
+  keywords: ["code city", "git diff", "git", "visualization", "luau"],
+  homepage: "https://arsenyyt908-byte.github.io/CodeWorld/",
+  bugs: { url: "https://github.com/arsenyyt908-byte/CodeWorld/issues" },
+  galleryBanner: { color: "#0d1730", theme: "dark" },
   engines: { vscode: "^1.85.0" },
   license: "MIT",
   repository: {
@@ -20,6 +22,7 @@ const manifest = {
     url: "https://github.com/arsenyyt908-byte/CodeWorld.git",
   },
   main: "./extension.js",
+  icon: "icon.png",
   capabilities: {
     untrustedWorkspaces: { supported: false },
     virtualWorkspaces: { supported: false },
@@ -46,6 +49,7 @@ const manifest = {
 fs.writeFileSync(dir + "/package.json", JSON.stringify(manifest, null, 2));
 fs.copyFileSync("LICENSE", dir + "/LICENSE");
 fs.copyFileSync("vscode/README.md", dir + "/README.md");
+fs.copyFileSync("vscode/icon.png", dir + "/icon.png");
 esbuild.buildSync({
   entryPoints: ["vscode/extension.js"],
   bundle: true,
@@ -60,6 +64,12 @@ esbuild.buildSync({
   platform: "node",
   outfile: "dist/scan.cjs",
 });
+esbuild.buildSync({
+  entryPoints: ["vscode/git.js"],
+  bundle: true,
+  platform: "node",
+  outfile: "dist/git.cjs",
+});
 const html = fs
   .readFileSync("dist/index.html", "utf8")
   .replace(
@@ -69,9 +79,10 @@ const html = fs
   .replace("<script>", '<script nonce="__CW_NONCE__">')
   .replace(
     "</style>",
-    `header form,#project,#install,#actions,#fly,#tools h3,#tools h3~*,#history,#machine,#watch,#share,#card{display:none!important}
+    `header form,#project,#install,#actions,#fly,#tools h3,#tools h3~*,#history,#machine,#watch,#share,#card,#diffProject,#tryDiff{display:none!important}
 body{padding:0!important} body:not(.loaded) canvas,body:not(.loaded) aside,body:not(.loaded) footer{visibility:hidden}
 header{flex-wrap:wrap} #editorBar button{padding:7px 10px}#rail{max-width:90vw}
+@media(max-width:540px){body.loaded aside{top:92px} #editorBar{order:2;width:100%} header b{order:0}}
 </style>`,
   )
   .replace(

@@ -209,8 +209,10 @@ async function test() {
     console.log("PASS picking, four themes and PNG", png.length);
     await p.click("#fly");
     await p.waitForFunction(() => !!document.pointerLockElement);
+    await p.waitForSelector("#flightHud");
     const before = await p.evaluate(() => window.samples.at(-1));
     await p.keyboard.down("w");
+    await wait("#flightStatus", "u/s");
     await p.waitForFunction(
       (start) => Math.abs(window.samples.at(-1) - start) > 0.05,
       before,

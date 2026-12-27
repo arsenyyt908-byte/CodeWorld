@@ -1,3 +1,18 @@
+# CodeWorld 2.0.0 Stable
+
+**[Explore two Express snapshots in 3D](https://arsenyyt908-byte.github.io/CodeWorld/#compare=express)** · [Standalone HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.0.0/CodeWorld.html) · [VS Code extension 2.0.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.0.0/CodeWorld-2.0.0.vsix)
+
+Two snapshots of Express have 209 files each. Only 52 files stayed identical at the same path. Switch between **Base**, **Both** and **Head**, then click a count to inspect the files behind it. The example runs offline.
+
+- **Compare branches, tags or commits.** Green marks additions, red marks removals, orange marks edits, and blue-gray marks unchanged files. Git object IDs and modes catch changes even when the file size stays the same.
+- **Review a change in VS Code.** Run **CodeWorld: Open City** in a trusted local folder, choose **Compare** and select a modified file. **Open diff in VS Code** shows both snapshots side by side without switching branches.
+- **Share a public comparison.** Browser links preserve both commit IDs and the selected view.
+- **Fly through your code.** Try **Find & City → Guided flight** in either edition. Use **Fly** in a desktop browser for mouse steering, WASD movement, Q/E altitude, Shift boost and Space braking. Click a tower to inspect it.
+
+Comparisons cover up to 3,500 distinct paths across two complete trees. A rename counts as one removal and one addition. Local previews require a regular UTF-8 text file smaller than 500 KB.
+
+To install the VSIX manually, open VS Code 1.85 or newer, press **F1** and run **Extensions: Install from VSIX…**.
+
 # CodeWorld 1.7.0 Stable
 
 [Launch CodeWorld](https://arsenyyt908-byte.github.io/CodeWorld/) · [Install for VS Code](https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city) · [Download VSIX 1.7.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v1.7.0/CodeWorld-1.7.0.vsix)

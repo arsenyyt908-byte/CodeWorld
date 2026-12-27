@@ -59,6 +59,90 @@ const fs = require("node:fs"),
     });
     await p.click("#refresh");
     assert.equal(await p.evaluate(() => out.at(-1).type), "refresh");
+    await p.click("#compareGit");
+    assert(await p.isHidden("#diffProject"));
+    assert(await p.isHidden("#tryDiff"));
+    await p.click("#branches");
+    assert.equal(await p.evaluate(() => out.at(-1).type), "refs");
+    await p.evaluate(() =>
+      postMessage({ type: "refs", names: ["main", "topic/one"] }, "*"),
+    );
+    await p.click("#refChoices button:text-is('main')");
+    await p.click("#refChoices button:text-is('topic/one')");
+    await p.click("#runDiff");
+    assert.deepEqual(await p.evaluate(() => out.at(-1)), {
+      type: "compare",
+      base: "main",
+      head: "topic/one",
+      request: 1,
+    });
+    await p.evaluate(() =>
+      postMessage(
+        { type: "comparisonError", error: "No commits", request: 1 },
+        "*",
+      ),
+    );
+    await p.waitForSelector("#diffNote:has-text('No commits')");
+    await p.click("#runDiff");
+    await p.click("#closeDiff");
+    assert.equal(await p.evaluate(() => out.at(-1).type), "cancelComparison");
+    await p.click("#compareGit");
+    await p.fill("#diffBase", "main");
+    await p.fill("#diffHead", "topic/one");
+    await p.click("#runDiff");
+    await p.evaluate(() => {
+      postMessage(
+        { type: "city", city: { local: true, comparison: {} }, request: 2 },
+        "*",
+      );
+      postMessage({ type: "comparisonError", error: "stale", request: 2 }, "*");
+    });
+    await p.evaluate(() =>
+      postMessage(
+        {
+          type: "city",
+          request: 3,
+          city: {
+            name: "Test",
+            local: true,
+            comparison: {
+              base: { label: "main", sha: "a".repeat(40) },
+              head: { label: "topic/one", sha: "b".repeat(40) },
+              counts: { added: 0, modified: 1, removed: 0, unchanged: 0 },
+            },
+            files: [
+              {
+                path: "index.ts",
+                before: 33,
+                after: 33,
+                size: 33,
+                status: "modified",
+              },
+            ],
+          },
+        },
+        "*",
+      ),
+    );
+    await p.waitForSelector("body.comparing");
+    assert.deepEqual(await p.evaluate(() => out.at(-1)), {
+      type: "acceptComparison",
+      request: 3,
+    });
+    assert(await p.isHidden("#heat"));
+    await p.click("#changeCounts button:has-text('Modified')");
+    await p.click("#diffRows button");
+    assert.equal(await p.locator("#detail a").count(), 0);
+    await p.click("#detail button:has-text('Open diff')");
+    assert.deepEqual(await p.evaluate(() => out.at(-1)), {
+      type: "snapshot",
+      path: "index.ts",
+    });
+    await p.click("#exitDiff");
+    assert.equal(await p.evaluate(() => out.at(-1).type), "refresh");
+    await p.evaluate((city) => postMessage({ type: "city", city }, "*"), city);
+    await p.waitForSelector("#heat");
+    assert(await p.isHidden("#comparison"));
     assert.deepEqual(errors, []);
     console.log(
       "PASS workspace scan, offline webview, heatmap, Lua navigation, refresh and file open",

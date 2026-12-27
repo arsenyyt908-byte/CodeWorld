@@ -3,8 +3,64 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const { randomBytes } = require("node:crypto");
 const { scan, inside } = require("./scan.js");
+const { refs, compareGit, readBlob } = require("./git.js");
+
+// Read-only editors receive text from a blob already in the visible comparison.
+// The webview never receives source code, absolute paths or arbitrary Git access.
+function snapshotViewer(context) {
+  const contents = new Map();
+  const scheme = "codeworld-snapshot";
+  context.subscriptions.push(
+    vscode.workspace.registerTextDocumentContentProvider(scheme, {
+      provideTextDocumentContent(uri) {
+        return contents.get(uri.toString());
+      },
+    }),
+    vscode.workspace.onDidCloseTextDocument((doc) => {
+      if (doc.uri.scheme === scheme) contents.delete(doc.uri.toString());
+    }),
+  );
+  return async (root, pair, signal) => {
+    const entries =
+      pair.base?.sha === pair.head?.sha && pair.base?.mode === pair.head?.mode
+        ? [pair.head]
+        : [pair.base, pair.head].filter(Boolean);
+    const files = await Promise.all(
+      entries.map((e) => readBlob(root, e, signal)),
+    );
+    signal.throwIfAborted();
+    const token = randomBytes(12).toString("hex");
+    const uris = entries.map((file, i) => {
+      const uri = vscode.Uri.from({
+        scheme,
+        path: "/" + token + "/" + i + "/" + file.path,
+      });
+      contents.set(uri.toString(), files[i]);
+      return uri;
+    });
+    try {
+      if (uris.length === 2)
+        await vscode.commands.executeCommand(
+          "vscode.diff",
+          uris[0],
+          uris[1],
+          entries[0].path + " · Base ↔ Head",
+          { viewColumn: vscode.ViewColumn.Beside, preview: true },
+        );
+      else
+        await vscode.window.showTextDocument(
+          await vscode.workspace.openTextDocument(uris[0]),
+          vscode.ViewColumn.Beside,
+        );
+    } catch (error) {
+      for (const uri of uris) contents.delete(uri.toString());
+      throw error;
+    }
+  };
+}
 
 exports.activate = (context) => {
+  const showSnapshot = snapshotViewer(context);
   const register = (name, fn) =>
     context.subscriptions.push(vscode.commands.registerCommand(name, fn));
   register("codeworld.open", async () => {
@@ -36,6 +92,10 @@ exports.activate = (context) => {
     );
     const nonce = randomBytes(20).toString("hex");
     let allowed = new Set(),
+      snapshots = null,
+      pending = null,
+      comparing = false,
+      refController,
       timer,
       disposed = false,
       version = 0,
@@ -43,6 +103,9 @@ exports.activate = (context) => {
     async function refresh() {
       if (disposed) return;
       const id = ++version;
+      comparing = false;
+      pending = null;
+      snapshots = null;
       controller?.abort();
       controller = new AbortController();
       try {
@@ -59,6 +122,81 @@ exports.activate = (context) => {
     }
     const message = view.onDidReceiveMessage(async (m) => {
       if (m?.type === "ready" || m?.type === "refresh") return refresh();
+      if (m?.type === "refs") {
+        refController?.abort();
+        refController = new AbortController();
+        const signal = refController.signal;
+        try {
+          const names = await refs(root, signal);
+          if (!disposed && !signal.aborted)
+            await view.postMessage({ type: "refs", names });
+        } catch (error) {
+          if (!disposed && !signal.aborted)
+            await view.postMessage({ type: "refs", error: error.message });
+        }
+        return;
+      }
+      if (m?.type === "cancelComparison") {
+        if (comparing || pending) {
+          ++version;
+          controller?.abort();
+          controller = new AbortController();
+          pending = null;
+          comparing = false;
+        }
+        return;
+      }
+      if (m?.type === "acceptComparison") {
+        // A cancelled or superseded request must not replace the visible files.
+        if (pending && pending.request === m.request) {
+          snapshots = pending.blobs;
+          allowed.clear();
+          pending = null;
+        }
+        return;
+      }
+      if (m?.type === "compare") {
+        if (!Number.isSafeInteger(m.request)) return;
+        clearTimeout(timer);
+        const id = ++version;
+        comparing = true;
+        pending = null;
+        controller?.abort();
+        controller = new AbortController();
+        try {
+          const { city, blobs } = await compareGit(
+            root,
+            m.base,
+            m.head,
+            controller.signal,
+          );
+          if (id !== version || disposed) return;
+          pending = { blobs, request: m.request };
+          await view.postMessage({ type: "city", city, request: m.request });
+        } catch (error) {
+          if (!disposed && id === version)
+            await view.postMessage({
+              type: "comparisonError",
+              request: m.request,
+              error: error.message,
+            });
+        } finally {
+          if (id === version) comparing = false;
+        }
+        return;
+      }
+      if (m?.type === "snapshot") {
+        const pair = snapshots?.get(m.path);
+        if (!pair || comparing) return;
+        const id = version;
+        try {
+          await showSnapshot(root, pair, controller.signal);
+        } catch (error) {
+          if (!disposed && id === version)
+            vscode.window.showWarningMessage(error.message);
+        }
+        return;
+      }
       if (m?.type !== "open" || !allowed.has(m.path)) return;
       try {
         const file = await fs.realpath(path.join(root, m.path));
@@ -74,6 +212,7 @@ exports.activate = (context) => {
       }
     });
     const save = vscode.workspace.onDidSaveTextDocument((doc) => {
+      if (comparing || pending || snapshots) return;
       if (doc.uri.scheme !== "file" || !inside(root, doc.uri.fsPath)) return;
       clearTimeout(timer);
       timer = setTimeout(refresh, 600);
@@ -82,6 +221,7 @@ exports.activate = (context) => {
       disposed = true;
       clearTimeout(timer);
       controller?.abort();
+      refController?.abort();
       message.dispose();
       save.dispose();
     });

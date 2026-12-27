@@ -106,7 +106,7 @@
     a:hover {
       border-color: #65fff1;
     }
-    form {
+    header form {
       display: flex;
       gap: 6px;
       min-width: 0;
@@ -114,7 +114,7 @@
     input {
       width: 235px;
     }
-    form button {
+    header form button {
       flex-shrink: 0;
       background: #68efda;
       color: #08142a;
@@ -210,11 +210,11 @@
         flex-wrap: wrap;
         padding: 10px;
       }
-      form {
+      header form {
         order: 3;
         width: 100%;
       }
-      form input {
+      header form input {
         flex: 1;
       }
       aside {
@@ -513,7 +513,7 @@
       header {
         flex-wrap: wrap;
       }
-      form {
+      header form {
         order: 5;
       }
       #url {
@@ -738,6 +738,7 @@
       display: flex;
       gap: 6px;
     }
+    /*ui*/
   </style>
   <header>
     <b><i>◈</i> CodeWorld<span id="version">v__VERSION__ STABLE</span></b>
@@ -794,7 +795,44 @@
     <div id="limits"></div>
     <div id="battleStats"></div>
     <div id="legend"></div>
+    <section id="comparison" aria-label="Comparison results" hidden>
+      <div id="refLabels"></div>
+      <div id="snapshotMode" role="group" aria-label="Visible revision">
+        <button
+          data-side="before"
+          aria-pressed="false"
+          title="Show the base revision"
+        >
+          Base
+        </button>
+        <button
+          data-side="both"
+          aria-pressed="true"
+          title="Overlay both revisions"
+        >
+          Both
+        </button>
+        <button
+          data-side="after"
+          aria-pressed="false"
+          title="Show the head revision"
+        >
+          Head
+        </button>
+      </div>
+      <div id="changeCounts"></div>
+      <div class="diffActions">
+        <button id="browseChanges">Browse files</button>
+        <button id="exitDiff">Exit compare</button>
+      </div>
+    </section>
   </aside>
+  <div id="flightHud" hidden>
+    <div id="reticle" aria-hidden="true"></div>
+    <div id="targetName"></div>
+    <div id="flightStatus"></div>
+  </div>
+  <button id="routeStop" hidden>End flight · Esc</button>
   <div id="rail">
     <div id="detail" hidden></div>
     <div id="note" role="status"></div>
@@ -836,18 +874,104 @@
       ⌕ Find &amp; City
     </button>
     <button id="machine">▷ Time Machine</button>
+    <button id="compareGit" title="Compare two branches, tags or commits">
+      ⇄ Compare
+    </button>
     <select id="theme" aria-label="Theme">
       <option>Neon dusk</option>
       <option>Nordic</option>
       <option>Orbital</option>
       <option>Solar</option></select
     ><button id="languages">Languages</button
-    ><button id="reset">Recenter</button><button id="fly">Explore</button
+    ><button id="reset">Recenter</button
+    ><button id="fly" title="Fly with WASD, Q/E and the mouse">Fly</button
     ><button id="spin">Cinematic</button><button id="watch">Live</button
     ><button id="history">History</button
     ><select id="versions" hidden aria-label="Commit"></select
     ><span id="keys">Drag to orbit · Scroll to zoom · Click a tower</span>
   </footer>
+  <dialog id="diffDialog" aria-labelledby="diffTitle">
+    <button class="dismiss" id="closeDiff" aria-label="Close comparison setup">
+      ×
+    </button>
+    <small>GIT / TWO SNAPSHOTS</small>
+    <h2 id="diffTitle">Compare revisions</h2>
+    <p id="diffIntro">
+      See the files added, modified and removed between two branches, tags or
+      commits.
+    </p>
+    <form id="diffForm">
+      <label id="diffProject"
+        >Public GitHub repository
+        <input
+          id="diffRepo"
+          autocomplete="off"
+          placeholder="owner/repo"
+          required
+        />
+      </label>
+      <div class="diffRefs">
+        <label
+          >Base<input
+            id="diffBase"
+            list="refs"
+            autocomplete="off"
+            placeholder="main"
+            maxlength="255"
+            required
+        /></label>
+        <button type="button" id="swapRefs" aria-label="Swap base and head">
+          ⇄
+        </button>
+        <label
+          >Head<input
+            id="diffHead"
+            list="refs"
+            autocomplete="off"
+            placeholder="HEAD"
+            maxlength="255"
+            required
+        /></label>
+      </div>
+      <datalist id="refs"></datalist>
+      <div class="diffActions">
+        <button type="button" id="branches">List branches</button>
+        <button type="submit" id="runDiff">Compare files ↗</button>
+      </div>
+      <div id="diffNote" role="status"></div>
+      <div id="refChoices" hidden></div>
+    </form>
+    <button id="tryDiff">
+      <span>Try the offline example ↗</span>
+      <strong>Express · 209 files → 209 files</strong>
+      <span>Only 52 paths stayed unchanged. See why.</span>
+    </button>
+  </dialog>
+  <dialog id="diffList" aria-labelledby="diffListTitle">
+    <button class="dismiss" id="closeDiffList" aria-label="Close file list">
+      ×
+    </button>
+    <small>GIT / FILES</small>
+    <h2 id="diffListTitle">Changes</h2>
+    <div class="diffActions">
+      <input
+        id="filterPath"
+        type="search"
+        aria-label="Filter paths"
+        placeholder="Find a path…"
+      />
+      <select id="filterStatus" aria-label="File status">
+        <option value="changes">All changes</option>
+        <option value="added">Added</option>
+        <option value="modified">Modified</option>
+        <option value="removed">Removed</option>
+        <option value="unchanged">Unchanged</option>
+        <option value="all">All paths</option>
+      </select>
+    </div>
+    <p id="diffTotal" role="status"></p>
+    <div id="diffRows"></div>
+  </dialog>
   <dialog id="toolsDialog" aria-labelledby="toolsTitle">
     <div id="tools">
       <h2 id="toolsTitle">Living City</h2>
@@ -880,6 +1004,7 @@
       <div id="matches"></div>
       <section>
         <button id="walk">Walk streets</button
+        ><button id="route">Guided flight</button
         ><button id="score">City Score</button>
       </section>
       <div
