@@ -179,10 +179,24 @@ async function test() {
     await p.keyboard.up("w");
     await p.evaluate(() => document.exitPointerLock());
     await p.waitForFunction(() => !document.pointerLockElement);
-    console.log("PASS Explore, keyboard motion and pointer release");
+    await p.click("#openTools");
+    await p.click("#score");
+    await wait("#scoreboard", "Tallest");
+    await p.click("#walk");
+    await wait("#note", "WASD walk");
+    await p.keyboard.down("w");
+    await p.waitForTimeout(100);
+    await p.keyboard.up("w");
+    await p.evaluate(() => document.exitPointerLock());
+    await p.waitForFunction(() => !document.pointerLockElement);
+    console.log("PASS Explore, city score, street walking and pointer release");
 
     await p.click("#machine");
     await p.waitForSelector("#timeline");
+    await p.click("#activity");
+    await wait("#legend", "snapshot size changes");
+    await p.click("#activity");
+    await wait("#legend", "JavaScript");
     await p.waitForFunction(
       () => +document.querySelector("#scrub").value > 0.05,
     );

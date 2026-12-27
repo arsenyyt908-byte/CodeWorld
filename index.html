@@ -698,6 +698,25 @@
         13px Segoe UI,
         sans-serif;
     }
+    #detail {
+      max-height: 40vh;
+      overflow: auto;
+    }
+    #detail button {
+      display: block;
+      margin: 6px 0;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      padding: 7px 10px;
+    }
+    #detail summary {
+      cursor: pointer;
+      color: #81ffdd;
+    }
+    #editorBar {
+      display: flex;
+      gap: 6px;
+    }
   </style>
   <header>
     <b><i>◈</i> CodeWorld<span id="version">v__VERSION__ STABLE</span></b>
@@ -759,7 +778,13 @@
         <option value="2">2×</option>
         <option value="4">4×</option>
       </select>
-      <button id="record">Export video</button
+      <button
+        id="activity"
+        aria-pressed="false"
+        title="Count size changes across loaded snapshots"
+      >
+        Heatmap</button
+      ><button id="record">Export video</button
       ><button id="exitMovie">Close</button>
     </div>
   </section>
@@ -810,6 +835,15 @@
         />
       </section>
       <div id="matches"></div>
+      <section>
+        <button id="walk">Walk streets</button
+        ><button id="score">City Score</button>
+      </section>
+      <div
+        hidden
+        id="scoreboard"
+        style="white-space: pre-line; line-height: 1.75"
+      ></div>
       <h3>City Battle</h3>
       <section>
         <input

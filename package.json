@@ -1,10 +1,12 @@
 {
   "name": "codeworld",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Explore local code and public GitHub repositories as a 3D city",
   "scripts": {
     "test": "node build.cjs && node --test data.test.mjs && node test.cjs",
     "build": "node build.cjs",
+    "extension": "node build.cjs && node vscode/build.cjs",
+    "test:extension": "npm run extension && node vscode/test.cjs",
     "test:online": "node build.cjs && node test.cjs --online",
     "pages": "node build.cjs && node -e require('fs').mkdirSync('docs',{recursive:true});require('fs').copyFileSync('dist/index.html','docs/index.html')"
   },

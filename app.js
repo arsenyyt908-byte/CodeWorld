@@ -14,6 +14,10 @@ import {
   api,
   resolveImport,
 } from "./data.mjs";
+const editor =
+  typeof acquireVsCodeApi === "function" ? acquireVsCodeApi() : null;
+let heat = false,
+  importLayer;
 const $ = (s) => document.querySelector(s),
   note = (t) => ($("#note").textContent = t);
 let atOverview = true;
@@ -338,17 +342,19 @@ function build() {
       for (let i = 1; i < points.length; i++)
         links.push(points[i - 1], points[i]);
     }
+  importLayer = null;
   if (links.length)
     scene.add(
-      new T.LineSegments(
+      (importLayer = new T.LineSegments(
         new T.BufferGeometry().setFromPoints(links),
         new T.LineBasicMaterial({
           color: 0xffcf66,
           transparent: true,
           opacity: 0.62,
         }),
-      ),
+      )),
     );
+  if (editor) applyEditorView();
   const { demo: sample, treeId, skipped, partial } = activeCity;
   $("#tag").textContent = activeCity.profile
     ? "PROFILE CITY  /  PUBLIC REPOS"
@@ -563,6 +569,51 @@ function selectTower(f) {
     };
     p.append(document.createElement("br"), open);
   }
+  if (movie && heat)
+    p.append(
+      document.createTextNode("\n" + f.changes + " snapshot size changes"),
+    );
+  if (local) {
+    if (editor) {
+      const open = document.createElement("button");
+      open.textContent = "Open in VS Code";
+      open.onclick = () => editor.postMessage({ type: "open", path: f.path });
+      p.append(open);
+      if (activeCity.historyAvailable)
+        p.append(
+          document.createTextNode(f.changes + " changes · last 50 commits"),
+        );
+    }
+    const paths = new Map(items.map((item) => [item.path, item]));
+    const targets = (item) =>
+      new Set(
+        (item.deps || [])
+          .map((spec) => resolveImport(paths, item.path, spec))
+          .filter(Boolean),
+      );
+    const out = targets(f);
+    out.delete(f);
+    for (const [title, entries] of [
+      ["Imports", [...out]],
+      [
+        "Imported by",
+        items.filter((item) => item !== f && targets(item).has(f)),
+      ],
+    ]) {
+      if (!entries.length) continue;
+      const list = document.createElement("details"),
+        summary = document.createElement("summary");
+      summary.textContent = title + " (" + entries.length + ")";
+      list.append(summary);
+      for (const entry of entries) {
+        const jump = document.createElement("button");
+        jump.textContent = entry.path;
+        jump.onclick = () => selectTower(entry);
+        list.append(jump);
+      }
+      p.append(list);
+    }
+  }
   if (!local) {
     let a = document.createElement("a");
     a.href = activeCity.profile
@@ -590,6 +641,14 @@ $("#theme").onchange = () => {
     f.color.set("#" + palette[f.paletteIndex]);
     hue.setXYZ(i, ...f.color);
   });
+  if (movie && heat) {
+    colorActivity("snapshot size changes");
+    return;
+  }
+  if (editor && heat) {
+    applyEditorView();
+    return;
+  }
   hue.needsUpdate = true;
   living.recolor();
   $("#legend")
@@ -651,14 +710,22 @@ const lockFailed = () =>
   );
 document.onpointerlockerror = lockFailed;
 $("#fly").hidden = !canvas.requestPointerLock;
-$("#fly").onclick = async () => {
+let walking = false;
+$("#walk").hidden = !!editor || !canvas.requestPointerLock;
+$("#walk").onclick = () => {
+  toolsDialog.close();
+  enterCamera(true);
+};
+$("#fly").onclick = () => enterCamera(false);
+async function enterCamera(onFoot) {
+  walking = onFoot;
   stopTour();
   try {
     await canvas.requestPointerLock();
   } catch {
     lockFailed();
   }
-};
+}
 const keys = new Set();
 window.onkeydown = (e) => {
   if (!ctrl.enabled) keys.add(e.code);
@@ -672,7 +739,12 @@ document.onpointerlockchange = () => {
   if (!ctrl.enabled) {
     atOverview = false;
     camera.rotation.order = "YXZ";
-    note("WASD move · Q/E down/up · Esc exit");
+    if (walking) {
+      const street = roads.reduce((a, b) => (a.w > b.w ? a : b));
+      camera.position.set(street.x + 0.38, 0.55, street.z + 0.32);
+      camera.rotation.set(0.1, -1.47, 0, "YXZ");
+      note("WASD walk · Mouse look · Esc exit");
+    } else note("WASD move · Q/E down/up · Esc exit");
   } else {
     note("");
     center();
@@ -706,6 +778,25 @@ function frame(t) {
     if (tour) orbit(dt);
     else glide(dt);
     ctrl.update(dt);
+  } else if (walking) {
+    const forward = Number(keys.has("KeyW")) - Number(keys.has("KeyS")),
+      right = Number(keys.has("KeyD")) - Number(keys.has("KeyA"));
+    if (forward || right) {
+      const speed = (dt * 3) / Math.hypot(forward, right),
+        yaw = camera.rotation.y;
+      const dx = speed * (right * Math.cos(yaw) - forward * Math.sin(yaw)),
+        dz = speed * (-right * Math.sin(yaw) - forward * Math.cos(yaw));
+      const p = camera.position;
+      const clear = (x, z) =>
+        Math.max(Math.abs(x), Math.abs(z)) < span * 0.56 &&
+        !items.some(
+          (f) =>
+            f.h > 0 && Math.abs(f.x - x) < 0.72 && Math.abs(f.z - z) < 0.72,
+        );
+      if (clear(p.x + dx, p.z)) p.x += dx;
+      if (clear(p.x, p.z + dz)) p.z += dz;
+    }
+    invalidate();
   } else {
     invalidate();
     camera.translateZ(d * (keys.has("KeyS") - keys.has("KeyW")));
@@ -1150,6 +1241,8 @@ function exitMovie() {
   stopVideo(true);
   if (!movie) return;
   movie = null;
+  heat = false;
+  $("#activity").setAttribute("aria-pressed", "false");
   timeline.hidden = true;
   for (const id of [
     "#languages",
@@ -1174,6 +1267,15 @@ $("#machine").onclick = () =>
     return () => {
       if ($("#catalog").open) $("#catalog").close();
       movie = clip;
+      for (const f of clip.files) {
+        f.changes = 0;
+        for (let i = 1; i < clip.frames.length; i++)
+          if (
+            clip.frames[i - 1].sizes.get(f.path) !==
+            clip.frames[i].sizes.get(f.path)
+          )
+            f.changes++;
+      }
       versions.hidden = $("#copyurl").hidden = true;
       for (const id of [
         "#languages",
@@ -1187,6 +1289,7 @@ $("#machine").onclick = () =>
       source = clip.files;
       for (const f of source) f.language = language(f.path) || "Other files";
       build();
+      clip.legend = Array.from($("#legend").children);
       for (const f of items) f.peak = f.h;
       mesh.computeBoundingSphere();
       timeline.hidden = false;
@@ -1295,7 +1398,37 @@ findTower.onkeydown = (e) => {
     $("#matches button")?.click();
   }
 };
+$("#score").onclick = () => {
+  const board = $("#scoreboard");
+  board.hidden = !board.hidden;
+  const visible = items.filter((f) => f.h > 0),
+    types = groupBy(visible, kind).size,
+    districts = groupBy(visible, group).size;
+  const tall = visible.reduce((a, b) => (a.h > b.h ? a : b));
+  const points = visible.length + 5 * districts + 10 * types;
+  const badges = [
+    visible.length >= 100 ? "Metropolis" : "",
+    types >= 5 ? "Polyglot" : "",
+    districts >= 10 ? "Urban sprawl" : "",
+  ].filter(Boolean);
+  board.style.overflowWrap = "anywhere";
+  board.textContent = [
+    "City Score · " + points.toLocaleString("en") + " points",
+    visible.length +
+      " towers + " +
+      districts +
+      " districts × 5 + " +
+      types +
+      " file types × 10",
+    "Tallest · " + tall.path,
+    badges.join("  ◆  "),
+    "Measures city size and variety, not code quality.",
+  ]
+    .filter(Boolean)
+    .join("\n");
+};
 $("#openTools").onclick = () => {
+  $("#scoreboard").hidden = true;
   if (capture) return;
   if (movie) playing(false);
   toolsDialog.showModal();
@@ -1351,12 +1484,69 @@ function compare(inputs, apply) {
   });
 }
 
+function applyEditorView() {
+  $("#heat").disabled = !activeCity.historyAvailable;
+  if (!activeCity.historyAvailable) heat = false;
+  $("#heat").setAttribute("aria-pressed", String(heat));
+  if (importLayer)
+    importLayer.visible = $("#imports").getAttribute("aria-pressed") === "true";
+  if (!heat) return;
+  colorActivity("changes in the last 50 commits");
+}
+$("#activity").onclick = () => {
+  if (!movie) return;
+  heat = !heat;
+  $("#activity").setAttribute("aria-pressed", String(heat));
+  if (!heat) $("#legend").replaceChildren(...movie.legend);
+  $("#theme").onchange();
+};
+function colorActivity(unit) {
+  const hue = mesh.geometry.getAttribute("hue"),
+    max = Math.max(0, ...items.map((f) => f.changes));
+  items.forEach((f, i) => {
+    const c = new T.Color(0x488ac7).lerp(
+      new T.Color(0xff4029),
+      Math.sqrt(f.changes / (max || 1)),
+    );
+    hue.setXYZ(i, ...c);
+  });
+  hue.needsUpdate = true;
+  living.recolor();
+  $("#legend").textContent = "Blue → red · up to " + max + " " + unit;
+  invalidate();
+}
+if (editor) {
+  $("#refresh").onclick = () => editor.postMessage({ type: "refresh" });
+  $("#heat").onclick = () => {
+    heat = !heat;
+    build();
+  };
+  $("#imports").onclick = (e) => {
+    const show = e.target.getAttribute("aria-pressed") !== "true";
+    e.target.setAttribute("aria-pressed", String(show));
+    if (importLayer) importLayer.visible = show;
+    invalidate();
+  };
+
+  window.addEventListener("message", (e) => {
+    if (e.data?.type === "city" && e.data.city?.local) {
+      load(e.data.city);
+      document.body.classList.add("loaded");
+    }
+    if (e.data?.type === "error") {
+      document.body.classList.remove("loaded");
+      note(e.data.message);
+    }
+  });
+  editor.postMessage({ type: "ready" });
+}
 load({
   name: "expressjs/express",
   files: demo.files,
   treeId: demo.sha,
   demo: true,
 });
+if (editor) note("Reading workspace…");
 requestAnimationFrame(frame);
 
 // Public links contain only repository metadata. Never include a local path.
@@ -1586,4 +1776,4 @@ function openLink() {
   });
 }
 window.addEventListener("hashchange", openLink);
-if (location.hash) openLink();
+if (!editor && location.hash) openLink();

@@ -1,3 +1,12 @@
+# CodeWorld 1.7.0 Stable
+
+[Launch CodeWorld](https://arsenyyt908-byte.github.io/CodeWorld/) · [Download the VS Code extension](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v1.7.0/CodeWorld-1.7.0.vsix)
+
+- Install the VSIX in VS Code 1.85+ and run **CodeWorld: Open City** in a trusted local folder.
+- Open source files from towers, jump between supported local imports and see changes across up to 50 local Git commits.
+- In the browser, switch on Heatmap during Time Machine to see changes in file size and presence.
+- Walk at street level with WASD, or check City Score under Find & City.
+
 # CodeWorld 1.6.0 Stable
 
 [Try City Battle](https://arsenyyt908-byte.github.io/CodeWorld/#battle=arsenyyt908-byte%2Coctocat) · [Launch CodeWorld](https://arsenyyt908-byte.github.io/CodeWorld/)

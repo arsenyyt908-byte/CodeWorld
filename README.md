@@ -6,6 +6,14 @@
 
 [![Watch Express grow from 7 to 216 files across 12 Git snapshots](docs/tour.gif)](https://arsenyyt908-byte.github.io/CodeWorld/)
 
+### VS Code and developer tools
+
+[Download the VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v1.7.0/CodeWorld-1.7.0.vsix). In VS Code 1.85+ run **Extensions: Install from VSIX…**, select the file, then run **CodeWorld: Open City** in a trusted local folder. Select a tower to open its file or follow **Imports** and **Imported by**. **Git heat** counts path changes over up to 50 local commits. [Extension details](vscode/README.md)
+
+In the browser, **Time Machine → Heatmap** counts changes in file size or presence across the loaded snapshots. Equal-size edits are invisible. **Find & City → Walk streets** uses WASD and mouse look. Press Esc to exit. **City Score** rewards the number and variety of visible buildings and districts.
+
+Build and test the extension with `npm ci` and `npm run test:extension`. To package, run `npx @vscode/vsce package --no-dependencies` inside `dist/vscode`.
+
 ### Living City
 
 Open **Find & City** or press **/**. Type part of a path or repository name and press Enter to fly to the first result. Switch between night, day and a 90-second cycle. Rain adds reflections, Fog softens distant towers. Turn off Traffic with static lighting and clear skies to let the scene rest when idle.
