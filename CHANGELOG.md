@@ -1,3 +1,16 @@
+# CodeWorld 2.4.0 Stable
+
+[**Try the ZIP comparison**](https://arsenyyt908-byte.github.io/CodeWorld/#zip=codeworld) · [Open the city](https://arsenyyt908-byte.github.io/CodeWorld/) · [Download the standalone HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.4.0/CodeWorld.html)
+
+What changed between two downloaded copies of a project? Drop both ZIPs onto CodeWorld and check their order. Each file becomes a tower. Pick a modified one and choose **View diff** to jump straight to the edited lines.
+
+- **Open one ZIP.** Explore folders, follow imports and read a file without extracting the archive. **View source** also works for local folders.
+- **Compare two ZIPs.** CodeWorld compares bytes at each path, so edits that keep the same file size are visible. Turn off automatic root removal if the outer directory names matter.
+- **Inspect both versions.** **Open base** and **Open head** take you into each version. Return to the selected file with **← ZIP comparison**.
+- **Try it offline.** The demo includes 21 selected paths from CodeWorld 2.2 and 2.3. Three files were added and five changed. Click **View diff** for `build.cjs` to see what brought in the new stylesheet.
+
+This update is for the browser and standalone HTML. Local archives stay on your device. Use standard ZIP32 with UTF-8 names, Store or Deflate, up to 128 MiB per archive. Comparisons cover up to 3,500 eligible paths. The reader skips generated folders, files with NUL bytes and files of 500,000 bytes or more. [Full limits and instructions](https://github.com/arsenyyt908-byte/CodeWorld/blob/v2.4.0/README.md#compare-two-zips-without-extracting-them) · [Инструкция на русском](https://github.com/arsenyyt908-byte/CodeWorld/blob/v2.4.0/README.ru.md)
+
 # CodeWorld 2.3.0 Stable
 
 [**Explore a four-hop import path**](https://arsenyyt908-byte.github.io/CodeWorld/#trace=lib/utils.js&via=examples/hello-world/index.js) · [See the 121 dependents](https://arsenyyt908-byte.github.io/CodeWorld/#trace=lib/utils.js) · [Download the VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.3.0/CodeWorld-2.3.0.vsix)

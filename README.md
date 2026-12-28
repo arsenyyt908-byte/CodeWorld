@@ -6,11 +6,33 @@
 
 [Watch the 35-second walkthrough](https://youtu.be/50AgW774-EE) · [VS Code in 29 seconds](https://youtube.com/shorts/DXFt10dlDAg) · [Offline Git reports](cli/README.md)
 
+[![A five-file path from the Express Hello World example to lib/utils.js. Each tower is numbered in import order.](docs/imports.jpg)](https://arsenyyt908-byte.github.io/CodeWorld/#trace=lib/utils.js&via=examples/hello-world/index.js)
+
+## Compare two ZIPs without extracting them
+
+[**Try two real CodeWorld snapshots**](https://arsenyyt908-byte.github.io/CodeWorld/#zip=codeworld) · [Get the standalone HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html)
+
+The example uses 21 selected paths from CodeWorld 2.2 and 2.3. Three files were added and five changed. Select **View diff** on the highlighted `build.cjs` tower to see the line that brings the import map's stylesheet into the app.
+
+1. Drag a ZIP onto the city or choose **Open ZIP**. Browse folders, trace imports and click **View source** on a tower. A local folder supports the same viewer.
+2. Choose **Compare ZIP** and pick another version, or select both archives together. Check which one is the base. Keep the box checked to ignore a single outer directory such as `project-main/` in each archive.
+3. Click a change count to browse paths. **View diff** highlights removed and added lines. Jump between changes with the arrows. **Open base** or **Open head** opens that project at the selected file. **← ZIP comparison** returns to the change.
+
+CodeWorld reads local files in the browser. It never extracts them to disk or sends them to a server. Comparison checks the bytes of supported source files at matching paths, including equal-size edits. Moves appear as a removal and an addition. Permission changes are ignored. Local sharing is disabled.
+
+<details>
+<summary>Archive and viewer limits</summary>
+
+- Use a current browser with WebGL 2 and raw Deflate support. Each ZIP can be up to 128 MiB with up to 192 MiB of eligible source data, 65,534 entries and a 16 MiB directory. Standard ZIP32 with UTF-8 paths, Store or Deflate works. Split, encrypted and ZIP64 archives are unsupported.
+- The local scanner skips common generated folders, symlinks in ZIPs, unsupported types, files with NUL bytes and files of 500,000 bytes or more. A ZIP comparison accepts up to 3,500 distinct candidate paths. A path excluded by a size or binary check is left out on both sides.
+- The read-only viewer handles UTF-8 files of up to 50,000 lines per file. Very large replacements may be grouped into a single change. The browser labels those blocks. The file comparison still checks the full bytes.
+- To rebuild the example with both pinned commits available locally, run `node scripts/zip-demo.cjs` and `npm run build`.
+
+</details>
+
 ## What depends on a single file?
 
 [**Follow Hello World through Express**](https://arsenyyt908-byte.github.io/CodeWorld/#trace=lib/utils.js&via=examples/hello-world/index.js) · [See all 121 files that use `lib/utils.js`](https://arsenyyt908-byte.github.io/CodeWorld/#trace=lib/utils.js)
-
-[![A five-file path from the Express Hello World example to lib/utils.js. Each tower is numbered in import order.](docs/imports.jpg)](https://arsenyyt908-byte.github.io/CodeWorld/#trace=lib/utils.js&via=examples/hello-world/index.js)
 
 Seven files in this Express snapshot import `lib/utils.js` directly. Another 114 reach it through other modules. Choose any result to see a shortest path, ordered from the importer to its dependency.
 
@@ -20,7 +42,7 @@ Seven files in this Express snapshot import `lib/utils.js` directly. Another 114
 
 In VS Code, right-click a saved file in the editor or Explorer and choose **CodeWorld: Trace Imports**. You can open any step beside the map. Saving a file refreshes the route.
 
-Tracing uses static matches between visible files on the current page. The Express demo includes a frozen import map. A normal GitHub tree contains only metadata. To trace your own repository, open its local folder. [Supported syntax and limits](vscode/README.md#trace-imports)
+Tracing uses static matches between visible files on the current page. The Express demo includes a frozen import map. A normal GitHub tree contains only metadata. To trace your own repository, open its local folder or ZIP. [Supported syntax and limits](vscode/README.md#trace-imports)
 
 ## Find one file in VS Code’s 8,299
 
@@ -66,7 +88,7 @@ Open **Compare** in the browser, enter a public GitHub repository and pick two b
 
 Compare checks Git object IDs and modes, so it catches equal-size edits. It compares two snapshots directly. A rename appears as one removal and one addition. Incomplete trees and pairs with more than 3,500 distinct file paths are rejected. The browser reads GitHub metadata and links to the source at each revision.
 
-**[Download the 2.3.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.3.0/CodeWorld-2.3.0.vsix)** to compare commits in a local repository. Select a modified tower and choose **Open diff in VS Code**. Both snapshots are read-only and your working tree stays untouched.
+**[Download the 2.4.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.4.0/CodeWorld-2.4.0.vsix)** to compare commits in a local repository. Select a modified tower and choose **Open diff in VS Code**. Both snapshots are read-only and your working tree stays untouched.
 
 ## CodeWorld in VS Code
 
@@ -85,7 +107,7 @@ Turn on **Git heat** to see which files changed most often over the last 50 loca
 code --install-extension arsenyyt908-byte.codeworld-city
 ```
 
-For manual installation, [download the 2.3.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.3.0/CodeWorld-2.3.0.vsix), press **F1** and run **Extensions: Install from VSIX…**.
+For manual installation, [download the 2.4.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.4.0/CodeWorld-2.4.0.vsix), press **F1** and run **Extensions: Install from VSIX…**.
 
 </details>
 
@@ -119,7 +141,7 @@ Open a public city, rotate to your preferred angle and click **City Card**. Down
 
 **Choose a city** · [Express](https://arsenyyt908-byte.github.io/CodeWorld/) · [Luau scripts](https://arsenyyt908-byte.github.io/CodeWorld/#repo=luau-lang%2Fluau&language=Luau&theme=2) · [Lua in warm colors](https://arsenyyt908-byte.github.io/CodeWorld/#repo=lua%2Flua&theme=3)
 
-Use **Share** to copy a link to a public city with its selected revision, language and palette. Share is hidden for local folders.
+Use **Share** to copy a link to a public city with its selected revision, language and palette. Share is hidden for local folders and ZIPs.
 
 ## Git Time Machine
 
@@ -140,9 +162,9 @@ Pause, step or drag the timeline. Choose a speed, then **Export MP4** (or WebM i
 
 ## Two ways to explore
 
-| | Local folder | Public GitHub repository |
+| | Local folder or ZIP | Public GitHub repository |
 |---|---|---|
-| Input | Select a folder on your device | Paste a repository URL or `owner/repo` |
+| Input | Choose a local folder or ZIP | Paste a repository URL or `owner/repo` |
 | Tower height | Line count | File size in bytes |
 | Extra detail | Import paths for JS, TS, Python, C/C++, Lua and Luau | Recent revisions and Live mode |
 | Network | Works offline, files stay on your device | Requests metadata directly from GitHub |
@@ -150,7 +172,7 @@ Pause, step or drag the timeline. Choose a speed, then **Export MP4** (or WebM i
 ## Controls and features
 
 * **Languages** shows file counts, filters the city by language and searches the offline catalog by name or extension. Choose All to restore the city. The catalog has 863 language and format entries, including 585 classified as programming languages. Filename and suffix matching is approximate. Shared extensions may use a default or combined label. See [full list](LANGUAGES.md).
-* **Open folder** reads supported text files on your computer. No local file contents are uploaded. Height represents line count. Gold arcs connect local modules. The scanner recognizes common JS/TS imports, Python packages, quoted C/C++ includes and Lua/Luau require patterns. Aliases, computed imports and some syntax are missed.
+* **Open folder** or **Open ZIP** reads supported text files on your computer. No local file contents are uploaded. Height represents line count. Gold arcs connect local modules. The scanner recognizes common JS/TS imports, Python packages, quoted C/C++ includes and Lua/Luau require patterns. Aliases, computed imports and some syntax are missed.
 * **Build city** accepts owner/repo or a public GitHub repository URL. GitHub mode uses the tree API and height represents byte size. Colors represent file types. Each top-level directory gets a district.
 * **History** loads up to 20 recent commits. Choose a revision to rebuild the city. **Live** checks the default branch every two minutes while the tab is visible. Public API rate limits apply.
 * Drag to orbit, wheel to zoom, click to inspect. **Fly** captures the pointer. Escape returns to orbit.

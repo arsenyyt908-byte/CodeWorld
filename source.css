@@ -1,0 +1,194 @@
+#sourceDialog {
+  width: min(990px, 96vw);
+  height: min(760px, 92dvh);
+  padding: 0;
+  background: #091429;
+  overflow: hidden;
+  box-shadow: 0 22px 100px #000a;
+}
+#sourceDialog[open] {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+#sourceHead,
+#sourceToolbar,
+#sourceChanges,
+#sourcePaging {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+#sourceHead,
+#sourcePaging {
+  justify-content: space-between;
+}
+#sourceHead {
+  padding: 18px 20px 8px;
+  align-items: flex-start;
+}
+#sourceHead > div {
+  min-width: 0;
+}
+#sourceHead > button {
+  flex: none;
+}
+#sourcePath {
+  margin: 5px 0 0;
+  font:
+    600 18px/1.3 Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+  max-height: 3.9em;
+  overflow: auto;
+}
+#sourceToolbar {
+  padding: 8px 20px 14px;
+  flex-wrap: wrap;
+}
+#sourceDialog button {
+  font-size: 13px;
+  padding: 6px 11px;
+}
+#sourceDialog #closeSource {
+  font-size: 20px;
+  padding: 2px 10px;
+}
+#sourceSummary {
+  margin-right: auto;
+  color: var(--mint);
+  font:
+    600 14px Consolas,
+    monospace;
+}
+#sourceChanges {
+  font-size: 13px;
+  color: var(--muted);
+}
+#sourcePaging {
+  padding: 12px 20px;
+  font-size: 13px;
+  color: var(--muted);
+}
+#sourceRows {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #44628b transparent;
+  background: #050e1d;
+  border-block: 1px solid var(--line);
+  font:
+    14px/1.65 Consolas,
+    monospace;
+  tab-size: 4;
+  padding: 10px 0;
+  outline-offset: -3px;
+  user-select: text;
+}
+#sourceRows:focus-visible {
+  outline: 1px solid #6899bd;
+}
+#sourceRows p {
+  color: var(--muted);
+  text-align: center;
+}
+.sourceLine {
+  display: grid;
+  grid-template-columns: 6ch 6ch 3ch minmax(0, 1fr);
+  padding-right: 10px;
+  min-width: 100%;
+  width: max-content;
+}
+.wrapped .sourceLine {
+  width: 100%;
+}
+.single .sourceLine {
+  grid-template-columns: 6ch 2ch minmax(0, 1fr);
+}
+.single .sourceLine span:first-child {
+  display: none;
+}
+.sourceLine code {
+  font: inherit;
+  white-space: pre;
+  unicode-bidi: plaintext;
+}
+.wrapped .sourceLine code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.sourceLine span {
+  user-select: none;
+  text-align: right;
+  color: #8299be;
+}
+.sourceLine span:nth-child(3) {
+  text-align: center;
+  color: inherit;
+}
+.sourceLine.inserted {
+  background: #124039a8;
+  color: #aeffdc;
+}
+.sourceLine.deleted {
+  background: #512035a8;
+  color: #ffc6c2;
+}
+.sourceLine[aria-current] {
+  box-shadow: inset 3px 0 var(--mint);
+}
+.sourceLine small {
+  font:
+    10px Consolas,
+    monospace;
+  letter-spacing: 0;
+  color: inherit;
+  margin-left: 1.3ch;
+  opacity: 0.65;
+  user-select: none;
+}
+#zipSkipped {
+  display: block;
+  color: #dbbe99;
+  font-size: 11px;
+  letter-spacing: 0;
+  margin: 5px 0;
+}
+#sourceDialog button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+#detail .diffActions .viewDiff {
+  color: var(--mint);
+}
+@media (max-width: 620px) {
+  #sourceHead {
+    padding: 13px 12px 8px;
+  }
+  #sourcePath {
+    font-size: 15px;
+  }
+  #sourceToolbar,
+  #sourcePaging {
+    padding: 8px 12px;
+    gap: 6px;
+  }
+  #sourceDialog button {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  #sourceRows {
+    font-size: 12px;
+  }
+  .sourceLine {
+    grid-template-columns: 5.5ch 5.5ch 2.5ch minmax(0, 1fr);
+    padding-right: 5px;
+  }
+  #sourceChanges {
+    order: 3;
+    justify-content: space-between;
+    width: 100%;
+  }
+  #sourceRange {
+    font-size: 11px;
+  }
+}

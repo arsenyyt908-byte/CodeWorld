@@ -6,7 +6,7 @@
   /><title>CodeWorld — Explore a GitHub repository as a 3D city</title>
   <meta
     name="description"
-    content="Turn a GitHub repository or local folder into a 3D skyline. Fly between files, explore commits, filter by language and share your city."
+    content="Explore a GitHub repository, local folder or ZIP as a 3D city. Trace imports, compare two versions and read changed lines in your browser."
   />
   <meta
     property="og:title"
@@ -742,6 +742,8 @@
     /*review-ui*/
     /*folders-ui*/
     /*trace-ui*/
+    /*archive-ui*/
+    /*source-ui*/
   </style>
   <header>
     <b><i>◈</i> CodeWorld<span id="version">v__VERSION__ STABLE</span></b>
@@ -757,7 +759,10 @@
     <div id="actions">
       <button id="folder">Open folder</button>
       <input type="file" id="files" webkitdirectory hidden />
-      <button id="save">Export PNG ↓</button>
+      <button id="archive" aria-label="Open ZIP or compare two ZIPs" title="Open a ZIP locally or choose two to compare"><span>Open </span>ZIP</button>
+      <input type="file" id="zipFiles" multiple accept=".zip,application/zip,application/x-zip-compressed" hidden />
+      <input type="file" id="otherZip" accept=".zip,application/zip,application/x-zip-compressed" hidden />
+      <button id="save"><span>Export </span>PNG ↓</button>
       <button id="card">City Card</button>
       <button id="share" title="Copy a link to this public city">Share</button>
     </div>
@@ -792,11 +797,17 @@
       >☆ Star<span> on GitHub</span></a
     >
   </header>
+  <div id="dropZone" hidden>
+    <strong>Drop a ZIP to explore</strong>
+    <span>Drop two to compare versions</span>
+    <small>LOCAL ONLY &nbsp; / &nbsp; NO UPLOAD</small>
+  </div>
   <aside>
     <small id="tag"></small>
     <h1></h1>
     <div id="stats"></div>
     <nav id="scopeNav" aria-label="Project folders" hidden>
+      <button id="backToZip" hidden>← ZIP comparison</button>
       <button
         id="openFolders"
         title="Browse folders and find files across pages"
@@ -872,6 +883,7 @@
         <button id="reviewBalance" aria-pressed="false">Line balance</button>
       </div>
       <div id="changeCounts"></div>
+      <small id="zipSkipped" hidden></small>
       <div id="balanceLegend" hidden>
         <span>Removed</span><span>Even</span><span>Added</span>
       </div>
@@ -991,6 +1003,43 @@
     ><select id="versions" hidden aria-label="Commit"></select
     ><span id="keys">Drag to orbit · Scroll to zoom · Click a tower</span>
   </footer>
+  <dialog id="sourceDialog" aria-labelledby="sourcePath">
+    <div id="sourceHead">
+      <div>
+        <small>LOCAL &nbsp; / &nbsp; READ ONLY</small>
+        <h2 id="sourcePath" dir="ltr"></h2>
+      </div>
+      <button class="dismiss" id="closeSource" aria-label="Close source viewer">×</button>
+    </div>
+    <div id="sourceToolbar">
+      <strong id="sourceSummary"></strong>
+      <div id="sourceChanges">
+        <button id="prevEdit" aria-label="Previous change" title="Previous change">↑</button>
+        <span id="editPosition" aria-live="polite"></span>
+        <button id="nextEdit" aria-label="Next change" title="Next change">↓</button>
+      </div>
+      <button id="wrapLines" aria-pressed="true">Wrap</button>
+    </div>
+    <div id="sourceRows" class="wrapped" tabindex="0" role="region" aria-label="Source lines" translate="no" dir="ltr"></div>
+    <div id="sourcePaging">
+      <button id="sourcePrev" aria-label="Previous page of lines">← Prev</button>
+      <span id="sourceRange" aria-live="polite"></span>
+      <button id="sourceNext" aria-label="Next page of lines">Next →</button>
+    </div>
+  </dialog>
+  <dialog id="zipDialog" aria-labelledby="zipTitle" aria-describedby="zipExplain">
+    <button class="dismiss" id="closeZip" aria-label="Close ZIP comparison">×</button>
+    <small>LOCAL &nbsp; / &nbsp; ZIP</small>
+    <h2 id="zipTitle">Compare two versions</h2>
+    <p id="zipExplain">Check the order. CodeWorld compares source files by path and content on this device.</p>
+    <div id="zipOrder">
+      <div><small>BASE</small><bdi id="zipBase"></bdi></div>
+      <button id="swapZip" aria-label="Swap ZIP order" title="Swap base and head">⇅</button>
+      <div><small>HEAD</small><bdi id="zipHead"></bdi></div>
+    </div>
+    <label><input type="checkbox" checked id="trimZipRoot" />Ignore a single enclosing folder in each ZIP</label>
+    <button id="compareZips">Compare files ↗</button>
+  </dialog>
   <dialog id="diffDialog" aria-labelledby="diffTitle">
     <button class="dismiss" id="closeDiff" aria-label="Close comparison setup">
       ×
@@ -1052,12 +1101,17 @@
       <strong>Luau #3207 · 126 changed files</strong>
       <span>Start with the largest change and track your progress.</span>
     </button>
+    <button id="tryZip" hidden>
+      <span>Compare two ZIPs offline ↗</span>
+      <strong>CodeWorld 2.2 → 2.3 · 21 sample files</strong>
+      <span>Open View diff to read the changes in build.cjs.</span>
+    </button>
   </dialog>
   <dialog id="diffList" aria-labelledby="diffListTitle">
     <button class="dismiss" id="closeDiffList" aria-label="Close file list">
       ×
     </button>
-    <small>GIT / FILES</small>
+    <small id="diffLabel">GIT / FILES</small>
     <h2 id="diffListTitle">Changes</h2>
     <div class="diffActions">
       <input

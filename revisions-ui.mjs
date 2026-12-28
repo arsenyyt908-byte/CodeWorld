@@ -18,7 +18,15 @@ const labelFor = (value) => value[0].toUpperCase() + value.slice(1);
 const bytes = (n) => (n === null ? "—" : n.toLocaleString("en") + " B");
 const short = (s) => (s.label === s.sha ? s.sha.slice(0, 7) : s.label);
 
-export function setupRevisions({ editor, load, select, stop, recolor }) {
+export function setupRevisions({
+  editor,
+  archives,
+  viewSource,
+  load,
+  select,
+  stop,
+  recolor,
+}) {
   const review = setupReview({ editor, load, select, openList, recolor });
   const panel = $("#comparison"),
     dialog = $("#diffDialog"),
@@ -40,6 +48,7 @@ export function setupRevisions({ editor, load, select, stop, recolor }) {
     busy = false;
   project.required = !editor;
   $("#tryPull").hidden = !!editor;
+  $("#tryZip").hidden = !archives;
   let pullMode = false;
   if (editor) {
     $("#diffIntro").textContent =
@@ -121,6 +130,7 @@ export function setupRevisions({ editor, load, select, stop, recolor }) {
     for (const item of $("#diffForm").elements) item.disabled = on;
     $("#tryDiff").disabled = on;
     $("#tryPull").disabled = on;
+    $("#tryZip").disabled = on;
     $("#runDiff").textContent = on
       ? "Loading…"
       : pullMode
@@ -142,6 +152,7 @@ export function setupRevisions({ editor, load, select, stop, recolor }) {
   dialog.oncancel = cancel;
   $("#compareGit").onclick = () => {
     stop();
+    if (current.index?.archive) return $("#otherZip").click();
     resetChoices();
     working(false);
     const diff = current.comparison;
@@ -165,6 +176,11 @@ export function setupRevisions({ editor, load, select, stop, recolor }) {
     if (editor) return;
     close();
     load(demoReview());
+  };
+  $("#tryZip").onclick = () => {
+    if (!archives) return;
+    close();
+    archives.example();
   };
   function failure(error) {
     working(false);
@@ -303,7 +319,11 @@ export function setupRevisions({ editor, load, select, stop, recolor }) {
     }
   };
   function setCity(city) {
-    if (!current?.comparison) previous = current;
+    // Preserve the original city while inspecting either side of a ZIP diff.
+    if (!city.comparison && !city.index?.zipBack) previous = undefined;
+    else if (!current?.comparison && !current?.index?.zipBack)
+      previous = current;
+    $("#backToZip").hidden = !city.index?.zipBack;
     current = city;
     review.setCity(city);
     const diff = city.comparison;
@@ -314,10 +334,25 @@ export function setupRevisions({ editor, load, select, stop, recolor }) {
     if (list.open) list.close();
     results = [];
     panel.hidden = !diff;
+    $("#diffLabel").textContent = city.archiveDiff
+      ? "ZIP / FILES"
+      : "GIT / FILES";
+    const skipped = city.archiveDiff && city.skipped;
+    $("#zipSkipped").hidden = !skipped;
+    $("#zipSkipped").textContent = skipped
+      ? skipped.toLocaleString("en") + " skipped · filtered source files only"
+      : "";
     document.body.classList.toggle("comparing", !!diff);
-    $("#compareGit").hidden = !!city.profile || (!!city.local && !editor);
-    $("#compareGit").textContent =
-      diff && !city.review ? "⇄ Recompare" : "⇄ Compare";
+    $("#compareGit").hidden =
+      !!city.profile || (!!city.local && !editor && !city.index?.archive);
+    $("#compareGit").title = city.index?.archive
+      ? "Choose a second ZIP to compare locally"
+      : "Compare two branches, tags or commits";
+    $("#compareGit").textContent = city.index?.archive
+      ? "⇄ Compare ZIP"
+      : diff && !city.review
+        ? "⇄ Recompare"
+        : "⇄ Compare";
     $("#languages").hidden = $("#theme").hidden = !!diff;
     $("#card").hidden = !!city.local || !!diff;
     if (editor) {
@@ -373,7 +408,25 @@ export function setupRevisions({ editor, load, select, stop, recolor }) {
       btn.onclick = () =>
         editor.postMessage({ type: "snapshot", path: file.path });
       box.append(btn);
-    } else {
+    } else if (current.archiveDiff) {
+      const view = el(
+        "button",
+        file.status === "unchanged" ? "View source" : "View diff",
+      );
+      view.className = "viewDiff";
+      view.onclick = () => viewSource(current, file.path);
+      box.append(view);
+      for (const [key, size] of [
+        ["base", file.before],
+        ["head", file.after],
+      ]) {
+        if (size === null) continue;
+        const btn = el("button", "Open " + key);
+        btn.onclick = () =>
+          archives.inspect(current.archiveDiff[key], file.path);
+        box.append(btn);
+      }
+    } else if (!current.local) {
       for (const [side, size] of [
         ["base", file.before],
         ["head", file.after],

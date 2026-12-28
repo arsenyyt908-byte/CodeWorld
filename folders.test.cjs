@@ -168,6 +168,17 @@ const assert = require("node:assert/strict"),
     );
     await click("#scopePath button:text-is('Root')");
     await wait("#stats", "3 files");
+    await click("#openFolders");
+    await click("#fileMode");
+    await p.fill("#folderFilter", "outside.ts");
+    await p.keyboard.press("Enter");
+    await wait("#detail", "outside.ts");
+    await click("#detail button:text-is('View source')");
+    await wait("#sourceRows", "export const outside=3");
+    await click("#closeSource");
+    await p.waitForFunction(
+      () => !document.querySelector("#sourceRows").childElementCount,
+    );
     assert.equal(network.length, 0);
     console.log(
       "PASS local folder reload, scoped imports and no network traffic",

@@ -134,6 +134,7 @@ input:focus-visible {
   text-align: left;
 }
 #tryDiff,
+#tryZip,
 #tryPull {
   width: 100%;
   display: grid;
@@ -145,10 +146,12 @@ input:focus-visible {
   border-color: #5cefc74d;
 }
 #tryDiff:hover,
+#tryZip:hover,
 #tryPull:hover {
   border-color: var(--mint);
 }
 #tryDiff span,
+#tryZip span,
 #tryPull span {
   color: var(--muted);
   font-size: 13px;
@@ -157,6 +160,7 @@ input:focus-visible {
   color: #86ffe5;
 }
 #tryDiff strong,
+#tryZip strong,
 #tryPull strong {
   font-size: 17px;
 }

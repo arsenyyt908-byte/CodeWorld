@@ -147,6 +147,9 @@ export function groupBy(files, key) {
 }
 
 const skip = /(^|\/)(node_modules|\.git|dist|build|vendor|\.venv)\//;
+export const MAX_SOURCE_BYTES = 500000;
+export const localSource = (path) =>
+  projectPath(path) && !skip.test(path) && !!language(path);
 export function readSource(path, size, text) {
   let lines = 0;
   if (text) {
@@ -165,8 +168,8 @@ export async function indexFolder(files, signal, progress) {
   for (const file of files) {
     signal.throwIfAborted();
     const path = file.webkitRelativePath.split("/").slice(1).join("/");
-    if (!projectPath(path) || skip.test(path) || !language(path)) continue;
-    if (file.size >= 500000) {
+    if (!localSource(path)) continue;
+    if (file.size >= MAX_SOURCE_BYTES) {
       skipped++;
       continue;
     }
@@ -191,9 +194,12 @@ export async function localPage(index, scope, page, signal, progress) {
     const batch = await Promise.all(
       selected.slice(i, i + 8).map(async ({ file, path }) => {
         try {
-          const text = await file.text();
+          const text = index.archive
+            ? await file.text(signal)
+            : await file.text();
           if (!text.includes("\0")) return readSource(path, file.size, text);
-        } catch {
+        } catch (error) {
+          if (index.archive) throw error;
           /* inaccessible or deleted since selection */
         }
         skipped++;

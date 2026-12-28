@@ -7,6 +7,8 @@ import {
   codeSample,
 } from "./folders.mjs";
 import { setupFolders } from "./folders-ui.mjs";
+import { setupArchives } from "./archive-ui.mjs";
+import { setupSource } from "./source-ui.mjs";
 import { streets } from "./living.mjs";
 import { setupReportView } from "./cli/view.mjs";
 import { setupRevisions } from "./revisions-ui.mjs";
@@ -427,12 +429,15 @@ function build() {
   if (editor) applyEditorView();
   const { demo: sample, treeId, skipped, partial } = activeCity;
   $("#tag").textContent = activeCity.comparison
-    ? (activeCity.sampleDiff ? "OFFLINE" : local ? "LOCAL" : "GITHUB") +
-      "  /  GIT COMPARE"
+    ? activeCity.archiveDiff
+      ? "LOCAL  /  ZIP COMPARE"
+      : (activeCity.sampleDiff ? "OFFLINE" : local ? "LOCAL" : "GITHUB") +
+        "  /  GIT COMPARE"
     : activeCity.profile
       ? "PROFILE CITY  /  PUBLIC REPOS"
       : local
-        ? "LOCAL  /  LINES OF CODE"
+        ? (activeCity.index?.archive ? "LOCAL ZIP" : "LOCAL") +
+          "  /  LINES OF CODE"
         : (sample
             ? "DEMO  /  COMMIT "
             : ref === "HEAD"
@@ -647,6 +652,8 @@ function fitDistance(
 }
 function load(city) {
   exitMovie();
+  for (const dialog of [$("#zipDialog"), $("#sourceDialog")])
+    if (dialog.open) dialog.close();
   if (toolsDialog.open) toolsDialog.close();
   if ($("#catalog").open) $("#catalog").close();
   if ($("#cardDialog").open) $("#cardDialog").close();
@@ -810,6 +817,11 @@ function selectTower(f) {
         p.append(
           document.createTextNode(f.changes + " changes · last 50 commits"),
         );
+    } else if (activeCity.index && viewSource) {
+      const open = document.createElement("button");
+      open.textContent = "View source";
+      open.onclick = () => viewSource(activeCity, f.path);
+      p.append(open);
     }
   }
   const node = graph?.nodes.get(f.path);
@@ -1281,6 +1293,21 @@ function showExample() {
   });
 }
 const folders = setupFolders({ editor, navigate, showExample });
+const viewSource = !editor && !reportNode ? setupSource(run) : null;
+const archives =
+  !editor && !reportNode
+    ? setupArchives({
+        run,
+        note,
+        stop,
+        pickPath,
+        current: () => activeCity,
+        load: (city) => {
+          versions.hidden = true;
+          load(city);
+        },
+      })
+    : null;
 
 $("form").onsubmit = (e) => {
   e.preventDefault();
@@ -2056,6 +2083,8 @@ $("#traceOpen").onclick = () => {
 };
 const revisions = setupRevisions({
   editor,
+  archives,
+  viewSource,
   load,
   select: selectTower,
   stop,
@@ -2338,6 +2367,10 @@ function openLink() {
     const side = params.get("view");
     if (["before", "after"].includes(side)) showRevision(side, true);
   };
+  if (params.get("zip") === "codeworld") {
+    archives.example();
+    return;
+  }
   if (params.has("pr")) {
     run("Opening pull request…", async (signal) => {
       const value = params.get("pr");

@@ -360,7 +360,7 @@ body.tracing footer {
   }
 }
 @media (max-width: 900px), (max-height: 540px) {
-  body.tracing :is(header form, #folder, #install, #project) {
+  body.tracing :is(header form, #folder, #archive, #install, #project) {
     display: none !important;
   }
   body.tracing header {
