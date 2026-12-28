@@ -1,7 +1,7 @@
 const { chromium } = require("playwright-core");
 const assert = require("node:assert/strict");
-const path = require("node:path"),
-  fs = require("node:fs");
+const path = require("node:path");
+const capturedPng = require("./scripts/png-test.cjs");
 const url = require("node:url").pathToFileURL(
   path.resolve("dist/index.html"),
 ).href;
@@ -13,7 +13,7 @@ async function test() {
   try {
     const p = await browser.newPage({
       viewport: { width: 1280, height: 760 },
-      acceptDownloads: true,
+      acceptDownloads: false,
     });
     p.setDefaultTimeout(12000);
     const errors = [];
@@ -198,15 +198,12 @@ async function test() {
     const title = await p.innerText("#detail");
     for (let index of [1, 2, 3, 0]) await p.selectOption("#theme", { index });
     assert.equal(await p.innerText("#detail"), title);
-    const [file] = await Promise.all([
-      p.waitForEvent("download"),
-      p.click("#save"),
-    ]);
-    const png = fs.readFileSync(await file.path());
-    assert.equal(png.subarray(1, 4).toString(), "PNG");
-    assert.equal(png.readUInt32BE(16), 1280);
-    assert(png.length > 20000);
-    console.log("PASS picking, four themes and PNG", png.length);
+    const png = await capturedPng(p, "#save");
+    assert.equal(png.name, "codeworld.png");
+    assert.equal(png.magic, 0x89504e47);
+    assert.equal(png.width, 1280);
+    assert(png.size > 20000);
+    console.log("PASS picking, four themes and PNG in memory", png.size);
     await p.click("#fly");
     await p.waitForFunction(() => !!document.pointerLockElement);
     await p.waitForSelector("#flightHud");
@@ -247,8 +244,6 @@ async function test() {
     await p.click("#next");
     await wait("#stats", "13 files");
     await p.locator("#scrub").fill("6");
-    if (process.argv.includes("--preview"))
-      await p.screenshot({ path: "release/machine.png" });
     await p.locator("#scrub").fill("11");
     await wait("#stats", "216 files");
     await p.click("#play");
@@ -266,14 +261,11 @@ async function test() {
     await wait("#stats", "2 repos");
     await p.click("#card");
     assert((await p.inputValue("#markdown")).includes("#profile=example"));
-    const [card] = await Promise.all([
-      p.waitForEvent("download"),
-      p.click("#cardSave"),
-    ]);
-    assert.equal(card.suggestedFilename(), "codeworld-city.png");
-    const cardPNG = fs.readFileSync(await card.path());
-    assert.equal(cardPNG.readUInt32BE(16), 1280);
-    assert.equal(cardPNG.readUInt32BE(20), 640);
+    const card = await capturedPng(p, "#cardSave");
+    assert.equal(card.name, "codeworld-city.png");
+    assert.equal(card.magic, 0x89504e47);
+    assert.equal(card.width, 1280);
+    assert.equal(card.height, 640);
     await p.click("#cardClose");
     assert(await p.isHidden("#machine"));
     await wait("#legend", "Luau");
@@ -404,8 +396,6 @@ async function test() {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
-    if (process.argv.includes("--preview"))
-      await p.screenshot({ path: "dist/phone.png" });
     assert.deepEqual(errors, []);
     console.log(
       "PASS local reload, request race, compact viewport and no JS errors",

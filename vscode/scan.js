@@ -5,7 +5,7 @@ const exec = promisify(require("node:child_process").execFile);
 const { localGitEnv } = require("./git-env.cjs");
 const { language } = require("../language.mjs"),
   { readSource } = require("../data.mjs");
-const { folderPage, projectPath, byPath } = require("../scope.mjs");
+const { folderPage, projectPath, byPath, MAX_FILES } = require("../scope.mjs");
 const skip = new Set([
   ".git",
   ".hg",
@@ -116,14 +116,20 @@ async function workspaceIndex(root, signal) {
   }
   return { entries: entries.sort(byPath), truncated, skipped };
 }
-async function scan(root, signal, scope = "", page = 1) {
+async function scan(root, signal, scope = "", page = 1, tracePath) {
   root = await fs.realpath(root);
   signal.throwIfAborted();
-  const hits = history(root, signal);
   const index = await workspaceIndex(root, signal);
   const noFiles =
     "No supported text files smaller than 500 KB. Save a source file and refresh.";
   if (!index.entries.length) throw Error(noFiles);
+  if (tracePath) {
+    const i = index.entries.findIndex((entry) => entry.path === tracePath);
+    if (i === -1)
+      throw Error("This file is not in the supported workspace index.");
+    scope = "";
+    page = 1 + Math.floor(i / MAX_FILES);
+  }
   const { selection, view } = folderPage(index, scope, page);
   const files = [];
   let skipped = index.skipped;
@@ -150,7 +156,11 @@ async function scan(root, signal, scope = "", page = 1) {
       else skipped++;
   }
   if (!files.length) throw Error(noFiles);
-  const changes = await hits;
+  if (tracePath && !files.some((f) => f.path === tracePath))
+    throw Error("Choose a saved text file smaller than 500 KB.");
+  // A missing file or invalid scope must not leave a Git process holding
+  // the workspace open, especially on Windows.
+  const changes = await history(root, signal);
   signal.throwIfAborted();
   for (const f of files) f.changes = changes?.get(f.path) || 0;
   return {

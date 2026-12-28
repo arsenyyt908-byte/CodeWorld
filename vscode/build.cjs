@@ -9,7 +9,7 @@ const manifest = {
   version,
   publisher: "arsenyyt908-byte",
   description:
-    "Explore large projects as 3D cities. Browse folders, jump to files across pages, trace imports and review Git changes in VS Code.",
+    "Trace import paths and cycles in a 3D code city. Find files, see what depends on your code and review Git changes in VS Code.",
   categories: ["Visualization", "Other"],
   keywords: ["code city", "git diff", "git", "visualization", "luau"],
   homepage: "https://arsenyyt908-byte.github.io/CodeWorld/",
@@ -39,9 +39,18 @@ const manifest = {
         command: "codeworld.openFolder",
         title: "CodeWorld: Explore Folder in 3D",
       },
+      {
+        command: "codeworld.traceImports",
+        title: "CodeWorld: Trace Imports",
+      },
     ],
     menus: {
       "explorer/context": [
+        {
+          command: "codeworld.traceImports",
+          when: "!explorerResourceIsFolder && resourceScheme == file && isWorkspaceTrusted",
+          group: "navigation@91",
+        },
         {
           command: "codeworld.openFolder",
           when: "explorerResourceIsFolder && resourceScheme == file && isWorkspaceTrusted",
@@ -49,6 +58,13 @@ const manifest = {
         },
       ],
       commandPalette: [{ command: "codeworld.openFolder", when: "false" }],
+      "editor/context": [
+        {
+          command: "codeworld.traceImports",
+          when: "resourceScheme == file && isWorkspaceTrusted",
+          group: "navigation@91",
+        },
+      ],
       "editor/title": [
         {
           command: "codeworld.open",

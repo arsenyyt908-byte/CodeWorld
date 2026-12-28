@@ -6,9 +6,25 @@
 
 [Обзор за 35 секунд](https://youtu.be/50AgW774-EE) · [Расширение для VS Code за 29 секунд](https://youtube.com/shorts/DXFt10dlDAg) · [Утилита для Git](cli/README.md)
 
+## Какие файлы зависят от одного модуля?
+
+[**Пройти от Hello World до `lib/utils.js`**](https://arsenyyt908-byte.github.io/CodeWorld/#trace=lib/utils.js&via=examples/hello-world/index.js) · [Посмотреть все 121 зависимый файл](https://arsenyyt908-byte.github.io/CodeWorld/#trace=lib/utils.js)
+
+[![Пять башен от примера Hello World до lib/utils.js. Номера показывают порядок импортов.](docs/imports.jpg)](https://arsenyyt908-byte.github.io/CodeWorld/#trace=lib/utils.js&via=examples/hello-world/index.js)
+
+В этом снимке Express модуль `lib/utils.js` напрямую подключают 7 файлов. Ещё 114 зависят от него через другие модули. Выбери любой файл в списке, чтобы увидеть один из кратчайших путей.
+
+1. Нажми **Trace imports** в демо или открой локальную папку и выбери башню. Вкладка **Used by** показывает, какие файлы зависят от выбранного. Вкладка **Imports** показывает его собственные зависимости.
+2. Введи часть пути и нажми **Enter**. Нажми на шаг в списке, чтобы приблизить камеру. Если через выбранный файл проходит цикл, появится кнопка **Show cycle**.
+3. **Copy path** копирует цепочку, а **Export PNG** сохраняет карту со списком файлов в разрешении 1920 × 1080. Кнопка **Share** копирует ссылку на маршрут в демо Express. Для локальных проектов она скрыта. Перед публикацией картинки проверь имена файлов на ней.
+
+В VS Code нажми правой кнопкой на сохранённый файл в редакторе или проводнике и выбери **CodeWorld: Trace Imports**. Любой файл цепочки можно открыть рядом с картой. После сохранения маршрут обновляется.
+
+Поиск работает среди видимых файлов текущей страницы. В демо Express есть готовая карта импортов. Для других проектов GitHub возвращает только дерево файлов. Чтобы разобрать зависимости своего проекта, открой локальную папку.
+
 ## Как найти один файл среди 8 299 файлов VS Code
 
-[**Открыть 1 170 файлов редактора**](https://arsenyyt908-byte.github.io/CodeWorld/#example=vscode&folder=src/vs/editor) · [Найти контроллер подсказок](https://arsenyyt908-byte.github.io/CodeWorld/#example=vscode&page=2&file=src/vs/editor/contrib/suggest/browser/suggestController.ts) · [Весь репозиторий](https://arsenyyt908-byte.github.io/CodeWorld/#example=vscode)
+[Ролик про подсказки за 20 секунд](https://youtube.com/shorts/b73C2--DQss) · [**Открыть 1 170 файлов редактора**](https://arsenyyt908-byte.github.io/CodeWorld/#example=vscode&folder=src/vs/editor) · [Найти контроллер подсказок](https://arsenyyt908-byte.github.io/CodeWorld/#example=vscode&page=2&file=src/vs/editor/contrib/suggest/browser/suggestController.ts) · [Весь репозиторий](https://arsenyyt908-byte.github.io/CodeWorld/#example=vscode)
 
 [![Шесть районов редактора VS Code. У каждой крупной папки свой цвет.](docs/folders.png)](https://arsenyyt908-byte.github.io/CodeWorld/#example=vscode&folder=src/vs/editor)
 
@@ -50,7 +66,7 @@ node CodeWorld-CLI.cjs --base HEAD~1 --head HEAD --out review.html
 
 Сравнение учитывает идентификаторы объектов Git и режимы файлов. Видны даже правки без изменения размера. Переименование считается удалением старого пути и добавлением нового. Для сравнения нужны два полных дерева с общим числом уникальных путей до 3 500.
 
-**[Скачай расширение 2.2.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.2.0/CodeWorld-2.2.0.vsix)** для сравнения локальных веток. Выбери изменённую башню и нажми **Open diff in VS Code**. Редактор покажет две версии рядом в режиме чтения. Файлы в рабочей папке останутся на месте.
+**[Скачай расширение 2.3.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.3.0/CodeWorld-2.3.0.vsix)** для сравнения локальных веток. Выбери изменённую башню и нажми **Open diff in VS Code**. Редактор покажет две версии рядом в режиме чтения. Файлы в рабочей папке останутся на месте.
 
 ## CodeWorld в VS Code
 
@@ -69,7 +85,7 @@ node CodeWorld-CLI.cjs --base HEAD~1 --head HEAD --out review.html
 code --install-extension arsenyyt908-byte.codeworld-city
 ```
 
-Для ручной установки [скачай VSIX 2.2.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.2.0/CodeWorld-2.2.0.vsix), нажми **F1** и выбери **Extensions: Install from VSIX…**.
+Для ручной установки [скачай VSIX 2.3.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.3.0/CodeWorld-2.3.0.vsix), нажми **F1** и выбери **Extensions: Install from VSIX…**.
 
 </details>
 
@@ -123,13 +139,13 @@ code --install-extension arsenyyt908-byte.codeworld-city
 
 ## Как читать карту
 
-При выборе **Open folder** файлы обрабатываются в вашем браузере. Высота башен зависит от числа строк. Золотые дуги показывают часть связей между локальными модулями JavaScript, TypeScript, Lua и Luau. Сложные и динамические импорты могут быть пропущены.
+При выборе **Open folder** файлы обрабатываются в вашем браузере. Высота башен зависит от числа строк. Золотые дуги показывают часть связей между локальными модулями JavaScript, TypeScript, Python, C, C++, Lua и Luau. Сложные и динамические импорты могут быть пропущены.
 
 Для публичных репозиториев приложение запрашивает дерево файлов напрямую у GitHub. Высота зависит от размера файла в байтах. **History** позволяет выбрать один из последних 20 коммитов. **Live** проверяет обновления каждые две минуты, пока вкладка видна.
 
 ## Ограничения
 
-На странице помещаются до 3 500 файлов и 430 связей между видимыми файлами. Локальный режим пропускает файлы размером от 500 000 байт и некоторые каталоги сборки. Язык определяется по имени и расширению. У GitHub есть ограничения на число запросов. Для запуска необходим WebGL 2.
+На странице отображается до 3 500 файлов и до 430 дуг. При поиске используются все найденные связи между видимыми файлами. Сканер учитывает до 128 разных импортов на файл. Локальный режим пропускает файлы размером от 500 000 байт и некоторые каталоги сборки. Язык определяется по имени и расширению. У GitHub есть ограничения на число запросов. Для запуска необходим WebGL 2.
 
 ## Разработка
 

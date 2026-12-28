@@ -6,7 +6,9 @@ const fs = require("node:fs"),
 const { scan } = require("../dist/scan.cjs");
 test("workspace folders filter project-relative paths and ignore dependencies, symlinks and missing files", async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cw-read-"));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  t.after(() =>
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 }),
+  );
   const root = path.join(dir, "project");
   for (const name of ["lib", "lib/a", "lib2", "node_modules", "lib/dist"])
     fs.mkdirSync(path.join(root, name), { recursive: true });
@@ -46,9 +48,35 @@ test("workspace folders filter project-relative paths and ignore dependencies, s
   assert(!JSON.stringify(city).includes("outside"));
   assert(!JSON.stringify(city).includes("excluded"));
   assert.equal((await scan(root, signal, "lib/a")).files.length, 1);
+  assert.equal((await scan(root, signal, "", 1, "lib/sub.js")).page, 1);
+  await assert.rejects(
+    scan(root, signal, "", 1, "lib/broken.js"),
+    /saved text/,
+  );
+  await assert.rejects(scan(root, signal, "", 1, "excluded/no.ts"), /index/);
+  await assert.rejects(scan(root, signal, "", 1, "../outside/no.ts"), /index/);
   await assert.rejects(scan(root, signal, "../outside"), /Invalid/);
   await assert.rejects(scan(root, signal, "lib", 2), /outside/);
   await assert.rejects(scan(root, signal, "missing"), /No matching/);
   ac.abort();
   await assert.rejects(scan(root, signal), { name: "AbortError" });
+});
+
+test("Trace Imports opens the selected file's page without reading earlier pages", async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cw-trace-"));
+  t.after(() =>
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 }),
+  );
+  for (let i = 0; i < 3500; i++)
+    fs.writeFileSync(path.join(dir, i + ".js"), "");
+  fs.writeFileSync(path.join(dir, "z.ts"), "import './zz'");
+  fs.writeFileSync(path.join(dir, "zz.ts"), "export default 1");
+  const city = await scan(dir, new AbortController().signal, "", 1, "z.ts");
+  assert.equal(city.page, 2);
+  assert.equal(city.pages, 2);
+  assert.deepEqual(
+    city.files.map((f) => f.path),
+    ["z.ts", "zz.ts"],
+  );
+  assert.deepEqual(city.files[0].deps, ["./zz"]);
 });

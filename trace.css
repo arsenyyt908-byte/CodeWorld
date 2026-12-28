@@ -1,0 +1,526 @@
+#scopeNav #traceOpen {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #dfccff;
+  border-color: #b799ff69;
+  background: #221e48eb;
+}
+#detail .traceButton {
+  background: #241f43;
+  color: #e1d0ff;
+  border-color: #b799ff70;
+}
+body.tracing
+  :is(
+    aside,
+    #card,
+    #fly,
+    #spin,
+    #machine,
+    #watch,
+    #history,
+    #versions,
+    #languages,
+    #theme,
+    #compareGit,
+    #keys,
+    #openTools,
+    #imports,
+    #heat
+  ) {
+  display: none !important;
+}
+body.tracing #rail {
+  bottom: 84px;
+  left: 3%;
+  right: auto;
+  align-items: flex-start;
+}
+body.tracing #rail:has(#note:empty):has(#copyurl[hidden]):has(#cancel[hidden]) {
+  display: none;
+}
+body.tracing footer {
+  right: auto;
+}
+#traceBanner {
+  position: absolute;
+  left: 3%;
+  top: max(86px, 12vh);
+  z-index: 1;
+  display: grid;
+  gap: 9px;
+  text-shadow: 0 2px 6px #000;
+  pointer-events: none;
+  width: calc(94vw - 380px);
+}
+#traceProject,
+#traceHeadline {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+#traceHeadline {
+  font-size: clamp(20px, 2.45vw, 40px);
+  line-height: 1.16;
+  letter-spacing: -0.035em;
+}
+#traceKey {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  font-weight: 500;
+  font-size: 13px;
+}
+.traceOrigin {
+  --tone: #ffcd68;
+}
+.traceDirect {
+  --tone: #66f7de;
+}
+.traceIndirect {
+  --tone: #ba9aff;
+}
+#traceKey span::before {
+  display: inline-block;
+  content: "";
+  background: var(--tone);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--tone) 40%, transparent);
+  border-radius: 3px;
+  width: 10px;
+  height: 10px;
+  margin-right: 7px;
+}
+#tracePins {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+#tracePins span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  background: #071327ed;
+  color: var(--tone);
+  border: 1.5px solid var(--tone);
+  border-radius: 50%;
+  box-shadow: 0 0 8px #060a1bdd;
+  font:
+    bold 12px/21px Consolas,
+    monospace;
+  text-align: center;
+}
+#tracePins .on {
+  color: #061327;
+  background: var(--tone);
+}
+#tracePins span::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 22px;
+  width: 1px;
+  height: var(--reach);
+  background: var(--tone);
+  transform-origin: center -11px;
+  transform: rotate(var(--angle));
+}
+#tracePanel {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 19px;
+  right: 3%;
+  top: max(85px, 12vh);
+  bottom: max(24px, 6vh);
+  max-height: 720px;
+  border: 1px solid #8aacdf54;
+  border-radius: 18px;
+  background: linear-gradient(155deg, #142a4bee 0%, #091329f7 52%);
+  backdrop-filter: blur(13px);
+  box-shadow: 0 18px 56px #06102777;
+  width: min(350px, 39vw);
+  overflow: auto;
+  scrollbar-color: #425f8a transparent;
+}
+#tracePanel > *:not(#traceRows) {
+  flex-shrink: 0;
+}
+#tracePanel :is(button, input, textarea) {
+  font-size: 13px;
+  padding: 9px 11px;
+}
+.traceHeading,
+#traceFocus,
+#traceTabs,
+#traceActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+#traceActions:not(:has(button:not([hidden]))) {
+  display: none;
+}
+#tracePanel #traceExit {
+  font:
+    20px/1 "Segoe UI",
+    sans-serif;
+  padding: 3px 8px;
+}
+#tracePanel #traceRoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #0e1d37;
+  padding: 11px 13px;
+  text-align: left;
+  gap: 10px;
+}
+#traceRoot::after {
+  content: "Change";
+  color: var(--muted);
+  font-size: 12px;
+}
+#traceRoot .traceName strong {
+  color: #ffdb89;
+  font-size: 17px;
+}
+#traceTabs button {
+  flex: 1;
+  white-space: pre;
+}
+#traceFocus {
+  flex-wrap: wrap;
+}
+#traceFocus button {
+  flex: 1 0 auto;
+}
+#traceEdit {
+  color: var(--blue);
+}
+#traceFocus button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#traceSummary {
+  font-size: 14px;
+  color: #d0defa;
+  font-weight: 600;
+}
+#traceScope {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+#tracePanel #traceFind,
+#traceText {
+  width: 100%;
+  background: #071328;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: inherit;
+}
+#tracePanel input::placeholder {
+  color: #8fa8ca;
+}
+#traceActions button {
+  color: var(--blue);
+  padding: 6px 10px;
+}
+#tracePanel #traceCycle {
+  border-color: #ffba7177;
+  color: #ffcd8e;
+}
+#tracePanel #traceExample {
+  background: #133439;
+  color: #87f8e2;
+}
+#traceRows {
+  min-height: 74px;
+  flex: 1 1 140px;
+  overflow: auto;
+  padding: 2px;
+  scrollbar-color: #425f8a transparent;
+  overscroll-behavior: contain;
+}
+#traceRows p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.traceName {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+.traceName :is(strong, span) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.traceName span {
+  color: var(--muted);
+  font:
+    12px/1.35 Consolas,
+    monospace;
+  direction: rtl;
+  text-align: left;
+  unicode-bidi: plaintext;
+}
+#tracePanel .traceRow {
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  margin: 0 0 5px;
+  background: #112445cc;
+  border-color: #83abdf1f;
+  position: relative;
+}
+#tracePanel .traceRow:hover {
+  border-color: #8ec4ed99;
+}
+.traceHops {
+  font:
+    12px Consolas,
+    monospace;
+  color: var(--tone);
+  white-space: nowrap;
+}
+#tracePanel.withPath .traceRow {
+  background: transparent;
+  border-color: transparent;
+}
+#tracePanel.withPath .traceRow[aria-pressed="true"] {
+  background: #1b3458;
+  border-color: var(--tone);
+  color: white;
+}
+#tracePanel.withPath .traceRow:hover {
+  background: #1d3960;
+}
+.traceStep {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  border: 1px solid var(--tone);
+  color: var(--tone);
+  background: #09152d;
+  font:
+    bold 12px Consolas,
+    monospace;
+  z-index: 1;
+}
+.traceRow:has(+ .traceRow) .traceStep::after {
+  content: "";
+  width: 1px;
+  height: calc(100% - 24px);
+  position: absolute;
+  top: calc(50% + 15px);
+  background: #616eab;
+}
+#traceRows .traceMore {
+  width: 100%;
+  color: var(--mint);
+}
+@media (max-height: 760px), (max-width: 999px) {
+  #tracePanel {
+    padding: 13px;
+    gap: 7px;
+    top: 79px;
+    bottom: 15px;
+  }
+  #tracePanel :is(button, input),
+  #tracePanel #traceRoot {
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+  #tracePanel #traceExit {
+    font-size: 16px;
+  }
+  #traceBanner {
+    width: 50vw;
+    top: 87px;
+  }
+  #traceHeadline {
+    font-size: clamp(18px, 2.25vw, 30px);
+  }
+}
+@media (max-width: 900px), (max-height: 540px) {
+  body.tracing :is(header form, #folder, #install, #project) {
+    display: none !important;
+  }
+  body.tracing header {
+    padding: 9px 3%;
+    flex-wrap: nowrap;
+  }
+  body.tracing #actions {
+    display: contents;
+  }
+  #tracePanel {
+    top: 58px;
+    right: 2%;
+    width: min(348px, 43vw);
+    gap: 7px;
+  }
+  #traceBanner {
+    top: 62px;
+    width: 51vw;
+    gap: 6px;
+  }
+  #traceProject {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+  #traceKey {
+    font-size: 11px;
+    gap: 7px;
+  }
+  #traceHeadline {
+    font-size: 18px;
+  }
+  #tracePanel .traceRow {
+    gap: 8px;
+    padding: 7px 8px;
+  }
+  #tracePanel .traceName strong {
+    font-size: 13px;
+  }
+  .traceName span,
+  #traceScope {
+    font-size: 11px;
+  }
+  #traceRows {
+    min-height: 96px;
+  }
+  body.tracing footer {
+    bottom: 10px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  #tracePanel {
+    top: 8px;
+    bottom: 8px;
+    width: 42vw;
+    gap: 5px;
+    padding: 9px;
+  }
+  body.tracing header {
+    width: 56vw;
+  }
+  body.tracing #actions #save {
+    display: none;
+  }
+  #traceBanner {
+    top: 52px;
+  }
+  #traceProject {
+    display: none;
+  }
+  #traceKey {
+    gap: 6px;
+  }
+  #tracePanel .traceHeading {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    z-index: 1;
+  }
+  .traceHeading small {
+    display: none;
+  }
+  #tracePanel #traceRoot {
+    padding-right: 45px;
+  }
+  #tracePanel :is(button, input),
+  #tracePanel #traceRoot {
+    padding-block: 5px;
+  }
+  #traceRoot::after {
+    display: none;
+  }
+  #tracePanel #traceRows {
+    min-height: 80px;
+  }
+}
+@media (max-width: 699px) and (orientation: portrait),
+  (max-width: 590px) and (min-height: 541px) {
+  #tracePanel {
+    inset: auto 3% 10px;
+    height: min(51dvh, 445px);
+    width: 94%;
+    gap: 6px;
+    padding: 11px 13px;
+    border-radius: 15px;
+  }
+  #tracePanel .traceHeading {
+    position: absolute;
+    right: 14px;
+    top: 15px;
+    z-index: 1;
+  }
+  .traceHeading small {
+    display: none;
+  }
+  #tracePanel #traceRoot {
+    padding-right: 52px;
+  }
+  #traceBanner {
+    width: 94vw;
+    top: 53px;
+    gap: 4px;
+  }
+  #traceProject {
+    display: none;
+  }
+  #traceKey {
+    font-size: 12px;
+    gap: 11px;
+  }
+  #traceHeadline {
+    font-size: 21px;
+  }
+  #traceScope {
+    font-size: 11px;
+  }
+  #tracePanel #traceRows {
+    min-height: 84px;
+  }
+  body.tracing footer {
+    bottom: min(calc(51dvh + 18px), 463px);
+  }
+  body.tracing #rail {
+    bottom: min(calc(51dvh + 23px), 468px);
+    max-width: 93vw;
+    z-index: 4;
+  }
+  #tracePanel #traceFind,
+  #tracePanel #traceRoot,
+  #tracePanel #traceTabs button {
+    padding-block: 6px;
+  }
+  #tracePanel #traceExit {
+    padding: 6px 9px;
+  }
+}
+@media (max-width: 420px) {
+  #scopeNav #sampleCode {
+    order: 5;
+  }
+  #scopeNav #traceOpen {
+    font-size: 11px;
+  }
+}

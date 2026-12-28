@@ -229,6 +229,48 @@ const fs = require("node:fs"),
     );
     await p.waitForSelector("#note:has-text('Folder unavailable.')");
     assert(await p.isVisible("#scopeNav"));
+    const imports = structuredClone(inside);
+    imports.files[0].deps = ["./lib/math.js"];
+    await p.evaluate(
+      (city) =>
+        postMessage(
+          { type: "city", city, path: "src/lib/math.ts", trace: true },
+          "*",
+        ),
+      imports,
+    );
+    await p.waitForSelector("#traceRoot:has-text('math.ts')");
+    await p.click(".traceRow[title='src/main.ts']");
+    await p.waitForSelector("#traceHeadline:has-text('1 hop')");
+    await p.click("#traceEdit");
+    assert.deepEqual(await p.evaluate(() => out.at(-1)), {
+      type: "open",
+      path: "src/main.ts",
+    });
+    await p.click(".traceRow[title='src/lib/math.ts']");
+    await p.click("#traceEdit");
+    assert.deepEqual(await p.evaluate(() => out.at(-1)), {
+      type: "open",
+      path: "src/lib/math.ts",
+    });
+    await p.evaluate(
+      (city) => postMessage({ type: "city", city }, "*"),
+      imports,
+    );
+    await p.waitForSelector("#traceHeadline:has-text('1 hop')");
+    assert(await p.isHidden("#share"));
+    await p.evaluate(
+      (city) => postMessage({ type: "city", city }, "*"),
+      inside,
+    );
+    await p.waitForSelector("#note:has-text('path changed')");
+    assert(await p.isHidden("#traceEdit"));
+    await p.click("#traceExit");
+    assert(await p.isVisible("#heat"));
+    assert.equal(await p.getAttribute("#imports", "aria-pressed"), "false");
+    console.log(
+      "PASS editor trace command, open any hop, restore route on refresh and handle removed imports",
+    );
     assert.deepEqual(errors, []);
     console.log(
       "PASS workspace scan, offline webview, heatmap, Lua navigation, refresh, line review, folder explorer, scoped paths and error recovery",

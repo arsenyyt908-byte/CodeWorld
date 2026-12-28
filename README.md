@@ -6,9 +6,25 @@
 
 [Watch the 35-second walkthrough](https://youtu.be/50AgW774-EE) · [VS Code in 29 seconds](https://youtube.com/shorts/DXFt10dlDAg) · [Offline Git reports](cli/README.md)
 
+## What depends on a single file?
+
+[**Follow Hello World through Express**](https://arsenyyt908-byte.github.io/CodeWorld/#trace=lib/utils.js&via=examples/hello-world/index.js) · [See all 121 files that use `lib/utils.js`](https://arsenyyt908-byte.github.io/CodeWorld/#trace=lib/utils.js)
+
+[![A five-file path from the Express Hello World example to lib/utils.js. Each tower is numbered in import order.](docs/imports.jpg)](https://arsenyyt908-byte.github.io/CodeWorld/#trace=lib/utils.js&via=examples/hello-world/index.js)
+
+Seven files in this Express snapshot import `lib/utils.js` directly. Another 114 reach it through other modules. Choose any result to see a shortest path, ordered from the importer to its dependency.
+
+1. Click **Trace imports** on the demo or open a local folder and select a tower. **Used by** finds files that depend on it. **Imports** follows its dependencies.
+2. Search by path, then press **Enter**. Click a step to move the camera. **Show cycle** appears when there is a loop through the starting file.
+3. **Copy path** copies the ordered names. **Export PNG** creates a 1920 × 1080 diagram with a path list. **Share** reopens an Express trace. Local folders have no share button. Check any paths visible in a diagram before posting it.
+
+In VS Code, right-click a saved file in the editor or Explorer and choose **CodeWorld: Trace Imports**. You can open any step beside the map. Saving a file refreshes the route.
+
+Tracing uses static matches between visible files on the current page. The Express demo includes a frozen import map. A normal GitHub tree contains only metadata. To trace your own repository, open its local folder. [Supported syntax and limits](vscode/README.md#trace-imports)
+
 ## Find one file in VS Code’s 8,299
 
-[**Explore the editor’s 1,170 files**](https://arsenyyt908-byte.github.io/CodeWorld/#example=vscode&folder=src/vs/editor) · [Jump to the suggestions controller](https://arsenyyt908-byte.github.io/CodeWorld/#example=vscode&page=2&file=src/vs/editor/contrib/suggest/browser/suggestController.ts) · [See the whole repository](https://arsenyyt908-byte.github.io/CodeWorld/#example=vscode)
+[Watch the 20-second VS Code Short](https://youtube.com/shorts/b73C2--DQss) · [**Explore the editor’s 1,170 files**](https://arsenyyt908-byte.github.io/CodeWorld/#example=vscode&folder=src/vs/editor) · [Jump to the suggestions controller](https://arsenyyt908-byte.github.io/CodeWorld/#example=vscode&page=2&file=src/vs/editor/contrib/suggest/browser/suggestController.ts) · [See the whole repository](https://arsenyyt908-byte.github.io/CodeWorld/#example=vscode)
 
 [![Six districts inside the VS Code editor with a distinct color for each main folder](docs/folders.png)](https://arsenyyt908-byte.github.io/CodeWorld/#example=vscode&folder=src/vs/editor)
 
@@ -50,7 +66,7 @@ Open **Compare** in the browser, enter a public GitHub repository and pick two b
 
 Compare checks Git object IDs and modes, so it catches equal-size edits. It compares two snapshots directly. A rename appears as one removal and one addition. Incomplete trees and pairs with more than 3,500 distinct file paths are rejected. The browser reads GitHub metadata and links to the source at each revision.
 
-**[Download the 2.2.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.2.0/CodeWorld-2.2.0.vsix)** to compare commits in a local repository. Select a modified tower and choose **Open diff in VS Code**. Both snapshots are read-only and your working tree stays untouched.
+**[Download the 2.3.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.3.0/CodeWorld-2.3.0.vsix)** to compare commits in a local repository. Select a modified tower and choose **Open diff in VS Code**. Both snapshots are read-only and your working tree stays untouched.
 
 ## CodeWorld in VS Code
 
@@ -69,7 +85,7 @@ Turn on **Git heat** to see which files changed most often over the last 50 loca
 code --install-extension arsenyyt908-byte.codeworld-city
 ```
 
-For manual installation, [download the 2.2.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.2.0/CodeWorld-2.2.0.vsix), press **F1** and run **Extensions: Install from VSIX…**.
+For manual installation, [download the 2.3.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.3.0/CodeWorld-2.3.0.vsix), press **F1** and run **Extensions: Install from VSIX…**.
 
 </details>
 
@@ -128,13 +144,13 @@ Pause, step or drag the timeline. Choose a speed, then **Export MP4** (or WebM i
 |---|---|---|
 | Input | Select a folder on your device | Paste a repository URL or `owner/repo` |
 | Tower height | Line count | File size in bytes |
-| Extra detail | Relative import links for JS, TS, Lua and Luau | Recent revisions and Live mode |
+| Extra detail | Import paths for JS, TS, Python, C/C++, Lua and Luau | Recent revisions and Live mode |
 | Network | Works offline, files stay on your device | Requests metadata directly from GitHub |
 
 ## Controls and features
 
 * **Languages** shows file counts, filters the city by language and searches the offline catalog by name or extension. Choose All to restore the city. The catalog has 863 language and format entries, including 585 classified as programming languages. Filename and suffix matching is approximate. Shared extensions may use a default or combined label. See [full list](LANGUAGES.md).
-* **Open folder** reads supported text files on your computer. No local file contents are uploaded. Height represents line count. Gold arcs show relative JS/TS imports and common Lua/Luau require patterns, including dotted modules, relative paths and script.Parent references. Aliases, computed imports and some syntax are missed.
+* **Open folder** reads supported text files on your computer. No local file contents are uploaded. Height represents line count. Gold arcs connect local modules. The scanner recognizes common JS/TS imports, Python packages, quoted C/C++ includes and Lua/Luau require patterns. Aliases, computed imports and some syntax are missed.
 * **Build city** accepts owner/repo or a public GitHub repository URL. GitHub mode uses the tree API and height represents byte size. Colors represent file types. Each top-level directory gets a district.
 * **History** loads up to 20 recent commits. Choose a revision to rebuild the city. **Live** checks the default branch every two minutes while the tab is visible. Public API rate limits apply.
 * Drag to orbit, wheel to zoom, click to inspect. **Fly** captures the pointer. Escape returns to orbit.
@@ -142,7 +158,7 @@ Pause, step or drag the timeline. Choose a speed, then **Export MP4** (or WebM i
 
 ## Scope
 
-One page displays up to 3,500 files and 430 import arcs. Import lines connect files on the visible page. The local scanner examines at most 128 distinct relative specifiers per supported script. Use Cancel to stop indexing or a pending GitHub request. Local mode skips files of 500,000 bytes or more and common dependency and output directories. GitHub trees may be truncated. The demo contains only path and size metadata from [Express](https://github.com/expressjs/express), tree 43fca52d28a422c8be48fd489cbd4f2d6152bab6. Source links from the demo follow HEAD.
+One page displays up to 3,500 files and 430 import arcs. Search covers all detected connections on that page even when only 430 arcs fit. The local scanner examines at most 128 distinct relative specifiers per supported script. Use Cancel to stop indexing or a pending GitHub request. Local mode skips files of 500,000 bytes or more and common dependency and output directories. GitHub trees may be truncated. The offline [Express snapshot](https://github.com/expressjs/express/tree/43fca52d28a422c8be48fd489cbd4f2d6152bab6) contains paths, sizes and 154 local import links. Demo source links point to that commit. To reproduce the graph, run `node scripts/express-imports.mjs /path/to/express` with a local Express clone containing the pinned commit.
 
 ## Development
 

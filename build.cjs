@@ -13,6 +13,7 @@ const html =
     .replace("/*ui*/", () => fs.readFileSync("ui.css", "utf8"))
     .replace("/*review-ui*/", () => fs.readFileSync("review.css", "utf8"))
     .replace("/*folders-ui*/", () => fs.readFileSync("folders.css", "utf8"))
+    .replace("/*trace-ui*/", () => fs.readFileSync("trace.css", "utf8"))
     .replaceAll("__VERSION__", version)
     .replace("/*bundle*/", () => code.replaceAll("</script", "<\\/script")) +
   "<!--" +

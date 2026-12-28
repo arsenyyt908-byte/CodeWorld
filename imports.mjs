@@ -1,0 +1,145 @@
+// Static hints only. Reading a file never evaluates user code or follows a path on disk.
+import { luaDeps, luaTarget } from "./language.mjs";
+
+const js = /\.(jsx?|tsx?|[mc][jt]s|svelte|vue)$/i;
+const python = /\.pyi?$/i;
+const cpp = /\.(?:[ch](?:pp|\+\+|xx|h|c)?|inl|ipp|m|mm|cu|cuh)$/i;
+export const SPEC_LIMIT = 128;
+
+export function sourceImports(path, text) {
+  if (/\.luau?$/i.test(path)) return luaDeps(text);
+  const found = new Set();
+  function add(spec) {
+    if (spec && spec.length <= 512 && found.size < SPEC_LIMIT) found.add(spec);
+  }
+  if (js.test(path)) {
+    // Consume comments and unrelated literals in the same pass. A computed
+    // argument like require("./" + name) does not describe a static edge.
+    const tokens =
+      /\/\/[^\r\n]*|\/\*[\s\S]*?(?:\*\/|$)|\x60(?:\\[\s\S]|[^\x60\\])*(?:\x60|$)|"(?:(?:\\.)|[^"\\\r\n])*"|'(?:(?:\\.)|[^'\\\r\n])*'|\b(?:from\s*|import\s*(?!\()|(?:require|import)\s*\(\s*(?=['"][^"'\r\n]{1,512}['"]\s*(?:\)|,)))['"](\.{1,2}(?:\/[^'"\r\n]{0,510})?)['"]/g;
+    for (const match of text.matchAll(tokens)) {
+      if (match[1]) add(match[1]);
+      if (found.size >= SPEC_LIMIT) break;
+    }
+  } else if (python.test(path)) {
+    // Restrict this to import statements. Keep the leading dots so a module
+    // cannot resolve outside the selected project. A colon separates the
+    // possibly imported submodule from its fallback module.
+    const clean = text
+      .replace(
+        /"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|#[^\r\n]*|"(?:\\.|[^"\\\r\n])*"|'(?:\\.|[^'\\\r\n])*'/g,
+        " ",
+      )
+      .replace(/\\\r?\n/g, " ");
+    const lines =
+      /^[ \t]*(?:from[ \t]+([\w.]+)[ \t]+)?import[ \t]+(?:\(([^)]{1,8192})\)|([^\n\r;]+))/gm;
+    for (const [, base, wrapped, bare] of clean.matchAll(lines)) {
+      for (const name of (wrapped || bare).split(",")) {
+        const item = name.trim().split(/\s+/)[0];
+        if (!/^(?:[\w.]+|\*)$/.test(item)) continue;
+        add(base ? base + ":" + item : item);
+        if (found.size >= SPEC_LIMIT) break;
+      }
+      if (found.size >= SPEC_LIMIT) break;
+    }
+  } else if (cpp.test(path)) {
+    // Only quoted includes, with no preprocessor expansion or system lookup.
+    const clean = text.replace(/\/\/[^\r\n]*|\/\*[\s\S]*?(?:\*\/|$)/g, " ");
+    for (const m of clean.matchAll(
+      /^[ \t]*#[ \t]*include[ \t]*"([^"\r\n]{1,512})"/gm,
+    )) {
+      add(m[1]);
+      if (found.size >= SPEC_LIMIT) break;
+    }
+  }
+  return [...found];
+}
+
+function joined(dir, spec) {
+  const parts = dir.slice();
+  for (const item of spec.split("/")) {
+    if (!item || item === ".") continue;
+    if (item === "..") {
+      if (!parts.length) return;
+      parts.pop();
+    } else parts.push(item);
+  }
+  return parts.join("/");
+}
+
+function pythonTarget(paths, from, spec) {
+  const [base, item] = spec.split(":");
+  const dots = base.match(/^\.+/)?.[0].length || 0;
+  const parent = from.split("/").slice(0, -1);
+  if (dots > parent.length) return;
+  const head = dots ? parent.slice(0, parent.length - dots + 1) : [];
+  const parts = base.slice(dots).split(".").filter(Boolean);
+  const roots = dots ? [head] : [[], ["src"]];
+  for (const root of roots) {
+    const dir = [...root, ...parts];
+    const candidates = item && item !== "*" ? [[...dir, item], dir] : [dir];
+    for (const parts of candidates) {
+      const name = parts.join("/");
+      if (!name) continue;
+      for (const end of ["/__init__.py", ".py", "/__init__.pyi", ".pyi"]) {
+        const file = paths.get(name + end);
+        if (file) return file;
+      }
+    }
+  }
+}
+
+export function resolveImport(paths, from, spec) {
+  if (/\.luau?$/i.test(from)) return luaTarget(paths, from, spec);
+  if (python.test(from)) return pythonTarget(paths, from, spec);
+  const parent = from.split("/").slice(0, -1);
+  if (cpp.test(from)) {
+    if (spec.startsWith("/") || spec.includes("\\")) return;
+    return paths.get(joined(parent, spec)) || paths.get(joined([], spec));
+  }
+  if (!/^\.{1,2}(?:\/|$)/.test(spec)) return;
+  const request = spec.split(/[?#]/, 1)[0];
+  const name = joined(parent, request);
+  if (name === undefined) return;
+  if (name && !/(?:^|\/)\.{0,2}$/.test(request)) {
+    const exact = paths.get(name);
+    if (exact) return exact;
+    const ext = /\.([mc]?)js$/i.exec(name);
+    if (ext) {
+      const stem = name.slice(0, -ext[0].length);
+      const ts =
+        paths.get(stem + "." + ext[1] + "ts") ||
+        (!ext[1] && paths.get(stem + ".tsx"));
+      if (ts) return ts;
+    }
+    for (const suffix of [
+      ".js",
+      ".ts",
+      ".tsx",
+      ".jsx",
+      ".mjs",
+      ".cjs",
+      ".mts",
+      ".cts",
+      ".json",
+    ]) {
+      const file = paths.get(name + suffix);
+      if (file) return file;
+    }
+  }
+  const index = (name ? name + "/" : "") + "index";
+  for (const suffix of [
+    ".js",
+    ".ts",
+    ".tsx",
+    ".jsx",
+    ".mjs",
+    ".cjs",
+    ".mts",
+    ".cts",
+    ".json",
+  ]) {
+    const file = paths.get(index + suffix);
+    if (file) return file;
+  }
+}

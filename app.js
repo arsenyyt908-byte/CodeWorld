@@ -26,6 +26,12 @@ import { catalog, language } from "./language.mjs";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import demo from "./demo.json";
+import expressImports from "./express-imports.json";
+import { importGraph } from "./trace.mjs";
+import { setupTrace } from "./trace-ui.mjs";
+import { highlight, overviewArcs } from "./trace-view.mjs";
+import { traceCard } from "./trace-card.mjs";
+const demoEdges = new Map(expressImports.links);
 import {
   MAX_LINKS,
   groupBy,
@@ -34,12 +40,13 @@ import {
   localPage,
   indexFolder,
   api,
-  resolveImport,
 } from "./data.mjs";
 const editor =
   typeof acquireVsCodeApi === "function" ? acquireVsCodeApi() : null;
 let heat = false,
-  importLayer;
+  importLayer,
+  graph,
+  overlay;
 const $ = (s) => document.querySelector(s),
   note = (t) => ($("#note").textContent = t);
 const reportNode = $("#offline-report");
@@ -148,7 +155,8 @@ window.onresize = () => {
   invalidate();
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
-  if (items && atOverview && ctrl.enabled && !ctrl.autoRotate) center();
+  if (overlay) frameTrace(true);
+  else if (items && atOverview && ctrl.enabled && !ctrl.autoRotate) center();
   else fitOnResize();
 };
 const palettes = [
@@ -282,6 +290,8 @@ function reviewColor(f) {
   return color;
 }
 function build() {
+  overlay?.dispose();
+  overlay = null;
   if (scene) {
     scene.traverse((o) => {
       if (o.geometry !== box) o.geometry?.dispose();
@@ -403,33 +413,17 @@ function build() {
   grid.material.transparent = true;
   grid.material.opacity = 0.27;
   scene.add(grid);
-  let paths = new Map(items.map((f) => [f.path, f])),
-    links = [];
-  for (const f of items)
-    for (const spec of f.deps || []) {
-      if (links.length >= MAX_LINKS * 28) break;
-      const dest = resolveImport(paths, f.path, spec);
-      if (!dest || dest === f) continue;
-      let a = new T.Vector3(f.x, f.h, f.z),
-        b = new T.Vector3(dest.x, dest.h, dest.z),
-        m = a.clone().lerp(b, 0.5);
-      m.y = Math.max(a.y, b.y) + 3;
-      let points = new T.QuadraticBezierCurve3(a, m, b).getPoints(14);
-      for (let i = 1; i < points.length; i++)
-        links.push(points[i - 1], points[i]);
-    }
-  importLayer = null;
-  if (links.length)
-    scene.add(
-      (importLayer = new T.LineSegments(
-        new T.BufferGeometry().setFromPoints(links),
-        new T.LineBasicMaterial({
-          color: 0xffcf66,
-          transparent: true,
-          opacity: 0.62,
-        }),
-      )),
-    );
+  graph =
+    !movie && !activeCity.comparison && (local || activeCity.demo)
+      ? importGraph(
+          activeCity.files,
+          items,
+          activeCity.demo ? demoEdges : undefined,
+        )
+      : null;
+  trace.update(graph, activeCity);
+  importLayer = local ? overviewArcs(graph) : null;
+  if (importLayer) scene.add(importLayer);
   if (editor) applyEditorView();
   const { demo: sample, treeId, skipped, partial } = activeCity;
   $("#tag").textContent = activeCity.comparison
@@ -440,7 +434,7 @@ function build() {
       : local
         ? "LOCAL  /  LINES OF CODE"
         : (sample
-            ? "DEMO  /  TREE "
+            ? "DEMO  /  COMMIT "
             : ref === "HEAD"
               ? "GITHUB  /  TREE "
               : "GITHUB  /  COMMIT ") +
@@ -471,7 +465,7 @@ function build() {
     activeCity.profile
       ? "height by repo size"
       : local
-        ? count(links.length / 28, "import")
+        ? count(graph?.edges || 0, "import")
         : "height by bytes",
   ].join("  ·  ");
   $("#limits").textContent = [
@@ -481,7 +475,7 @@ function build() {
         ? "Partial tree · up to 3,500 files"
         : "",
     skipped ? skipped + " skipped" : "",
-    links.length === MAX_LINKS * 28 ? "Link limit reached" : "",
+    graph?.edges > MAX_LINKS ? "Link limit reached" : "",
   ]
     .filter(Boolean)
     .join(" · ");
@@ -618,13 +612,18 @@ function center() {
     .addScaledVector(direction, overviewDistance);
   ctrl.update();
 }
-function fitDistance(camera, target, room = { x: 0.85, y: 0.74 }) {
+function fitDistance(
+  camera,
+  target,
+  room = { x: 0.85, y: 0.74 },
+  buildings = items,
+) {
   const inverse = camera.quaternion.clone().invert();
   const corner = new T.Vector3();
   const tanY = Math.tan(T.MathUtils.degToRad(camera.fov / 2)),
     tanX = tanY * camera.aspect;
   let distance = ctrl.minDistance;
-  for (const f of items) {
+  for (const f of buildings) {
     for (let i = 0; i < 8; i++) {
       corner
         .set(
@@ -727,7 +726,8 @@ canvas.onclick = (e) => {
     Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5
   )
     return;
-  selectTower(items[hit(e)]);
+  if (trace.active) trace.pick(items[hit(e)]);
+  else selectTower(items[hit(e)]);
 };
 function selectTower(f) {
   stopTour();
@@ -811,21 +811,17 @@ function selectTower(f) {
           document.createTextNode(f.changes + " changes · last 50 commits"),
         );
     }
-    const paths = new Map(items.map((item) => [item.path, item]));
-    const targets = (item) =>
-      new Set(
-        (item.deps || [])
-          .map((spec) => resolveImport(paths, item.path, spec))
-          .filter(Boolean),
-      );
-    const out = targets(f);
-    out.delete(f);
+  }
+  const node = graph?.nodes.get(f.path);
+  if (node && (node.imports.length || node.users.length)) {
+    const btn = document.createElement("button");
+    btn.className = "traceButton";
+    btn.textContent = "Trace imports";
+    btn.onclick = () => trace.open(f.path);
+    p.append(btn);
     for (const [title, entries] of [
-      ["Imports", [...out]],
-      [
-        "Imported by",
-        items.filter((item) => item !== f && targets(item).has(f)),
-      ],
+      ["Imports", node.imports],
+      ["Imported by", node.users],
     ]) {
       if (!entries.length) continue;
       const list = document.createElement("details"),
@@ -849,7 +845,7 @@ function selectTower(f) {
       : "https://github.com/" +
         repo +
         "/blob/" +
-        ref +
+        (activeCity.demo ? demo.sha : ref) +
         "/" +
         f.path.split("/").map(encodeURIComponent).join("/");
     a.target = "_blank";
@@ -900,7 +896,7 @@ $("#theme").onchange = () => {
     .forEach((el, i) => el.style.setProperty("--c", "#" + palette[i]));
   invalidate();
 };
-$("#reset").onclick = center;
+$("#reset").onclick = () => (overlay ? frameTrace(false) : center());
 function stopTour() {
   tour = null;
   if (route) {
@@ -1011,7 +1007,8 @@ window.onkeydown = (e) => {
     if (e.code === "Space") e.preventDefault();
     keys.add(e.code);
   } else if (e.key === "Escape" && !$("dialog[open]")) {
-    if (route) center();
+    if (trace.active) trace.escape();
+    else if (route) center();
     else selectTower(null);
   }
 };
@@ -1134,7 +1131,9 @@ function frame(t) {
   }
   if (!document.hidden && !contextLost) updateEnvironment(dt);
   if (dirty && !contextLost) {
+    overlay?.animate(elapsed, traffic.checked);
     renderer.render(scene, camera);
+    overlay?.project(camera);
     dirty = false;
   }
   if (capture) {
@@ -1145,6 +1144,18 @@ function frame(t) {
 }
 $("#save").onclick = () => {
   if (contextLost) return;
+  if (overlay) {
+    const image = traceCard(
+      renderer,
+      scene,
+      camera,
+      traceCenter(),
+      fitDistance,
+      overlay,
+      trace.exportData,
+    );
+    return downloadPNG(image, "codeworld-imports.png");
+  }
   renderer.render(scene, camera);
   let c = document.createElement("canvas");
   c.width = canvas.width;
@@ -1881,7 +1892,8 @@ window.addEventListener("keydown", (e) => {
     !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)
   ) {
     e.preventDefault();
-    $("#openTools").click();
+    if (trace.active) trace.search();
+    else $("#openTools").click();
   }
 });
 $("#closeTools").onclick = () => toolsDialog.close();
@@ -1953,6 +1965,95 @@ function colorActivity(unit) {
   $("#legend").textContent = "Blue → red · up to " + max + " " + unit;
   invalidate();
 }
+function traceCenter() {
+  const min = new T.Vector3(Infinity, 0, Infinity),
+    max = new T.Vector3(-Infinity, 0, -Infinity);
+  for (const f of overlay.bounds) {
+    min.x = Math.min(min.x, f.x);
+    min.z = Math.min(min.z, f.z);
+    max.x = Math.max(max.x, f.x);
+    max.z = Math.max(max.z, f.z);
+    max.y = Math.max(max.y, f.h);
+  }
+  return min.add(max).multiplyScalar(0.5);
+}
+function frameTrace(instant) {
+  // Keep the route in the part of the viewport left free by the panel.
+  const panel = $("#tracePanel").getBoundingClientRect();
+  const below = panel.width > innerWidth * 0.7;
+  const edge = below ? innerWidth : panel.left - 8;
+  const top = $("#traceBanner").getBoundingClientRect().bottom + 10;
+  const bottom = below ? panel.top - 4 : innerHeight - 32;
+  const room = {
+    x: (0.9 * edge) / innerWidth,
+    y: (0.89 * Math.max(80, bottom - top)) / innerHeight,
+  };
+  camera.setViewOffset(
+    innerWidth,
+    innerHeight,
+    (innerWidth - edge) / 2,
+    (innerHeight - top - bottom) / 2,
+    innerWidth,
+    innerHeight,
+  );
+  focusGoal = traceCenter();
+  zoomGoal = Math.max(6, fitDistance(camera, focusGoal, room, overlay.bounds));
+  ctrl.maxDistance = Math.max(100, span * 5, zoomGoal * 1.65);
+  camera.far = Math.max(3000, ctrl.maxDistance * 2);
+  camera.updateProjectionMatrix();
+  if (instant || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const dir = camera.position.clone().sub(ctrl.target).normalize();
+    ctrl.target.copy(focusGoal);
+    camera.position.copy(ctrl.target).addScaledVector(dir, zoomGoal);
+    zoomGoal = focusGoal = null;
+    ctrl.update();
+  }
+  invalidate();
+}
+
+const trace = setupTrace({
+  editor,
+  inspect: selectTower,
+  draw(tree, path, chosen) {
+    stopTour();
+    atOverview = false;
+    $("#detail").hidden = true;
+    $("#copyurl").hidden = true;
+    marker.visible = false;
+    selectedFile = null;
+    mesh.material.uniforms.focusIndex.value = -1;
+    if (importLayer) importLayer.visible = false;
+    overlay?.dispose();
+    overlay = highlight(scene, mesh, items, graph, tree, path, chosen);
+    living.recolor();
+    frameTrace(false);
+  },
+  focus(f) {
+    overlay.mark(f.path);
+    marker.visible = true;
+    marker.position.set(f.x, f.h + 0.08, f.z);
+    focusGoal = new T.Vector3(f.x, f.h * 0.55, f.z);
+    zoomGoal = Math.max(7, (f.h * 2.7) / Math.min(camera.aspect, 1));
+    invalidate();
+  },
+  leave() {
+    overlay?.dispose();
+    overlay = null;
+    if (importLayer)
+      importLayer.visible =
+        !editor || $("#imports").getAttribute("aria-pressed") === "true";
+    living.recolor();
+    $("#copyurl").hidden = true;
+    center();
+  },
+});
+$("#traceOpen").onclick = () => {
+  const example =
+    activeCity.demo && graph.nodes.has("lib/utils.js")
+      ? "lib/utils.js"
+      : undefined;
+  trace.open(selectedFile || example || graph.busiest.path);
+};
 const revisions = setupRevisions({
   editor,
   load,
@@ -1992,8 +2093,27 @@ if (editor) {
       if (e.data.city.index && activeCity?.local)
         e.data.city.folderColors = activeCity.folderColors;
       document.body.classList.add("loaded");
+      const lastTrace =
+        activeCity?.scope === e.data.city.scope &&
+        activeCity?.page === e.data.city.page &&
+        !e.data.path
+          ? trace.state
+          : null;
       load(e.data.city);
-      pickPath(e.data.path);
+      if (e.data.trace && e.data.path) trace.open(e.data.path);
+      else if (lastTrace) {
+        if (
+          !trace.open(
+            lastTrace.start,
+            lastTrace.direction,
+            lastTrace.end,
+            lastTrace.cycle,
+          )
+        )
+          note("Starting file unavailable after refresh.");
+        else if (lastTrace.end && !trace.state.end)
+          note("That import path changed. Showing current results.");
+      } else pickPath(e.data.path);
       if (e.data.notice) note(e.data.notice);
     }
     if (e.data?.type === "scopeError") note(e.data.message);
@@ -2177,7 +2297,15 @@ function cityURL() {
   if (activeCity.index && !!activeCity.folderColors !== !!activeCity.sampleTag)
     params.set("color", activeCity.folderColors ? "folder" : "type");
   if (activeCity.page > 1) params.set("page", activeCity.page);
-  if (activeCity.index && selectedFile) params.set("file", selectedFile);
+  if (activeCity.index && selectedFile && !trace.active)
+    params.set("file", selectedFile);
+  if (activeCity.demo && trace.active) {
+    const state = trace.state;
+    params.set("trace", state.start);
+    if (state.direction === "imports") params.set("direction", "imports");
+    if (state.end) params.set("via", state.end);
+    if (state.cycle) params.set("cycle", "1");
+  }
   if (ref !== "HEAD" && !activeCity.sampleTag) params.set("ref", ref);
   if (source !== activeCity.files) params.set("language", kind(source[0]));
   if ($("#theme").selectedIndex) params.set("theme", $("#theme").selectedIndex);
@@ -2282,7 +2410,16 @@ function openLink() {
         build();
       } else note("This language isn't present in the current tree.");
     }
-    if (activeCity.index) pickPath(params.get("file"));
+    if (activeCity.demo && params.has("trace")) {
+      const opened = trace.open(
+        params.get("trace"),
+        params.get("direction") === "imports" ? "imports" : "users",
+        params.get("via"),
+        params.get("cycle") === "1",
+      );
+      if (!opened || (params.has("via") && !trace.state.end))
+        note("This import path is unavailable in the current view.");
+    } else if (activeCity.index) pickPath(params.get("file"));
   };
   if (params.has("battle")) {
     compare(params.get("battle").split(","), apply);

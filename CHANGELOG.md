@@ -1,3 +1,16 @@
+# CodeWorld 2.3.0 Stable
+
+[**Explore a four-hop import path**](https://arsenyyt908-byte.github.io/CodeWorld/#trace=lib/utils.js&via=examples/hello-world/index.js) · [See the 121 dependents](https://arsenyyt908-byte.github.io/CodeWorld/#trace=lib/utils.js) · [Download the VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.3.0/CodeWorld-2.3.0.vsix)
+
+What uses `lib/utils.js` in Express? Seven files import it directly. Another 114 reach it through other modules. Follow the Hello World example across five numbered towers, then pick another file to see how it connects.
+
+- **Trace imports.** Explore in either direction, search by path and see a shortest route in import order. Find circular imports through the selected file.
+- **Open a file from VS Code.** Right-click a saved file and choose **CodeWorld: Trace Imports**. Open any step beside the city. Saving refreshes the route.
+- **Explore more languages.** Follow basic Python imports and quoted C/C++ includes. JS and TS now resolve more local imports, including directory indexes. Lua and Luau use the same navigation.
+- **Take the map with you.** Copy a path or export a 1920 × 1080 PNG in the browser. Share a link to an Express route. Local paths stay out of share links.
+
+The [pinned Express snapshot](https://github.com/expressjs/express/tree/43fca52d28a422c8be48fd489cbd4f2d6152bab6) works offline. Open a local folder to scan your own project. Static matches cover the visible files on the current page. The search includes all detected connections even when the city draws only 430 arcs.
+
 # CodeWorld 2.2.0 Stable
 
 [**Explore VS Code in 3D**](https://arsenyyt908-byte.github.io/CodeWorld/#example=vscode&folder=src/vs/editor) · [Jump to one file on page two](https://arsenyyt908-byte.github.io/CodeWorld/#example=vscode&page=2&file=src/vs/editor/contrib/suggest/browser/suggestController.ts) · [Install the extension](https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city)

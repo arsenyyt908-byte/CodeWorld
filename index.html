@@ -741,6 +741,7 @@
     /*ui*/
     /*review-ui*/
     /*folders-ui*/
+    /*trace-ui*/
   </style>
   <header>
     <b><i>◈</i> CodeWorld<span id="version">v__VERSION__ STABLE</span></b>
@@ -809,6 +810,13 @@
           />
         </svg>
         Folders
+      </button>
+      <button id="traceOpen" title="Explore direct and indirect imports on this page" hidden>
+        <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M5 7v5q0 3 3 3h4M8 5h4"/>
+          <circle cx="5" cy="5" r="2.6"/><circle cx="15" cy="5" r="2.6"/><circle cx="15" cy="15" r="2.6"/>
+        </svg>
+        Trace imports
       </button>
       <button
         id="sampleCode"
@@ -887,6 +895,39 @@
       </div>
     </section>
   </aside>
+  <div id="traceBanner" hidden>
+    <small id="traceProject"></small>
+    <strong id="traceHeadline"></strong>
+    <div id="traceKey"></div>
+  </div>
+  <div id="tracePins" aria-hidden="true"></div>
+  <section id="tracePanel" aria-label="Trace imports" hidden>
+    <div class="traceHeading">
+      <small>IMPORT PATHS</small>
+      <button id="traceExit" aria-label="Close import paths" title="Close (Esc)">×</button>
+    </div>
+    <button id="traceRoot" title="Change starting file"></button>
+    <div id="traceTabs" role="group" aria-label="Direction">
+      <button id="traceUsers">Used by</button>
+      <button id="traceDeps">Imports</button>
+    </div>
+    <div id="traceSummary" role="status"></div>
+    <div id="traceActions">
+      <button id="traceBack">← Results</button>
+      <button id="traceCycle">Show cycle</button>
+      <button id="traceCopy">Copy path</button>
+      <button id="traceExample">Try Hello World →</button>
+    </div>
+    <textarea id="traceText" aria-label="Select this path to copy" readonly hidden></textarea>
+    <input id="traceFind" type="search" autocomplete="off" aria-label="Filter files in import paths" placeholder="Find a file…" />
+    <div id="traceRows" tabindex="0" aria-label="Import paths"></div>
+    <div id="traceFocus" hidden>
+      <button id="traceInspect">File details</button>
+      <button id="traceStart">Trace from here</button>
+      <button id="traceEdit">Open in VS Code</button>
+    </div>
+    <div id="traceScope"></div>
+  </section>
   <div id="flightHud" hidden>
     <div id="reticle" aria-hidden="true"></div>
     <div id="targetName"></div>

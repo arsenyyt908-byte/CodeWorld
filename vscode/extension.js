@@ -65,7 +65,15 @@ exports.activate = (context) => {
     context.subscriptions.push(vscode.commands.registerCommand(name, fn));
   register("codeworld.open", () => openCity());
   register("codeworld.openFolder", (uri) => openCity(uri));
-  async function openCity(selection) {
+  register("codeworld.traceImports", (uri) => {
+    const file = uri || vscode.window.activeTextEditor?.document.uri;
+    if (file?.scheme !== "file" || !vscode.workspace.getWorkspaceFolder(file))
+      return vscode.window.showInformationMessage(
+        "Open a saved file inside a local workspace first.",
+      );
+    return openCity(file, true);
+  });
+  async function openCity(selection, tracing = false) {
     const roots = vscode.workspace.workspaceFolders;
     if (!roots?.length)
       return vscode.window.showInformationMessage("Open a folder first.");
@@ -78,20 +86,26 @@ exports.activate = (context) => {
     if (folder.uri.scheme !== "file")
       return vscode.window.showErrorMessage("CodeWorld needs a local folder.");
     const root = await fs.realpath(folder.uri.fsPath);
-    let initialScope = "";
+    let initialScope = "",
+      tracePath;
     if (selection) {
       if (selection.scheme !== "file") return;
       try {
         const selected = await fs.realpath(selection.fsPath);
-        if (
-          (selected !== root && !inside(root, selected)) ||
-          !(await fs.stat(selected)).isDirectory()
-        )
-          throw Error();
-        initialScope = path.relative(root, selected).split(path.sep).join("/");
+        if (selected !== root && !inside(root, selected)) throw Error();
+        const stat = await fs.stat(selected);
+        const relative = path
+          .relative(root, selected)
+          .split(path.sep)
+          .join("/");
+        if (tracing && stat.isFile()) tracePath = relative;
+        else if (!tracing && stat.isDirectory()) initialScope = relative;
+        else throw Error();
       } catch {
         return vscode.window.showWarningMessage(
-          "Select a directory inside the current workspace.",
+          tracing
+            ? "Select a saved file inside the current workspace."
+            : "Select a directory inside the current workspace.",
         );
       }
     }
@@ -127,6 +141,7 @@ exports.activate = (context) => {
       page = currentPage,
       focus,
       notice,
+      trace,
     ) {
       if (disposed) return;
       const id = ++version;
@@ -136,14 +151,20 @@ exports.activate = (context) => {
       controller?.abort();
       controller = new AbortController();
       try {
-        const city = await scan(root, controller.signal, scope, page);
+        const city = await scan(root, controller.signal, scope, page, trace);
         if (disposed || id !== version) return;
         allowed = new Set(city.files.map((f) => f.path));
         snapshots = null;
         currentScope = city.scope;
         currentPage = city.page;
-        const target = allowed.has(focus) ? focus : undefined;
-        await view.postMessage({ type: "city", city, path: target, notice });
+        const target = allowed.has(trace || focus) ? trace || focus : undefined;
+        await view.postMessage({
+          type: "city",
+          city,
+          path: target,
+          notice,
+          trace: !!trace,
+        });
       } catch (error) {
         if (!disposed && id === version) {
           if (
@@ -168,7 +189,9 @@ exports.activate = (context) => {
       }
     }
     const message = view.onDidReceiveMessage(async (m) => {
-      if (m?.type === "ready" || m?.type === "refresh") return refresh();
+      if (m?.type === "ready")
+        return refresh(initialScope, 1, undefined, undefined, tracePath);
+      if (m?.type === "refresh") return refresh();
       if (m?.type === "scope") {
         if (
           typeof m.scope !== "string" ||

@@ -1,4 +1,6 @@
-import { language, luaDeps, luaTarget } from "./language.mjs";
+import { language } from "./language.mjs";
+import { sourceImports } from "./imports.mjs";
+export { resolveImport } from "./imports.mjs";
 import { projectPath, publicPage, byPath, folderPage } from "./scope.mjs";
 export { MAX_FILES } from "./scope.mjs";
 export const MAX_LINKS = 430;
@@ -154,16 +156,7 @@ export function readSource(path, size, text) {
         lines++;
     if (/[\r\n]$/.test(text)) lines--;
   }
-  const deps = /\.luau?$/i.test(path) ? luaDeps(text) : new Set();
-  if (/\.(jsx?|tsx?|mjs|cjs|mts|cts|svelte|vue)$/i.test(path)) {
-    for (const match of text.matchAll(
-      /\b(?:from\s*|import\s*(?:\(\s*)?|require\s*\(\s*)['"](\.\.?\/[^'"\r\n]{1,512})['"]/g,
-    )) {
-      deps.add(match[1]);
-      if (deps.size >= 128) break;
-    }
-  }
-  return { path, size, lines, deps: [...deps] };
+  return { path, size, lines, deps: sourceImports(path, text) };
 }
 
 export async function indexFolder(files, signal, progress) {
@@ -221,34 +214,4 @@ export async function localPage(index, scope, page, signal, progress) {
     local: true,
     index,
   };
-}
-
-export function resolveImport(paths, from, spec) {
-  if (/\.luau?$/i.test(from)) return luaTarget(paths, from, spec);
-  const parts = from.split("/");
-  parts.pop();
-  for (const item of spec.split(/[?#]/, 1)[0].split("/")) {
-    if (!item || item === ".") continue;
-    if (item === "..") {
-      if (!parts.length) return;
-      parts.pop();
-    } else parts.push(item);
-  }
-  const name = parts.join("/");
-  for (const ext of [
-    "",
-    ".js",
-    ".ts",
-    ".tsx",
-    ".jsx",
-    ".mjs",
-    ".cjs",
-    "/index.js",
-    "/index.ts",
-    "/index.tsx",
-    "/index.jsx",
-  ]) {
-    const file = paths.get(name + ext);
-    if (file) return file;
-  }
 }
