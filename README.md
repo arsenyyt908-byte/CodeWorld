@@ -6,6 +6,18 @@
 
 [Watch the 35-second walkthrough](https://youtu.be/50AgW774-EE) · [VS Code in 29 seconds](https://youtube.com/shorts/DXFt10dlDAg) · [Offline Git reports](cli/README.md)
 
+## Find one file in VS Code’s 8,299
+
+[**Explore the editor’s 1,170 files**](https://arsenyyt908-byte.github.io/CodeWorld/#example=vscode&folder=src/vs/editor) · [Jump to the suggestions controller](https://arsenyyt908-byte.github.io/CodeWorld/#example=vscode&page=2&file=src/vs/editor/contrib/suggest/browser/suggestController.ts) · [See the whole repository](https://arsenyyt908-byte.github.io/CodeWorld/#example=vscode)
+
+[![Six districts inside the VS Code editor with a distinct color for each main folder](docs/folders.png)](https://arsenyyt908-byte.github.io/CodeWorld/#example=vscode&folder=src/vs/editor)
+
+1. Choose **Folders**, then **Files**. Search for `suggestController.ts` and press **Enter**. CodeWorld opens the right page and selects its tower.
+2. Click **Focus folder** to see its neighbors. The path above the skyline takes you back up. **Color** switches between file types and the five largest folders on screen, with one extra color for the rest.
+3. **Share** and **City Card** include the public folder, page and selected file. Local projects stay on your machine, with sharing disabled.
+
+The offline example includes file paths and byte counts from [VS Code 1.100.0](https://github.com/microsoft/vscode/tree/19e0f9e681ecb8e5c09d8784acaa601316ca4571). You can also paste a GitHub folder URL into **Build city**. For branch names containing slashes, use a commit ID or encode the slashes in the branch as `%2F`. Folder links use a pinned commit. [GitHub can truncate a recursive listing](https://docs.github.com/en/rest/git/trees#get-a-tree). When that happens, the folder browser can still open individual subtrees. Search covers only the loaded index.
+
 ## Which files would you review first?
 
 [**Explore 126 changed files in Luau**](https://arsenyyt908-byte.github.io/CodeWorld/#pr=luau&color=balance) · [Original pull request](https://github.com/luau-lang/luau/pull/3207)
@@ -38,7 +50,7 @@ Open **Compare** in the browser, enter a public GitHub repository and pick two b
 
 Compare checks Git object IDs and modes, so it catches equal-size edits. It compares two snapshots directly. A rename appears as one removal and one addition. Incomplete trees and pairs with more than 3,500 distinct file paths are rejected. The browser reads GitHub metadata and links to the source at each revision.
 
-**[Download the 2.1.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.1.0/CodeWorld-2.1.0.vsix)** to compare commits in a local repository. Select a modified tower and choose **Open diff in VS Code**. Both snapshots are read-only and your working tree stays untouched.
+**[Download the 2.2.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.2.0/CodeWorld-2.2.0.vsix)** to compare commits in a local repository. Select a modified tower and choose **Open diff in VS Code**. Both snapshots are read-only and your working tree stays untouched.
 
 ## CodeWorld in VS Code
 
@@ -57,7 +69,7 @@ Turn on **Git heat** to see which files changed most often over the last 50 loca
 code --install-extension arsenyyt908-byte.codeworld-city
 ```
 
-For manual installation, [download the 2.1.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.1.0/CodeWorld-2.1.0.vsix), press **F1** and run **Extensions: Install from VSIX…**.
+For manual installation, [download the 2.2.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.2.0/CodeWorld-2.2.0.vsix), press **F1** and run **Extensions: Install from VSIX…**.
 
 </details>
 
@@ -77,7 +89,7 @@ Open **Find & City** or press **/**. Type part of a path or repository name and 
 
 **Explore real projects** · [React](https://arsenyyt908-byte.github.io/CodeWorld/#repo=facebook%2Freact) · [Linux](https://arsenyyt908-byte.github.io/CodeWorld/#repo=torvalds%2Flinux) · [Sodium, a Minecraft mod](https://arsenyyt908-byte.github.io/CodeWorld/#repo=CaffeineMC%2Fsodium)
 
-Large trees show up to 3,500 files. If CodeWorld helps you explore a project, star it on GitHub to find it again.
+Large trees are divided into pages of up to 3,500 paths. The folder browser searches across pages. If CodeWorld helps you explore a project, star it on GitHub to find it again.
 
 **[Profile City](https://arsenyyt908-byte.github.io/CodeWorld/#profile=octocat)** · Enter a GitHub username or profile URL. Each public repository becomes a tower scaled by GitHub’s reported size. Districts group repositories by primary language. Select a tower to see stars and forks, then choose **Explore repo** to open its files. Profiles load up to 3,500 repositories in pages of 100.
 
@@ -130,7 +142,7 @@ Pause, step or drag the timeline. Choose a speed, then **Export MP4** (or WebM i
 
 ## Scope
 
-The viewer caps scenes at 3,500 files and 430 import arcs. The local scanner examines at most 128 distinct relative specifiers per supported script. Use Cancel to stop indexing or a pending GitHub request. Local mode skips files of 500,000 bytes or more and common dependency and output directories. GitHub trees may be truncated. The demo contains only path and size metadata from [Express](https://github.com/expressjs/express), tree 43fca52d28a422c8be48fd489cbd4f2d6152bab6. Source links from the demo follow HEAD.
+One page displays up to 3,500 files and 430 import arcs. Import lines connect files on the visible page. The local scanner examines at most 128 distinct relative specifiers per supported script. Use Cancel to stop indexing or a pending GitHub request. Local mode skips files of 500,000 bytes or more and common dependency and output directories. GitHub trees may be truncated. The demo contains only path and size metadata from [Express](https://github.com/expressjs/express), tree 43fca52d28a422c8be48fd489cbd4f2d6152bab6. Source links from the demo follow HEAD.
 
 ## Development
 
@@ -140,7 +152,7 @@ Use Node.js 22. Run `npm ci` followed by `npm run build`. Open `dist/index.html`
 
 `npm test` builds the app, runs the Node data tests and exercises desktop Chrome using controlled network responses. The default suite needs no live API access. Use `npm run test:online` to check Express and its history against GitHub. Set the environment variable `BROWSER_CHANNEL=msedge` to run the same tests in Edge. Both browser suites require the selected browser to be installed. Run `node test.cjs --preview` after a build to refresh the screenshot.
 
-Use `npm run test:cli` to test the self-contained report generator. Run `node comparison.test.cjs --online` and `node review.test.cjs --online` after a build for live GitHub comparisons and PR checks. The browser and the extension share the snapshot comparison logic in `comparison.mjs`. Navigation lives in `flight.mjs`, the comparison controls in `revisions-ui.mjs`, and the local Git adapter in `vscode/git.js`.
+Use `npm run test:cli` to test the self-contained report generator. Run `node comparison.test.cjs --online`, `node review.test.cjs --online` and `node folders.test.cjs --online` after a build for live GitHub comparisons, PR and folder checks. [Rebuild the VS Code snapshot](scripts/vscode-demo.cjs) from its public file tree. The browser and the extension share the snapshot comparison logic in `comparison.mjs`. Navigation lives in `flight.mjs`, the comparison controls in `revisions-ui.mjs`, and the local Git adapter in `vscode/git.js`.
 
 Contributions welcome, particularly language-aware dependency parsers, accessible navigation and file-level CI annotations. Include a test fixture or a screenshot for visual changes.
 

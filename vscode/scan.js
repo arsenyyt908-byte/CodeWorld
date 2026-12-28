@@ -4,7 +4,8 @@ const { promisify } = require("node:util");
 const exec = promisify(require("node:child_process").execFile);
 const { localGitEnv } = require("./git-env.cjs");
 const { language } = require("../language.mjs"),
-  { readSource, MAX_FILES } = require("../data.mjs");
+  { readSource } = require("../data.mjs");
+const { folderPage, projectPath, byPath } = require("../scope.mjs");
 const skip = new Set([
   ".git",
   ".hg",
@@ -65,62 +66,98 @@ async function history(root, signal) {
     return null;
   }
 }
-async function scan(root, signal) {
-  const files = [],
+// First collect relative paths, including those outside the active 3D page.
+// A folder request is an index filter, never a path for fs.readdir().
+async function workspaceIndex(root, signal) {
+  const entries = [],
     queue = [""];
-  let skipped = 0,
-    partial = false;
-  const hits = history(root, signal);
-  outer: while (queue.length) {
+  let cursor = 0,
+    skipped = 0,
+    chars = 0,
+    truncated = false;
+  outer: while (cursor < queue.length) {
     signal.throwIfAborted();
-    const dir = queue.shift();
-    let entries;
-    try {
-      entries = await fs.readdir(path.join(root, dir), { withFileTypes: true });
-    } catch {
-      skipped++;
-      continue;
-    }
-    for (const entry of entries) {
-      signal.throwIfAborted();
-      const name = dir + entry.name;
-      if (entry.isDirectory()) {
-        if (!skip.has(entry.name)) queue.push(name + "/");
-        continue;
-      }
-      if (!entry.isFile() || !language(name)) continue;
-      if (files.length >= MAX_FILES) {
-        partial = true;
-        break outer;
-      }
-      try {
-        const file = path.join(root, name),
-          { size } = await fs.stat(file);
-        if (size >= 500000) {
+    const batch = queue.slice(cursor, cursor + 12);
+    cursor += batch.length;
+    const groups = await Promise.all(
+      batch.map(async (dir) => {
+        try {
+          const full = path.join(root, dir);
+          if (dir && !inside(root, await fs.realpath(full))) return [];
+          return await fs.readdir(full, { withFileTypes: true });
+        } catch {
           skipped++;
-          continue;
+          return [];
         }
-        const text = await fs.readFile(file, "utf8");
-        if (text.includes("\0")) {
-          skipped++;
-          continue;
+      }),
+    );
+    for (const [i, group] of groups.entries()) {
+      for (const entry of group) {
+        signal.throwIfAborted();
+        const name = batch[i] + entry.name;
+        if (!projectPath(name)) continue;
+        if (entry.isDirectory()) {
+          if (skip.has(entry.name)) continue;
+          if (queue.length >= 50000) {
+            truncated = true;
+            continue;
+          }
+          queue.push(name + "/");
+        } else if (entry.isFile() && language(name)) {
+          chars += name.length;
+          if (entries.length >= 100000 || chars > 8000000) {
+            truncated = true;
+            break outer;
+          }
+          entries.push({ path: name });
         }
-        files.push(readSource(name, size, text));
-      } catch {
-        skipped++;
       }
     }
   }
-  if (!files.length)
-    throw Error(
-      "No supported text files smaller than 500 KB. Save a source file and refresh.",
+  return { entries: entries.sort(byPath), truncated, skipped };
+}
+async function scan(root, signal, scope = "", page = 1) {
+  root = await fs.realpath(root);
+  signal.throwIfAborted();
+  const hits = history(root, signal);
+  const index = await workspaceIndex(root, signal);
+  const noFiles =
+    "No supported text files smaller than 500 KB. Save a source file and refresh.";
+  if (!index.entries.length) throw Error(noFiles);
+  const { selection, view } = folderPage(index, scope, page);
+  const files = [];
+  let skipped = index.skipped;
+  for (let i = 0; i < selection.length; i += 12) {
+    signal.throwIfAborted();
+    const batch = await Promise.all(
+      selection.slice(i, i + 12).map(async ({ path: name }) => {
+        try {
+          const file = await fs.realpath(path.join(root, name));
+          if (!inside(root, file)) return null;
+          const stat = await fs.stat(file);
+          if (!stat.isFile() || stat.size >= 500000) return null;
+          const text = await fs.readFile(file, { encoding: "utf8", signal });
+          if (!text.includes("\0")) return readSource(name, stat.size, text);
+        } catch {
+          /* unreadable or removed between indexing and display */
+        }
+        return null;
+      }),
     );
+    signal.throwIfAborted();
+    for (const file of batch)
+      if (file) files.push(file);
+      else skipped++;
+  }
+  if (!files.length) throw Error(noFiles);
   const changes = await hits;
+  signal.throwIfAborted();
   for (const f of files) f.changes = changes?.get(f.path) || 0;
   return {
     files,
+    index,
+    ...view,
     skipped,
-    partial,
     name: path.basename(root),
     local: true,
     historyAvailable: !!changes,

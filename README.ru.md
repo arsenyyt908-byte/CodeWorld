@@ -6,6 +6,18 @@
 
 [Обзор за 35 секунд](https://youtu.be/50AgW774-EE) · [Расширение для VS Code за 29 секунд](https://youtube.com/shorts/DXFt10dlDAg) · [Утилита для Git](cli/README.md)
 
+## Как найти один файл среди 8 299 файлов VS Code
+
+[**Открыть 1 170 файлов редактора**](https://arsenyyt908-byte.github.io/CodeWorld/#example=vscode&folder=src/vs/editor) · [Найти контроллер подсказок](https://arsenyyt908-byte.github.io/CodeWorld/#example=vscode&page=2&file=src/vs/editor/contrib/suggest/browser/suggestController.ts) · [Весь репозиторий](https://arsenyyt908-byte.github.io/CodeWorld/#example=vscode)
+
+[![Шесть районов редактора VS Code. У каждой крупной папки свой цвет.](docs/folders.png)](https://arsenyyt908-byte.github.io/CodeWorld/#example=vscode&folder=src/vs/editor)
+
+1. Нажми **Folders**, затем **Files**. Введи `suggestController.ts` и нажми **Enter**. Откроется нужная страница, и камера приблизится к башне.
+2. Нажми **Focus folder**, чтобы увидеть соседние файлы. По пути над городом можно подняться на уровень выше. Кнопка **Color** переключает раскраску между типами файлов и папками. Пять самых больших папок на экране получают свои цвета, а оставшиеся — общий.
+3. **Share** и **City Card** сохраняют публичную папку, страницу и выбранный файл. В локальных проектах эти кнопки скрыты.
+
+Встроенный пример содержит пути и размеры файлов из [VS Code 1.100.0](https://github.com/microsoft/vscode/tree/19e0f9e681ecb8e5c09d8784acaa601316ca4571) и работает без интернета. В **Build city** можно вставить ссылку на папку GitHub. Если в названии ветки есть косая черта, замени её на `%2F` или используй идентификатор коммита. Ссылка на папку привязана к коммиту. Если [GitHub вернёт неполный список](https://docs.github.com/en/rest/git/trees#get-a-tree), открой нужную папку отдельно. Поиск работает по уже загруженным путям.
+
 ## С каких файлов начать проверку?
 
 [**Открыть 126 изменённых файлов Luau**](https://arsenyyt908-byte.github.io/CodeWorld/#pr=luau&color=balance) · [Исходный pull request](https://github.com/luau-lang/luau/pull/3207)
@@ -38,7 +50,7 @@ node CodeWorld-CLI.cjs --base HEAD~1 --head HEAD --out review.html
 
 Сравнение учитывает идентификаторы объектов Git и режимы файлов. Видны даже правки без изменения размера. Переименование считается удалением старого пути и добавлением нового. Для сравнения нужны два полных дерева с общим числом уникальных путей до 3 500.
 
-**[Скачай расширение 2.1.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.1.0/CodeWorld-2.1.0.vsix)** для сравнения локальных веток. Выбери изменённую башню и нажми **Open diff in VS Code**. Редактор покажет две версии рядом в режиме чтения. Файлы в рабочей папке останутся на месте.
+**[Скачай расширение 2.2.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.2.0/CodeWorld-2.2.0.vsix)** для сравнения локальных веток. Выбери изменённую башню и нажми **Open diff in VS Code**. Редактор покажет две версии рядом в режиме чтения. Файлы в рабочей папке останутся на месте.
 
 ## CodeWorld в VS Code
 
@@ -57,7 +69,7 @@ node CodeWorld-CLI.cjs --base HEAD~1 --head HEAD --out review.html
 code --install-extension arsenyyt908-byte.codeworld-city
 ```
 
-Для ручной установки [скачай VSIX 2.1.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.1.0/CodeWorld-2.1.0.vsix), нажми **F1** и выбери **Extensions: Install from VSIX…**.
+Для ручной установки [скачай VSIX 2.2.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.2.0/CodeWorld-2.2.0.vsix), нажми **F1** и выбери **Extensions: Install from VSIX…**.
 
 </details>
 
@@ -77,7 +89,7 @@ code --install-extension arsenyyt908-byte.codeworld-city
 
 **Открыть город** · [React](https://arsenyyt908-byte.github.io/CodeWorld/#repo=facebook%2Freact) · [Linux](https://arsenyyt908-byte.github.io/CodeWorld/#repo=torvalds%2Flinux) · [Sodium, мод для Minecraft](https://arsenyyt908-byte.github.io/CodeWorld/#repo=CaffeineMC%2Fsodium)
 
-Для больших проектов отображаются до 3 500 файлов. Если CodeWorld пригодился, поставь звезду на GitHub, чтобы вернуться к нему позже.
+Большие проекты разбиты на страницы по 3 500 путей. Поиск в **Folders** охватывает все страницы. Если CodeWorld пригодился, поставь звезду на GitHub, чтобы вернуться к нему позже.
 
 **[Город профиля](https://arsenyyt908-byte.github.io/CodeWorld/#profile=octocat)** · Введи ник или ссылку на профиль GitHub. Каждая башня показывает размер публичного репозитория по данным GitHub. Районы объединяют проекты по основному языку. Выбери башню, чтобы увидеть звёзды и форки, затем нажми **Explore repo**, чтобы открыть файлы. Загружается до 3 500 репозиториев по 100 за запрос.
 
@@ -117,7 +129,7 @@ code --install-extension arsenyyt908-byte.codeworld-city
 
 ## Ограничения
 
-В городе помещаются до 3 500 файлов и 430 связей. Локальный режим пропускает файлы размером от 500 000 байт и некоторые каталоги сборки. Язык определяется по имени и расширению. У GitHub есть ограничения на число запросов. Для запуска необходим WebGL 2.
+На странице помещаются до 3 500 файлов и 430 связей между видимыми файлами. Локальный режим пропускает файлы размером от 500 000 байт и некоторые каталоги сборки. Язык определяется по имени и расширению. У GitHub есть ограничения на число запросов. Для запуска необходим WebGL 2.
 
 ## Разработка
 

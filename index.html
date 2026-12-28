@@ -740,6 +740,7 @@
     }
     /*ui*/
     /*review-ui*/
+    /*folders-ui*/
   </style>
   <header>
     <b><i>◈</i> CodeWorld<span id="version">v__VERSION__ STABLE</span></b>
@@ -748,7 +749,7 @@
         id="url"
         aria-label="GitHub repository, pull request or username"
         placeholder="Repo, PR link or @user"
-        title="Paste a GitHub pull request link, owner/repo, or @username"
+        title="Paste a GitHub repository, folder or pull request link, owner/repo, or @username"
         required
       /><button>Build city ↗</button>
     </form>
@@ -794,6 +795,42 @@
     <small id="tag"></small>
     <h1></h1>
     <div id="stats"></div>
+    <nav id="scopeNav" aria-label="Project folders" hidden>
+      <button
+        id="openFolders"
+        title="Browse folders and find files across pages"
+      >
+        <svg viewBox="0 0 20 18" width="15" height="14" aria-hidden="true">
+          <path
+            d="M1 4Q1 2 3 2H8L10 5H17Q19 5 19 7V14Q19 16 17 16H3Q1 16 1 14Z"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+          />
+        </svg>
+        Folders
+      </button>
+      <button
+        id="sampleCode"
+        title="Explore the offline VS Code 1.100.0 snapshot"
+        hidden
+      >
+        Try VS Code · 8,299 files
+      </button>
+      <button
+        id="colorBy"
+        title="Switch between file types and folder colors"
+        aria-pressed="false"
+      >
+        Color · Type
+      </button>
+      <div id="scopePath"></div>
+      <div id="scopePages" hidden>
+        <button id="pageBack" aria-label="Previous file page">‹</button>
+        <span id="pageCount"></span>
+        <button id="pageForward" aria-label="Next file page">›</button>
+      </div>
+    </nav>
     <div id="limits"></div>
     <div id="battleStats"></div>
     <div id="legend"></div>
@@ -999,6 +1036,29 @@
     </div>
     <p id="diffTotal" role="status"></p>
     <div id="diffRows"></div>
+  </dialog>
+  <dialog id="folderDialog" aria-labelledby="folderTitle">
+    <button class="dismiss" id="closeFolders" aria-label="Close folder browser">
+      ×
+    </button>
+    <small>PROJECT EXPLORER</small>
+    <h2 id="folderTitle">Explore folders</h2>
+    <div id="folderTrail"></div>
+    <div id="folderSearch">
+      <input
+        id="folderFilter"
+        type="search"
+        aria-label="Search this folder"
+        placeholder="Search in all subfolders…"
+        autocomplete="off"
+      />
+      <button id="dirMode" aria-pressed="true">Folders</button>
+      <button id="fileMode" aria-pressed="false">Files</button>
+    </div>
+    <div id="folderSummary" role="status"></div>
+    <div id="folderRows"></div>
+    <button id="loadMoreFolders" hidden>Show more</button>
+    <button id="demoFolders" hidden>Open VS Code 1.100.0 · 8,299 files</button>
   </dialog>
   <dialog id="toolsDialog" aria-labelledby="toolsTitle">
     <div id="tools">

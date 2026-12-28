@@ -9,7 +9,7 @@ const manifest = {
   version,
   publisher: "arsenyyt908-byte",
   description:
-    "Review Git changes in a 3D city. Rank files by lines changed, open diffs, trace imports and track your review locally.",
+    "Explore large projects as 3D cities. Browse folders, jump to files across pages, trace imports and review Git changes in VS Code.",
   categories: ["Visualization", "Other"],
   keywords: ["code city", "git diff", "git", "visualization", "luau"],
   homepage: "https://arsenyyt908-byte.github.io/CodeWorld/",
@@ -35,8 +35,20 @@ const manifest = {
         title: "CodeWorld: Open City",
         icon: "$(symbol-structure)",
       },
+      {
+        command: "codeworld.openFolder",
+        title: "CodeWorld: Explore Folder in 3D",
+      },
     ],
     menus: {
+      "explorer/context": [
+        {
+          command: "codeworld.openFolder",
+          when: "explorerResourceIsFolder && resourceScheme == file && isWorkspaceTrusted",
+          group: "navigation@90",
+        },
+      ],
+      commandPalette: [{ command: "codeworld.openFolder", when: "false" }],
       "editor/title": [
         {
           command: "codeworld.open",

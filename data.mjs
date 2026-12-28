@@ -1,5 +1,6 @@
 import { language, luaDeps, luaTarget } from "./language.mjs";
-export const MAX_FILES = 3500;
+import { projectPath, publicPage, byPath, folderPage } from "./scope.mjs";
+export { MAX_FILES } from "./scope.mjs";
 export const MAX_LINKS = 430;
 export function repository(value) {
   const name = value
@@ -16,25 +17,33 @@ export function repository(value) {
   return name;
 }
 
-export function parseTree(tree) {
-  if (!Array.isArray(tree?.tree) || !/^[0-9a-f]{40,64}$/i.test(tree.sha))
+export function parseTree(tree, prefix = "") {
+  if (
+    !Array.isArray(tree?.tree) ||
+    !/^[0-9a-f]{40,64}$/i.test(tree.sha) ||
+    (prefix && !projectPath(prefix))
+  )
     throw Error("Unexpected repository data.");
-  const files = [];
-  let partial = Boolean(tree.truncated);
+  const entries = [];
+  let skipped = 0;
   for (const entry of tree.tree) {
-    if (entry?.type !== "blob" || typeof entry.path !== "string" || !entry.path)
+    if (entry?.type !== "blob") continue;
+    if (!projectPath(entry.path)) {
+      skipped++;
       continue;
-    if (files.length === MAX_FILES) {
-      partial = true;
-      break;
     }
-    files.push({
-      path: entry.path,
+    entries.push({
+      path: prefix ? prefix + "/" + entry.path : entry.path,
       size: Number.isSafeInteger(entry.size) && entry.size > 0 ? entry.size : 0,
     });
   }
-  if (!files.length) throw Error("This revision has no files.");
-  return { files, partial, treeId: tree.sha };
+  if (!entries.length) throw Error("This revision has no files.");
+  const index = {
+    entries: entries.sort(byPath),
+    prefix,
+    truncated: Boolean(tree.truncated),
+  };
+  return publicPage({ index, treeId: tree.sha, skipped }, prefix);
 }
 
 export async function api(name, path, signal) {
@@ -47,6 +56,22 @@ async function request(endpoint, signal) {
       signal: AbortSignal.any([signal, timeout]),
       credentials: "omit",
     });
+    if (
+      (r.status === 403 || r.status === 429) &&
+      r.headers?.get("x-ratelimit-remaining") === "0"
+    ) {
+      const after =
+        Number(r.headers.get("x-ratelimit-reset")) * 1000 - Date.now();
+      const wait =
+        Number.isFinite(after) && after > 0 && after <= 86400000
+          ? " Try again in about " + Math.ceil(after / 60000) + " min."
+          : " Try again later.";
+      throw Error(
+        "GitHub request limit reached." +
+          wait +
+          " You can still open a local folder or demo.",
+      );
+    }
     if (!r.ok)
       throw Error(
         {
@@ -142,24 +167,31 @@ export function readSource(path, size, text) {
 }
 
 export async function indexFolder(files, signal, progress) {
-  const selected = [];
-  let partial = false,
-    skipped = 0;
+  const entries = [];
+  let skipped = 0;
   for (const file of files) {
+    signal.throwIfAborted();
     const path = file.webkitRelativePath.split("/").slice(1).join("/");
-    if (!path || skip.test(path) || !language(path)) continue;
+    if (!projectPath(path) || skip.test(path) || !language(path)) continue;
     if (file.size >= 500000) {
       skipped++;
       continue;
     }
-    if (selected.length === MAX_FILES) {
-      partial = true;
-      break;
-    }
-    selected.push({ file, path });
+    entries.push({ file, path });
   }
-  if (!selected.length)
+  if (!entries.length)
     throw Error("No supported source files under 500 KB in this folder.");
+  const index = {
+    entries: entries.sort(byPath),
+    skipped,
+    name: files[0].webkitRelativePath.split("/")[0],
+  };
+  return localPage(index, "", 1, signal, progress);
+}
+
+export async function localPage(index, scope, page, signal, progress) {
+  const { selection: selected, view } = folderPage(index, scope, page);
+  let skipped = index.skipped;
   const data = [];
   for (let i = 0; i < selected.length; i += 8) {
     signal.throwIfAborted();
@@ -167,15 +199,12 @@ export async function indexFolder(files, signal, progress) {
       selected.slice(i, i + 8).map(async ({ file, path }) => {
         try {
           const text = await file.text();
-          if (text.includes("\0")) {
-            skipped++;
-            return null;
-          }
-          return readSource(path, file.size, text);
+          if (!text.includes("\0")) return readSource(path, file.size, text);
         } catch {
-          skipped++;
-          return null;
+          /* inaccessible or deleted since selection */
         }
+        skipped++;
+        return null;
       }),
     );
     signal.throwIfAborted();
@@ -185,11 +214,12 @@ export async function indexFolder(files, signal, progress) {
   }
   if (!data.length) throw Error("Could not read the selected files.");
   return {
-    name: selected[0].file.webkitRelativePath.split("/")[0],
+    name: index.name,
     files: data,
-    partial,
+    ...view,
     skipped,
     local: true,
+    index,
   };
 }
 

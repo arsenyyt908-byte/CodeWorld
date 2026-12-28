@@ -63,18 +63,38 @@ exports.activate = (context) => {
   const showSnapshot = snapshotViewer(context);
   const register = (name, fn) =>
     context.subscriptions.push(vscode.commands.registerCommand(name, fn));
-  register("codeworld.open", async () => {
+  register("codeworld.open", () => openCity());
+  register("codeworld.openFolder", (uri) => openCity(uri));
+  async function openCity(selection) {
     const roots = vscode.workspace.workspaceFolders;
     if (!roots?.length)
       return vscode.window.showInformationMessage("Open a folder first.");
-    const folder =
-      roots.length === 1
+    const folder = selection
+      ? vscode.workspace.getWorkspaceFolder(selection)
+      : roots.length === 1
         ? roots[0]
         : await vscode.window.showWorkspaceFolderPick();
     if (!folder) return;
     if (folder.uri.scheme !== "file")
       return vscode.window.showErrorMessage("CodeWorld needs a local folder.");
     const root = await fs.realpath(folder.uri.fsPath);
+    let initialScope = "";
+    if (selection) {
+      if (selection.scheme !== "file") return;
+      try {
+        const selected = await fs.realpath(selection.fsPath);
+        if (
+          (selected !== root && !inside(root, selected)) ||
+          !(await fs.stat(selected)).isDirectory()
+        )
+          throw Error();
+        initialScope = path.relative(root, selected).split(path.sep).join("/");
+      } catch {
+        return vscode.window.showWarningMessage(
+          "Select a directory inside the current workspace.",
+        );
+      }
+    }
     const panel = vscode.window.createWebviewPanel(
       "codeworld",
       "CodeWorld · " + folder.name,
@@ -100,28 +120,66 @@ exports.activate = (context) => {
       disposed = false,
       version = 0,
       controller;
-    async function refresh() {
+    let currentScope = initialScope,
+      currentPage = 1;
+    async function refresh(
+      scope = currentScope,
+      page = currentPage,
+      focus,
+      notice,
+    ) {
       if (disposed) return;
       const id = ++version;
       comparing = false;
       pending = null;
-      snapshots = null;
+      clearTimeout(timer);
       controller?.abort();
       controller = new AbortController();
       try {
-        const city = await scan(root, controller.signal);
+        const city = await scan(root, controller.signal, scope, page);
         if (disposed || id !== version) return;
         allowed = new Set(city.files.map((f) => f.path));
-        await view.postMessage({ type: "city", city });
+        snapshots = null;
+        currentScope = city.scope;
+        currentPage = city.page;
+        const target = allowed.has(focus) ? focus : undefined;
+        await view.postMessage({ type: "city", city, path: target, notice });
       } catch (error) {
         if (!disposed && id === version) {
-          allowed.clear();
-          await view.postMessage({ type: "error", message: error.message });
+          if (
+            scope === currentScope &&
+            page === currentPage &&
+            (scope || page !== 1)
+          )
+            return refresh(
+              "",
+              1,
+              undefined,
+              "Folder unavailable. Showing the workspace root.",
+            );
+          if (allowed.size) {
+            await view.postMessage({
+              type: "scopeError",
+              message: error.message,
+            });
+          } else
+            await view.postMessage({ type: "error", message: error.message });
         }
       }
     }
     const message = view.onDidReceiveMessage(async (m) => {
       if (m?.type === "ready" || m?.type === "refresh") return refresh();
+      if (m?.type === "scope") {
+        if (
+          typeof m.scope !== "string" ||
+          !Number.isSafeInteger(m.page) ||
+          comparing ||
+          snapshots ||
+          pending
+        )
+          return;
+        return refresh(m.scope, m.page, m.path);
+      }
       if (m?.type === "refs") {
         refController?.abort();
         refController = new AbortController();
@@ -215,7 +273,7 @@ exports.activate = (context) => {
       if (comparing || pending || snapshots) return;
       if (doc.uri.scheme !== "file" || !inside(root, doc.uri.fsPath)) return;
       clearTimeout(timer);
-      timer = setTimeout(refresh, 600);
+      timer = setTimeout(() => refresh(), 600);
     });
     panel.onDidDispose(() => {
       disposed = true;
@@ -227,5 +285,5 @@ exports.activate = (context) => {
     });
     view.html = template.replaceAll("__CW_NONCE__", nonce);
     return panel;
-  });
+  }
 };

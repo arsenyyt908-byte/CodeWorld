@@ -4,10 +4,29 @@ import {
   repository,
   parseTree,
   indexFolder,
+  api,
   readSource,
   resolveImport,
   MAX_FILES,
 } from "./data.mjs";
+test("GitHub rate limits show a retry estimate when the reset time is available", async (t) => {
+  t.mock.method(
+    globalThis,
+    "fetch",
+    async () =>
+      new Response("", {
+        status: 403,
+        headers: {
+          "X-RateLimit-Remaining": "0",
+          "X-RateLimit-Reset": String(Math.round(Date.now() / 1000) + 90),
+        },
+      }),
+  );
+  await assert.rejects(
+    api("owner/repo", "git/trees/HEAD", new AbortController().signal),
+    /about 2 min/,
+  );
+});
 test("accept GitHub URLs and reject invalid addresses", () => {
   assert.equal(
     repository(" https://github.com/threejs/test.git/?a=b "),

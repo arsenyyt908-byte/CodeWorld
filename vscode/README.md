@@ -8,15 +8,25 @@ Explore your codebase as a 3D city. Select a tower to open its source, trace imp
 2. Press **F1** and run **CodeWorld: Open City**. Choose a folder if the workspace has several.
 3. Press **/**, type part of a path and hit **Enter** to fly to that file. Choose **Open in VS Code** to edit it.
 
-![A local CodeWorld workspace with import links and the Git heat map](https://raw.githubusercontent.com/arsenyyt908-byte/CodeWorld/v2.1.0/docs/vscode.png)
+![A local CodeWorld workspace with import links and the Git heat map](https://raw.githubusercontent.com/arsenyyt908-byte/CodeWorld/v2.2.0/docs/vscode.png)
 
 **Git heat** colors towers by how many of the last 50 local Git commits touched each path. **Imports** and **Imported by** link common relative dependencies in JavaScript, TypeScript, Lua and Luau. Try **Find & City → Guided flight** to see a district at street level.
+
+## Explore large workspaces
+
+Right-click a directory in the VS Code Explorer and choose **CodeWorld: Explore Folder in 3D**. The first city shows that folder. Select **Root** in the path above the city to see the rest of the project.
+
+* **Folders → Files** searches the indexed paths across pages. Press **Enter** to fly to the first match. Choose **Focus folder** to see its neighbors.
+* **Color** switches between file types and the five largest folders on the page. Other folders share one color.
+* **Open in VS Code** uses the full workspace-relative path even when another folder has a file with the same name.
+
+[Try the VS Code 1.100.0 example in your browser](https://arsenyyt908-byte.github.io/CodeWorld/#example=vscode&folder=src/vs/editor)
 
 ## Compare two revisions
 
 Choose **Compare** and enter two local branches, tags or commit IDs. Start with `HEAD~1` and `HEAD` to see the last commit against its first parent. Switch between **Base**, **Both** and **Head**. Green indicates new files, red indicates removals, orange indicates edits and blue-gray indicates unchanged files.
 
-![Compare two versions of CodeWorld and open the diff for app.js](https://raw.githubusercontent.com/arsenyyt908-byte/CodeWorld/v2.1.0/docs/git-diff.png)
+![Compare two versions of CodeWorld and open the diff for app.js](https://raw.githubusercontent.com/arsenyyt908-byte/CodeWorld/v2.2.0/docs/git-diff.png)
 
 Click **Modified** to browse edits. Select a file and choose **Open diff in VS Code** to view read-only snapshots side by side. Added and removed files open individually. Git object IDs and modes catch equal-size edits. Renames appear as removal plus addition. **Exit compare** returns to the saved working files.
 
@@ -24,7 +34,7 @@ Click **Modified** to browse edits. Select a file and choose **Open diff in VS C
 
 After a comparison, choose **Review by lines**. Unchanged paths disappear. The tallest towers have the most lines added and removed. Switch to **Line balance** for a teal-to-coral view of additions and deletions. **Next file** starts with the largest change. Click **Mark viewed** to dim a tower, then open the next file or filter by **Not viewed**. Marks reset when you leave this local review.
 
-![Reviewing the changes between CodeWorld 1.7 and 2.0, with app.js selected](https://raw.githubusercontent.com/arsenyyt908-byte/CodeWorld/v2.1.0/docs/editor-review.png)
+![Reviewing the changes between CodeWorld 1.7 and 2.0, with app.js selected](https://raw.githubusercontent.com/arsenyyt908-byte/CodeWorld/v2.2.0/docs/editor-review.png)
 
 **Open diff in VS Code** reads both snapshots directly from Git. **Back to compare** restores the full city. If the combined size of changed files on both sides exceeds 64 MiB, or Git cannot supply complete counts, the regular comparison remains available. The **Review by lines** button appears only when there are committed changes with line statistics.
 
@@ -33,7 +43,7 @@ After a comparison, choose **Review by lines**. Unchanged paths disappear. The t
 ## Local data and limits
 
 - The city receives relative paths, file statistics and import links. Source text stays in the editor. There is no upload step.
-- The workspace view reads up to 3,500 supported text files smaller than 500 KB each. It skips symlinks and common dependency folders. **Refresh** rescans saved files. Saving a file also refreshes this view.
+- The workspace view indexes up to 100,000 supported paths, 50,000 directories or eight million path characters. A partial index is labeled. Each page considers up to 3,500 paths and reads text files smaller than 500 KB each. Import links cover the current page. It skips symlinks and common dependency folders. **Refresh** rescans saved files. Saving a file also refreshes this view.
 - Git is optional for the workspace view. Comparisons require local Git history, include only committed files and support up to 3,500 distinct file paths across both snapshots. The text preview accepts regular UTF-8 files smaller than 500 KB.
 - WebGL 2 and a trusted local folder are required.
 

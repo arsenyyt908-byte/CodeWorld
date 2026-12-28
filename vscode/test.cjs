@@ -171,9 +171,67 @@ const fs = require("node:fs"),
     await p.evaluate((city) => postMessage({ type: "city", city }, "*"), city);
     await p.waitForSelector("#heat");
     assert(await p.isHidden("#comparison"));
+    const workspace = {
+      ...city,
+      index: {
+        entries: [
+          { path: "src/main.ts" },
+          { path: "src/lib/math.ts" },
+          { path: "root.js" },
+        ],
+      },
+      total: 3,
+      page: 1,
+      pages: 1,
+      scope: "",
+    };
+    await p.evaluate(
+      (city) => postMessage({ type: "city", city }, "*"),
+      workspace,
+    );
+    await p.click("#openFolders");
+    assert(await p.isHidden("#demoFolders"));
+    await p.click(".folderRow[title='src']");
+    assert.deepEqual(
+      await p.evaluate(() => JSON.parse(JSON.stringify(out.at(-1)))),
+      { type: "scope", scope: "src", page: 1 },
+    );
+    const inside = {
+      ...workspace,
+      total: 2,
+      scope: "src",
+      files: [
+        { path: "src/main.ts", lines: 1, size: 6, changes: 2 },
+        { path: "src/lib/math.ts", lines: 2, size: 13, changes: 1 },
+      ],
+    };
+    await p.evaluate(
+      (city) => postMessage({ type: "city", city }, "*"),
+      inside,
+    );
+    await p.waitForSelector("#scopePath button:text-is('src')");
+    await p.click("#openFolders");
+    await p.click("#fileMode");
+    await p.fill("#folderFilter", "math.ts");
+    await p.keyboard.press("Enter");
+    await p.click("#detail button:text-is('Open in VS Code')");
+    assert.deepEqual(await p.evaluate(() => out.at(-1)), {
+      type: "open",
+      path: "src/lib/math.ts",
+    });
+    await p.click("#detail .focusFolder");
+    assert.deepEqual(
+      await p.evaluate(() => JSON.parse(JSON.stringify(out.at(-1)))),
+      { type: "scope", scope: "src/lib", page: 1 },
+    );
+    await p.evaluate(() =>
+      postMessage({ type: "scopeError", message: "Folder unavailable." }, "*"),
+    );
+    await p.waitForSelector("#note:has-text('Folder unavailable.')");
+    assert(await p.isVisible("#scopeNav"));
     assert.deepEqual(errors, []);
     console.log(
-      "PASS workspace scan, offline webview, heatmap, Lua navigation, refresh, committed line review and snapshot requests",
+      "PASS workspace scan, offline webview, heatmap, Lua navigation, refresh, line review, folder explorer, scoped paths and error recovery",
     );
   } finally {
     await b.close();

@@ -1,3 +1,17 @@
+# CodeWorld 2.2.0 Stable
+
+[**Explore VS Code in 3D**](https://arsenyyt908-byte.github.io/CodeWorld/#example=vscode&folder=src/vs/editor) · [Jump to one file on page two](https://arsenyyt908-byte.github.io/CodeWorld/#example=vscode&page=2&file=src/vs/editor/contrib/suggest/browser/suggestController.ts) · [Install the extension](https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city)
+
+The [VS Code 1.100.0 snapshot](https://github.com/microsoft/vscode/tree/19e0f9e681ecb8e5c09d8784acaa601316ca4571) contains 8,299 files. Can you find the one that controls suggestions in the editor? Open **Folders → Files**, type `suggestController.ts` and press **Enter**.
+
+- **Explore across pages.** Browse up to 3,500 paths per page. Search the loaded index, jump to a file, then use **Focus folder** to see its neighbors.
+- **Color by folder.** The five largest districts each get their own color. Switch back to file types with one click.
+- **Open GitHub folders.** Paste a GitHub folder URL. Share the public folder, page and selection at a pinned revision. Incomplete GitHub trees are labeled and can be explored one subtree at a time.
+- **Start in VS Code.** Right-click a workspace folder and select **CodeWorld: Explore Folder in 3D**. Follow the path back to the root and open a file beside the city.
+- **Work offline.** The sample includes paths and sizes only. Local folders are processed on your machine. Local paths are excluded from shared links.
+
+The page limit applies to the project explorer. Comparisons and Git history still require a complete set of up to 3,500 paths.
+
 # CodeWorld 2.1.0 Stable
 
 [**Review a real Luau pull request**](https://arsenyyt908-byte.github.io/CodeWorld/#pr=luau&color=balance) · [**Explore an offline Git report**](https://arsenyyt908-byte.github.io/CodeWorld/review.html) · [Install for VS Code](https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city)

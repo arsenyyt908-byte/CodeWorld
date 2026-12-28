@@ -1,3 +1,12 @@
+import { currentDistrict, publicPage, districtBase } from "./scope.mjs";
+import {
+  fetchCity,
+  folderSpec,
+  folderURLCity,
+  publicScope,
+  codeSample,
+} from "./folders.mjs";
+import { setupFolders } from "./folders-ui.mjs";
 import { streets } from "./living.mjs";
 import { setupReportView } from "./cli/view.mjs";
 import { setupRevisions } from "./revisions-ui.mjs";
@@ -22,7 +31,7 @@ import {
   groupBy,
   repository,
   profile,
-  parseTree,
+  localPage,
   indexFolder,
   api,
   resolveImport,
@@ -34,7 +43,8 @@ let heat = false,
 const $ = (s) => document.querySelector(s),
   note = (t) => ($("#note").textContent = t);
 const reportNode = $("#offline-report");
-let atOverview = true;
+let atOverview = true,
+  selectedFile = null;
 let dirty = true,
   contextLost = false;
 const invalidate = () => {
@@ -161,15 +171,18 @@ let scene,
 let revisionSide = "both",
   morph = null;
 const roads = [];
-let living;
+let living,
+  districtPath = "";
 const group = (f) =>
   f.owner ||
-  (activeCity.profile
-    ? f.language
-    : f.path.includes("/")
-      ? f.path.split("/")[0]
-      : "");
+  (activeCity.profile ? f.language : currentDistrict(f.path, districtPath));
 const kind = (f) => f.language;
+const colorKey = (f) =>
+  activeCity.folderColors && !movie
+    ? group(f)
+      ? group(f) + "/"
+      : "./"
+    : kind(f);
 function layout(files) {
   roads.length = 0;
   const districts = groupBy(files, group),
@@ -282,6 +295,8 @@ function build() {
   for (const btn of $("#snapshotMode").children)
     btn.setAttribute("aria-pressed", String(btn.dataset.side === revisionSide));
   items = source;
+  districtPath =
+    activeCity.index && !movie ? districtBase(items, activeCity.scope) : "";
   tip.hidden = true;
   down = null;
   hover = -1;
@@ -290,13 +305,13 @@ function build() {
   flight = flightModel(items);
   drawDistricts();
   let palette = palettes[$("#theme").selectedIndex];
-  let types = [...groupBy(items, kind)]
+  let types = [...groupBy(items, colorKey)]
     .sort((a, b) => b[1].length - a[1].length)
     .slice(0, 5)
     .map((a) => a[0]);
   const legend = $("#legend");
   legend.replaceChildren();
-  if (groupBy(items, kind).size > 5) types.push("Other");
+  if (groupBy(items, colorKey).size > 5) types.push("Other");
   for (let [i, t] of types.entries()) {
     const el = document.createElement("span");
     el.style.setProperty("--c", "#" + palette[i]);
@@ -314,8 +329,11 @@ function build() {
         day: { value: 0 },
         mist: { value: 0 },
         extent: { value: span },
+        focusIndex: { value: -1 },
       },
-      vertexShader: `attribute float floors;attribute vec3 hue;varying vec3 col;varying vec2 st;varying vec3 nn;varying float level;varying float distanceToEye;void main(){col=hue;nn=normal;st=uv;st.y*=floors;level=uv.y;vec3 p=position;float shape=fract(float(gl_InstanceID)*.618);if(shape>.66)p.xz*=1.-uv.y*.27*step(abs(normal.y),.5)-.27*step(.5,normal.y);else if(shape>.33)p.z*=.72;vec4 eye=modelViewMatrix*instanceMatrix*vec4(p,1.);distanceToEye=length(eye.xyz);gl_Position=projectionMatrix*eye;}`,
+      vertexShader: `uniform float focusIndex;attribute float floors;attribute vec3 hue;varying vec3 col;varying vec2 st;varying vec3 nn;varying float level;varying float distanceToEye;void main(){float activeId=float(gl_InstanceID);col=hue;
+      if(focusIndex>=0.) col=activeId==focusIndex?mix(hue,vec3(1.,.98,.65),.74)*1.6:hue*.22;
+      nn=normal;st=uv;st.y*=floors;level=uv.y;vec3 p=position;float shape=fract(float(gl_InstanceID)*.618);if(shape>.66)p.xz*=1.-uv.y*.27*step(abs(normal.y),.5)-.27*step(.5,normal.y);else if(shape>.33)p.z*=.72;vec4 eye=modelViewMatrix*instanceMatrix*vec4(p,1.);distanceToEye=length(eye.xyz);gl_Position=projectionMatrix*eye;}`,
       fragmentShader: `uniform float day;uniform float mist;uniform float extent;varying float distanceToEye;varying vec3 col;varying vec2 st;varying vec3 nn;varying float level;
  void main(){vec2 cell=st*vec2(6.,4.);vec2 a=fract(cell);float r=fract(sin(dot(floor(cell),vec2(42.8,69.51)))*6243.23);
  vec2 fw=max(vec2(.003),fwidth(cell)*.56);
@@ -334,7 +352,7 @@ function build() {
     items.length,
   );
   items.forEach((f, i) => {
-    let k = types.indexOf(kind(f));
+    let k = types.indexOf(colorKey(f));
     f.paletteIndex = k < 0 ? 5 : k;
     f.color = new T.Color(
       activeCity.comparison
@@ -497,13 +515,59 @@ function build() {
     $("#machine").hidden =
       $("#history").hidden =
       $("#watch").hidden =
-        local || !!activeCity.profile || !!activeCity.comparison;
+        local ||
+        !!activeCity.profile ||
+        !!activeCity.comparison ||
+        !!activeCity.scope ||
+        !!activeCity.sampleTag ||
+        activeCity.page > 1;
+  folders.update(movie ? null : activeCity);
+  if (activeCity.index && !movie) {
+    if (districtPath && districtPath !== activeCity.scope) {
+      const limits = $("#limits");
+      limits.textContent +=
+        (limits.textContent ? " · " : "") + "Districts in " + districtPath;
+    }
+    $("#colorBy").textContent =
+      "Color · " +
+      (editor && heat ? "Git" : activeCity.folderColors ? "Folder" : "Type");
+    $("#colorBy").setAttribute(
+      "aria-pressed",
+      String(!!activeCity.folderColors && !heat),
+    );
+  }
   center();
 }
 function fitOnResize() {
   if (!span) return;
   camera.clearViewOffset();
   let room;
+  if (
+    activeCity?.index &&
+    !movie &&
+    innerWidth <= 900 &&
+    !route &&
+    ctrl.enabled
+  ) {
+    const rect = $("aside").getBoundingClientRect();
+    const landscape = innerHeight < 550 && innerWidth > innerHeight * 1.35;
+    const left = landscape ? Math.min(rect.right, innerWidth * 0.45) : 0;
+    const top = landscape
+      ? $("header").getBoundingClientRect().bottom
+      : rect.bottom;
+    const bottom = $("footer").getBoundingClientRect().top;
+    const w = innerWidth - left,
+      h = Math.max(100, bottom - top);
+    room = { x: (w / innerWidth) * 0.93, y: (h / innerHeight) * 0.91 };
+    camera.setViewOffset(
+      innerWidth,
+      innerHeight,
+      -left / 2,
+      (innerHeight - top - bottom) / 2,
+      innerWidth,
+      innerHeight,
+    );
+  }
   if (activeCity?.comparison && innerWidth < 1180 && !route && ctrl.enabled) {
     // On a phone the controls sit above the scene. When rotated they sit
     // beside it. Project the city into the free space in both orientations.
@@ -535,7 +599,9 @@ function center() {
   stopTour();
   zoomGoal = focusGoal = null;
   invalidate();
+  selectedFile = null;
   if (marker) marker.visible = false;
+  mesh.material.uniforms.focusIndex.value = -1;
   $("#detail").hidden = true;
   const room = fitOnResize();
   if (document.pointerLockElement) document.exitPointerLock();
@@ -587,8 +653,11 @@ function load(city) {
   if ($("#cardDialog").open) $("#cardDialog").close();
   $("#card").hidden = $("#share").hidden = !!city.local;
   $("#copyurl").hidden = true;
-  if (city.local) $("#url").value = "";
+  if (city.local || city.demo) $("#url").value = "";
+  else if (city.sampleTag) $("#url").value = city.name;
+  if (city.scope || city.sampleTag || city.page > 1) versions.hidden = true;
   if (city.review && !city.local) $("#url").value = reviewTarget(city);
+  if (city.index) city.folderColors ??= !!city.sampleTag;
   activeCity = city;
   revisions.setCity(city);
   repo = city.name;
@@ -670,6 +739,9 @@ function selectTower(f) {
     showRevision("both", true);
   const p = $("#detail");
   marker.visible = !!f;
+  selectedFile = f?.path || null;
+  mesh.material.uniforms.focusIndex.value =
+    activeCity.index && !movie && f ? items.indexOf(f) : -1;
   if (f) marker.position.set(f.x, f.h + 0.08, f.z);
   invalidate();
   p.hidden = !f;
@@ -684,6 +756,25 @@ function selectTower(f) {
     f.size.toLocaleString() +
     " bytes" +
     (local ? " · " + f.lines + " lines" : "");
+  if (activeCity.index && !movie) {
+    const path = document.createElement("span");
+    path.className = "filePath";
+    const parts = f.path.split("/");
+    for (const dir of parts.slice(0, -1))
+      path.append(dir + "/", document.createElement("wbr"));
+    const name = document.createElement("strong");
+    name.textContent = parts.at(-1);
+    path.append(name);
+    p.replaceChildren(
+      path,
+      "\n" +
+        kind(f) +
+        " · " +
+        f.size.toLocaleString() +
+        " bytes" +
+        (local ? " · " + f.lines + " lines" : ""),
+    );
+  }
   if (activeCity.profile) {
     p.textContent =
       f.path +
@@ -766,6 +857,7 @@ function selectTower(f) {
     a.textContent = activeCity.profile ? "GitHub ↗" : "View source ↗";
     p.append(a);
   }
+  folders.decorate(p, f);
   const dismiss = document.createElement("button");
   dismiss.className = "dismiss";
   dismiss.textContent = "×";
@@ -777,6 +869,14 @@ function selectTower(f) {
   focusGoal = new T.Vector3(f.x, f.h * 0.5, f.z);
   zoomGoal = Math.min(ctrl.getDistance(), Math.max(6, f.h * 2.1));
 }
+$("#colorBy").onclick = () => {
+  if (!activeCity?.index || movie) return;
+  if (editor && heat) heat = false;
+  else activeCity.folderColors = !activeCity.folderColors;
+  const prior = selectedFile;
+  build();
+  if (prior) pickPath(prior);
+};
 $("#theme").onchange = () => {
   if (activeCity.comparison) return;
   const palette = palettes[$("#theme").selectedIndex];
@@ -878,6 +978,8 @@ $("#route").onclick = () => {
   zoomGoal = focusGoal = null;
   $("#detail").hidden = tip.hidden = true;
   marker.visible = false;
+  selectedFile = null;
+  mesh.material.uniforms.focusIndex.value = -1;
   if (movie) playing(false);
   route = { pose: guidedFlight(items, roads, span, overviewDistance), time: 0 };
   camera.clearViewOffset();
@@ -1111,18 +1213,76 @@ async function run(status, task, polling = false) {
     }
   }
 }
-async function fetchCity(name, revision, signal) {
-  const tree = await api(
-    name,
-    "git/trees/" + revision + "?recursive=1",
-    signal,
+function demoCity(scope = "", page = 1) {
+  return publicPage(
+    {
+      name: "expressjs/express",
+      treeId: demo.sha,
+      demo: true,
+      index: { entries: demo.files },
+    },
+    scope,
+    page,
   );
-  return { ...parseTree(tree), name, ref: revision };
 }
+function pickPath(path) {
+  if (!path) return;
+  const file = items.find((f) => f.path === path);
+  if (file) selectTower(file);
+  else note("This file is unavailable on the current page or filter.");
+}
+function navigate(scope, page = 1, path) {
+  const prior = activeCity;
+  if (!prior?.index) return;
+  if (prior.scope === scope && prior.page === page) {
+    stop();
+    if (source !== prior.files) {
+      source = prior.files;
+      $("#languages").textContent = "Languages";
+      build();
+    } else if (!path) center();
+    pickPath(path);
+    return;
+  }
+  if (editor) {
+    stop();
+    note("Reading folder…");
+    editor.postMessage({ type: "scope", scope, page, path });
+    return;
+  }
+  run("Opening folder…", async (signal) => {
+    const city = prior.local
+      ? await localPage(prior.index, scope, page, signal, (i, n) =>
+          note("Indexing locally · " + i + " / " + n),
+        )
+      : await publicScope(prior, scope, page, signal);
+    return () => {
+      city.folderColors = prior.folderColors;
+      load(city);
+      pickPath(path);
+    };
+  });
+}
+function showExample() {
+  run("Opening VS Code…", async () => {
+    const city = await codeSample("src/vs/editor");
+    return () => load(city);
+  });
+}
+const folders = setupFolders({ editor, navigate, showExample });
+
 $("form").onsubmit = (e) => {
   e.preventDefault();
   const input = $("#url").value;
   run("Reading GitHub…", async (signal) => {
+    const folder = folderSpec(input);
+    if (folder) {
+      const city = await folderURLCity(folder, 1, signal);
+      return () => {
+        versions.hidden = true;
+        load(city);
+      };
+    }
     const pr = pullSpec(input);
     if (pr) {
       const city = await fetchPull(pr, signal);
@@ -1829,9 +1989,14 @@ if (editor) {
   window.addEventListener("message", (e) => {
     if (!revisions.editorMessage(e.data)) return;
     if (e.data?.type === "city" && e.data.city?.local) {
-      load(e.data.city);
+      if (e.data.city.index && activeCity?.local)
+        e.data.city.folderColors = activeCity.folderColors;
       document.body.classList.add("loaded");
+      load(e.data.city);
+      pickPath(e.data.path);
+      if (e.data.notice) note(e.data.notice);
     }
+    if (e.data?.type === "scopeError") note(e.data.message);
     if (e.data?.type === "error") {
       document.body.classList.remove("loaded");
       note(e.data.message);
@@ -1848,13 +2013,7 @@ if (reportNode) {
     viewed: revisions.review.viewed,
     stop: stopTour,
   });
-} else
-  load({
-    name: "expressjs/express",
-    files: demo.files,
-    treeId: demo.sha,
-    demo: true,
-  });
+} else load(demoCity());
 if (editor) note("Reading workspace…");
 requestAnimationFrame(frame);
 
@@ -1919,6 +2078,7 @@ function drawCard() {
     "#a7bbdc",
   );
   const parts = repo.split("/");
+  if (activeCity.scope) label(activeCity.scope, 56, 349, 17, accent);
   if (parts.length > 1) label(parts[0] + "/", 54, 208, 26, "#baccdf");
   label(parts.at(-1), 52, 263, 50, "white");
   label(
@@ -1939,7 +2099,7 @@ function drawCard() {
     26,
     "#c5d6f2",
   );
-  const groups = [...groupBy(items, kind)].sort(
+  const groups = [...groupBy(items, colorKey)].sort(
     (a, b) => b[1].length - a[1].length,
   );
   let x = 56;
@@ -2011,8 +2171,14 @@ function cityURL() {
   }
   if (activeCity.battle) params.set("battle", activeCity.battle.join(","));
   else if (activeCity.profile) params.set("profile", repo.slice(1));
+  else if (activeCity.sampleTag) params.set("example", "vscode");
   else if (!activeCity.demo) params.set("repo", repo);
-  if (ref !== "HEAD") params.set("ref", ref);
+  if (activeCity.scope) params.set("folder", activeCity.scope);
+  if (activeCity.index && !!activeCity.folderColors !== !!activeCity.sampleTag)
+    params.set("color", activeCity.folderColors ? "folder" : "type");
+  if (activeCity.page > 1) params.set("page", activeCity.page);
+  if (activeCity.index && selectedFile) params.set("file", selectedFile);
+  if (ref !== "HEAD" && !activeCity.sampleTag) params.set("ref", ref);
   if (source !== activeCity.files) params.set("language", kind(source[0]));
   if ($("#theme").selectedIndex) params.set("theme", $("#theme").selectedIndex);
   url.hash = params.toString();
@@ -2095,9 +2261,15 @@ function openLink() {
     });
     return;
   }
+  const scope = params.get("folder") || "",
+    page = Number(params.get("page") ?? "1");
   const theme = params.get("theme");
   const lang = params.get("language");
   const apply = () => {
+    if (activeCity.index && ["folder", "type"].includes(params.get("color"))) {
+      activeCity.folderColors = params.get("color") === "folder";
+      build();
+    }
     if (/^[0-3]$/.test(theme)) {
       $("#theme").selectedIndex = Number(theme);
       $("#theme").onchange();
@@ -2110,6 +2282,7 @@ function openLink() {
         build();
       } else note("This language isn't present in the current tree.");
     }
+    if (activeCity.index) pickPath(params.get("file"));
   };
   if (params.has("battle")) {
     compare(params.get("battle").split(","), apply);
@@ -2130,17 +2303,18 @@ function openLink() {
     return;
   }
   if (!params.has("repo")) {
-    stop();
-    versions.hidden = true;
-    $("#url").value = "";
-    $("#theme").selectedIndex = 0;
-    load({
-      name: "expressjs/express",
-      files: demo.files,
-      treeId: demo.sha,
-      demo: true,
+    run("Opening example…", async () => {
+      const city =
+        params.get("example") === "vscode"
+          ? await codeSample(scope, page)
+          : demoCity(scope, page);
+      return () => {
+        versions.hidden = true;
+        $("#theme").selectedIndex = 0;
+        load(city);
+        apply();
+      };
     });
-    apply();
     return;
   }
   run("Opening shared city…", async (signal) => {
@@ -2148,7 +2322,9 @@ function openLink() {
     const revision = params.get("ref") || "HEAD";
     if (revision !== "HEAD" && !/^[a-f0-9]{40}$/i.test(revision))
       throw Error("Invalid commit ID.");
-    const city = await fetchCity(name, revision, signal);
+    const city = scope
+      ? await folderURLCity({ name, ref: revision, scope }, page, signal)
+      : publicPage(await fetchCity(name, revision, signal), "", page);
     return () => {
       versions.hidden = true;
       $("#url").value = name;
