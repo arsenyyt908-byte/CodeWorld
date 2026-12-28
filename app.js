@@ -1,6 +1,16 @@
 import { streets } from "./living.mjs";
+import { setupReportView } from "./cli/view.mjs";
 import { setupRevisions } from "./revisions-ui.mjs";
 import { comparePublic, statusColors } from "./comparison.mjs";
+import {
+  fetchPull,
+  pullSpec,
+  reviewTarget,
+  serializeReview,
+  balanceRatio,
+  balanceColors,
+} from "./review.mjs";
+import { demoReview } from "./review-ui.mjs";
 import { flightModel, guidedFlight } from "./flight.mjs";
 import { snapshots } from "./evolution.mjs";
 import { catalog, language } from "./language.mjs";
@@ -23,6 +33,7 @@ let heat = false,
   importLayer;
 const $ = (s) => document.querySelector(s),
   note = (t) => ($("#note").textContent = t);
+const reportNode = $("#offline-report");
 let atOverview = true;
 let dirty = true,
   contextLost = false;
@@ -215,7 +226,8 @@ function layout(files) {
               1.65,
             ) *
               Math.min(span / 21, 2.8);
-          if (activeCity.comparison)
+          if (activeCity.review) f.h = heightOf(f.size * 42);
+          else if (activeCity.comparison)
             f.peak = heightOf(Math.max(f.before ?? 0, f.after ?? 0));
         });
       x += b.w;
@@ -243,6 +255,18 @@ function drawDistricts() {
   });
   scene.add(bases);
   districts.length = 0;
+}
+const scaleColors = balanceColors.map((c) => new T.Color(c));
+function reviewColor(f) {
+  const color = new T.Color(statusColors[f.status]);
+  if (revisions.review.balance) {
+    const position = balanceRatio(f) * (scaleColors.length - 1);
+    color
+      .copy(scaleColors[Math.floor(position)])
+      .lerp(scaleColors[Math.ceil(position)], position % 1);
+  }
+  if (revisions.review.viewed(f)) color.multiplyScalar(0.16);
+  return color;
 }
 function build() {
   if (scene) {
@@ -317,6 +341,7 @@ function build() {
         ? statusColors[f.status]
         : "#" + palette[k < 0 ? 5 : k],
     );
+    if (activeCity.review) f.color = reviewColor(f);
     colors.push(...f.color);
     heights.push(f.h);
     matrix.makeScale(1.19, f.h, 1.19).setPosition(f.x, f.h / 2, f.z);
@@ -331,7 +356,7 @@ function build() {
     new T.InstancedBufferAttribute(new Float32Array(colors), 3),
   );
   scene.add(mesh);
-  if (activeCity.comparison)
+  if (activeCity.comparison && !activeCity.review)
     mesh.boundingSphere = new T.Sphere(
       new T.Vector3(),
       span * 2 + Math.max(...items.map((f) => f.peak)),
@@ -442,7 +467,7 @@ function build() {
   ]
     .filter(Boolean)
     .join(" · ");
-  if (activeCity.comparison) {
+  if (activeCity.comparison && !activeCity.review) {
     const { counts } = activeCity.comparison;
     $("#stats").textContent =
       items.length -
@@ -452,6 +477,21 @@ function build() {
       " files · " +
       (items.length - counts.unchanged) +
       " changed paths";
+  }
+  if (activeCity.review) {
+    $("#tag").textContent = local
+      ? "LOCAL  /  REVIEW"
+      : (activeCity.sampleReview ? "OFFLINE" : "GITHUB") + "  /  PULL REQUEST";
+    $("h1").textContent = local ? repo : reviewTarget(activeCity);
+    $("#stats").textContent =
+      items.length.toLocaleString("en") +
+      " changed " +
+      (items.length === 1 ? "file" : "files") +
+      " · height by lines changed";
+    if (reportNode)
+      $("#tag").textContent = activeCity.redacted
+        ? "OFFLINE  /  NAMES HIDDEN"
+        : "OFFLINE  /  GIT REVIEW";
   }
   if (!movie)
     $("#machine").hidden =
@@ -463,15 +503,25 @@ function build() {
 function fitOnResize() {
   if (!span) return;
   camera.clearViewOffset();
-  if (activeCity?.comparison && innerWidth <= 700 && !route && ctrl.enabled) {
-    const gapStart = $("#comparison").getBoundingClientRect().bottom;
-    const gapEnd = $("footer").getBoundingClientRect().top;
-    const offset = Math.max(0, (gapStart + gapEnd - innerHeight) / 2);
+  let room;
+  if (activeCity?.comparison && innerWidth < 1180 && !route && ctrl.enabled) {
+    // On a phone the controls sit above the scene. When rotated they sit
+    // beside it. Project the city into the free space in both orientations.
+    const panel = $("#comparison").getBoundingClientRect();
+    const side = panel.right < innerWidth * 0.6;
+    const left = side ? panel.right : 0;
+    const top = side
+      ? $("header").getBoundingClientRect().bottom
+      : panel.bottom;
+    const bottom = $("footer").getBoundingClientRect().top;
+    const width = Math.max(120, innerWidth - left);
+    const height = Math.max(100, bottom - top);
+    room = { x: (width / innerWidth) * 0.91, y: (height / innerHeight) * 0.87 };
     camera.setViewOffset(
       innerWidth,
       innerHeight,
-      0,
-      -offset,
+      -left / 2,
+      (innerHeight - top - bottom) / 2,
       innerWidth,
       innerHeight,
     );
@@ -479,14 +529,15 @@ function fitOnResize() {
   ctrl.maxDistance = Math.max(100, (span * 5) / Math.min(camera.aspect, 1));
   camera.far = Math.max(3000, ctrl.maxDistance * 2);
   camera.updateProjectionMatrix();
+  return room;
 }
 function center() {
   stopTour();
   zoomGoal = focusGoal = null;
-  fitOnResize();
   invalidate();
   if (marker) marker.visible = false;
   $("#detail").hidden = true;
+  const room = fitOnResize();
   if (document.pointerLockElement) document.exitPointerLock();
   const tallest = items.reduce((h, f) => Math.max(h, f.peak ?? f.h), 0);
   // Fit all towers into the viewport from the default orbit direction.
@@ -495,13 +546,13 @@ function center() {
   const direction = new T.Vector3(0.62, 0.505, 0.82).normalize();
   camera.position.copy(ctrl.target).add(direction);
   camera.lookAt(ctrl.target);
-  overviewDistance = fitDistance(camera, ctrl.target);
+  overviewDistance = fitDistance(camera, ctrl.target, room);
   camera.position
     .copy(ctrl.target)
     .addScaledVector(direction, overviewDistance);
   ctrl.update();
 }
-function fitDistance(camera, target) {
+function fitDistance(camera, target, room = { x: 0.85, y: 0.74 }) {
   const inverse = camera.quaternion.clone().invert();
   const corner = new T.Vector3();
   const tanY = Math.tan(T.MathUtils.degToRad(camera.fov / 2)),
@@ -521,8 +572,8 @@ function fitDistance(camera, target) {
         distance,
         corner.z +
           Math.max(
-            Math.abs(corner.x) / (tanX * 0.85),
-            Math.abs(corner.y) / (tanY * 0.74),
+            Math.abs(corner.x) / (tanX * room.x),
+            Math.abs(corner.y) / (tanY * room.y),
           ),
       );
     }
@@ -537,6 +588,7 @@ function load(city) {
   $("#card").hidden = $("#share").hidden = !!city.local;
   $("#copyurl").hidden = true;
   if (city.local) $("#url").value = "";
+  if (city.review && !city.local) $("#url").value = reviewTarget(city);
   activeCity = city;
   revisions.setCity(city);
   repo = city.name;
@@ -621,6 +673,7 @@ function selectTower(f) {
   if (f) marker.position.set(f.x, f.h + 0.08, f.z);
   invalidate();
   p.hidden = !f;
+  if (activeCity.review && innerWidth <= 700) fitOnResize();
   if (!f) return;
   if (movie && !capture) playing(false);
   p.textContent =
@@ -907,6 +960,11 @@ document.onmousemove = (e) => {
 };
 let last = 0;
 function frame(t) {
+  if (reportNode && !document.body.classList.contains("isCity")) {
+    last = t;
+    requestAnimationFrame(frame);
+    return;
+  }
   const dt = Math.min(0.05, (t - last) / 1000);
   last = t;
   if (morph) animateRevision(dt);
@@ -1065,6 +1123,11 @@ $("form").onsubmit = (e) => {
   e.preventDefault();
   const input = $("#url").value;
   run("Reading GitHub…", async (signal) => {
+    const pr = pullSpec(input);
+    if (pr) {
+      const city = await fetchPull(pr, signal);
+      return () => load(city);
+    }
     const city =
       (await profile(input, signal)) ||
       (await fetchCity(repository(input), "HEAD", signal));
@@ -1406,7 +1469,7 @@ function heightOf(bytes) {
 }
 
 function showRevision(side, instant = false) {
-  if (!activeCity.comparison) return;
+  if (!activeCity.comparison || activeCity.review) return;
   revisionSide = side;
   for (const btn of $("#snapshotMode").children)
     btn.setAttribute("aria-pressed", String(btn.dataset.side === side));
@@ -1730,7 +1793,26 @@ function colorActivity(unit) {
   $("#legend").textContent = "Blue → red · up to " + max + " " + unit;
   invalidate();
 }
-const revisions = setupRevisions({ editor, load, select: selectTower, stop });
+const revisions = setupRevisions({
+  editor,
+  load,
+  select: selectTower,
+  stop,
+  recolor: (f) => {
+    const attr = mesh.geometry.getAttribute("hue");
+    const update = (file, i) => {
+      if (i < 0) return;
+      file.color = reviewColor(file);
+      attr.setXYZ(i, ...file.color);
+    };
+    if (f) update(f, items.indexOf(f));
+    else items.forEach(update);
+    if (!f && atOverview && innerWidth < 1180) center();
+    attr.needsUpdate = true;
+    living.recolor();
+    invalidate();
+  },
+});
 if (editor) {
   $("#refresh").onclick = () => editor.postMessage({ type: "refresh" });
   $("#heat").onclick = () => {
@@ -1757,12 +1839,22 @@ if (editor) {
   });
   editor.postMessage({ type: "ready" });
 }
-load({
-  name: "expressjs/express",
-  files: demo.files,
-  treeId: demo.sha,
-  demo: true,
-});
+if (reportNode) {
+  const report = JSON.parse(reportNode.textContent);
+  document.body.classList.add("isCity");
+  load(report);
+  setupReportView(report, {
+    select: selectTower,
+    viewed: revisions.review.viewed,
+    stop: stopTour,
+  });
+} else
+  load({
+    name: "expressjs/express",
+    files: demo.files,
+    treeId: demo.sha,
+    demo: true,
+  });
 if (editor) note("Reading workspace…");
 requestAnimationFrame(frame);
 
@@ -1900,6 +1992,12 @@ $("#cardCopy").onclick = async () => {
 function cityURL() {
   const url = new URL("https://arsenyyt908-byte.github.io/CodeWorld/");
   const params = new URLSearchParams();
+  if (activeCity.review) {
+    serializeReview(activeCity, revisions.review.activePath(), params);
+    if (revisions.review.balance) params.set("color", "balance");
+    url.hash = params.toString();
+    return url;
+  }
   if (activeCity.comparison) {
     if (activeCity.sampleDiff) params.set("compare", "express");
     else {
@@ -1939,13 +2037,42 @@ share.onclick = async () => {
   }
 };
 function openLink() {
-  if (editor) return;
+  if (editor || reportNode) return;
   const params = new URLSearchParams(location.hash.slice(1));
   const loadDiff = (city) => {
     load(city);
     const side = params.get("view");
     if (["before", "after"].includes(side)) showRevision(side, true);
   };
+  if (params.has("pr")) {
+    run("Opening pull request…", async (signal) => {
+      const value = params.get("pr");
+      const city =
+        value === "luau"
+          ? demoReview()
+          : await fetchPull(pullSpec(value), signal);
+      city.balance = params.get("color") === "balance";
+      return () => {
+        load(city);
+        if (
+          ["from", "to"].some(
+            (key, i) =>
+              params.has(key) &&
+              params.get(key) !== city.review[i ? "head" : "base"],
+          )
+        ) {
+          note("The pull request has changed. Showing the current version.");
+          return;
+        }
+        if (params.has("file")) {
+          const file = city.files.find((f) => f.path === params.get("file"));
+          if (file) selectTower(file);
+          else note("This path is no longer in the pull request.");
+        }
+      };
+    });
+    return;
+  }
   if (params.get("compare") === "express") {
     stop();
     $("#url").value = "";

@@ -14,7 +14,9 @@ const fs = require("node:fs"),
     new AbortController().signal,
   );
   assert(project.files.length >= 2);
-  const b = await chromium.launch({ channel: "chrome" });
+  const b = await chromium.launch({
+    channel: process.env.BROWSER_CHANNEL || "chrome",
+  });
   try {
     const p = await b.newPage({ viewport: { width: 800, height: 720 } });
     const errors = [];
@@ -62,6 +64,7 @@ const fs = require("node:fs"),
     await p.click("#compareGit");
     assert(await p.isHidden("#diffProject"));
     assert(await p.isHidden("#tryDiff"));
+    assert(await p.isHidden("#tryPull"));
     await p.click("#branches");
     assert.equal(await p.evaluate(() => out.at(-1).type), "refs");
     await p.evaluate(() =>
@@ -105,6 +108,7 @@ const fs = require("node:fs"),
           city: {
             name: "Test",
             local: true,
+            lineStats: true,
             comparison: {
               base: { label: "main", sha: "a".repeat(40) },
               head: { label: "topic/one", sha: "b".repeat(40) },
@@ -117,6 +121,8 @@ const fs = require("node:fs"),
                 after: 33,
                 size: 33,
                 status: "modified",
+                additions: 1,
+                deletions: 1,
               },
             ],
           },
@@ -138,6 +144,28 @@ const fs = require("node:fs"),
       type: "snapshot",
       path: "index.ts",
     });
+    await p.click("#reviewLocal");
+    await p.waitForSelector("body.reviewing");
+    assert(await p.isHidden("#openPull"));
+    assert(await p.isHidden("#share"));
+    await p.click("#reviewBalance");
+    await p.click("#reviewNext");
+    assert.match(await p.innerText("#detail"), /index\.ts[\s\S]*\+1\s+−1/);
+    assert.equal(await p.locator("#detail a").count(), 0);
+    await p.click("#detail .toggleViewed");
+    assert(await p.isDisabled("#reviewNext"));
+    assert(await p.isDisabled("#detail .skipFile"));
+    const count = await p.evaluate(() => out.length);
+    await p.click("#detail button:has-text('Open diff')");
+    assert.equal(await p.evaluate(() => out.length), count + 1);
+    assert.deepEqual(await p.evaluate(() => out.at(-1)), {
+      type: "snapshot",
+      path: "index.ts",
+    });
+    await p.click("#exitDiff");
+    await p.waitForSelector("#reviewLocal");
+    assert(await p.isVisible("#snapshotMode"));
+    assert(await p.isHidden("#reviewPanel"));
     await p.click("#exitDiff");
     assert.equal(await p.evaluate(() => out.at(-1).type), "refresh");
     await p.evaluate((city) => postMessage({ type: "city", city }, "*"), city);
@@ -145,7 +173,7 @@ const fs = require("node:fs"),
     assert(await p.isHidden("#comparison"));
     assert.deepEqual(errors, []);
     console.log(
-      "PASS workspace scan, offline webview, heatmap, Lua navigation, refresh and file open",
+      "PASS workspace scan, offline webview, heatmap, Lua navigation, refresh, committed line review and snapshot requests",
     );
   } finally {
     await b.close();

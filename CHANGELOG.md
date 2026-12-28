@@ -1,3 +1,18 @@
+# CodeWorld 2.1.0 Stable
+
+[**Review a real Luau pull request**](https://arsenyyt908-byte.github.io/CodeWorld/#pr=luau&color=balance) · [**Explore an offline Git report**](https://arsenyyt908-byte.github.io/CodeWorld/review.html) · [Install for VS Code](https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city)
+
+Which file would you open first in a change touching 126 paths? [Luau #3207](https://github.com/luau-lang/luau/pull/3207) added 6,749 lines and removed 1,349. In CodeWorld, the biggest changes become the tallest towers.
+
+- **Browser** · Paste a public GitHub PR URL or `owner/repo#123`. Filter the changed files, search renamed paths and jump to a GitHub diff. Public links warn you if the revisions have changed.
+- **VS Code** · Choose **Compare → Review by lines** to inspect local commits. **Mark viewed** dims a tower. **Next file** skips files you have already checked. Open committed snapshots side by side without switching branches.
+- **Command line** · Download `CodeWorld-CLI.cjs` and run `node CodeWorld-CLI.cjs --out review.html` inside a trusted repository with Node.js 22 and Git. The new file includes a 3D view and a printable table. Use `--redact` to replace repository and file names and remove revision IDs.
+- **Mobile** · The city fits beside or below the panel as you rotate your screen. File details leave more room to see the selected tower.
+
+The Luau demo works offline. Other public pull requests use GitHub's [file listing API](https://docs.github.com/en/rest/pulls/pulls#list-pull-requests-files) and require complete results. Viewed marks are local to your review. CodeWorld never submits an approval to GitHub.
+
+[CLI guide](https://github.com/arsenyyt908-byte/CodeWorld/blob/v2.1.0/cli/README.md) · [English walkthrough](https://youtu.be/50AgW774-EE) · [VS Code Short](https://youtube.com/shorts/DXFt10dlDAg)
+
 # CodeWorld 2.0.0 Stable
 
 **[Explore two Express snapshots in 3D](https://arsenyyt908-byte.github.io/CodeWorld/#compare=express)** · [Standalone HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.0.0/CodeWorld.html) · [VS Code extension 2.0.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.0.0/CodeWorld-2.0.0.vsix)

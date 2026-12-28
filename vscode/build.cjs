@@ -9,7 +9,7 @@ const manifest = {
   version,
   publisher: "arsenyyt908-byte",
   description:
-    "Compare Git branches in 3D, open file diffs, trace imports and explore your workspace as a city.",
+    "Review Git changes in a 3D city. Rank files by lines changed, open diffs, trace imports and track your review locally.",
   categories: ["Visualization", "Other"],
   keywords: ["code city", "git diff", "git", "visualization", "luau"],
   homepage: "https://arsenyyt908-byte.github.io/CodeWorld/",
@@ -22,6 +22,7 @@ const manifest = {
     url: "https://github.com/arsenyyt908-byte/CodeWorld.git",
   },
   main: "./extension.js",
+  files: ["extension.js", "city.html", "icon.png", "README.md", "LICENSE"],
   icon: "icon.png",
   capabilities: {
     untrustedWorkspaces: { supported: false },

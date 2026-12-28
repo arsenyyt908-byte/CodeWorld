@@ -6,6 +6,8 @@ export const statusColors = {
   modified: "#ffbb52",
   removed: "#ff5158",
   unchanged: "#55769a",
+  renamed: "#ba9aff",
+  copied: "#61b4ff",
 };
 
 export function revision(input) {

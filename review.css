@@ -1,0 +1,351 @@
+#tryPull {
+  margin-top: 8px;
+  background: linear-gradient(110deg, #1d2852, #0d1d39);
+  border-color: #7e9ef051;
+}
+#tryPull span:first-child {
+  color: #b6caff;
+}
+#reviewPanel {
+  margin: 9px 0 11px;
+}
+#reviewMode {
+  display: flex;
+  gap: 3px;
+  background: #050d20;
+  border-radius: 10px;
+  padding: 3px;
+  margin-top: 8px;
+}
+#reviewMode button {
+  color: #b4cbe9;
+  background: transparent;
+  font-size: 12px;
+  padding: 5px 8px;
+  flex: 1;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  border-radius: 7px;
+}
+#reviewMode button[aria-pressed="true"] {
+  border-color: #3b668a;
+  color: #89ffdf;
+  background: #173351;
+}
+#balanceLegend {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 14px 0 10px;
+  color: #c5d8f6;
+  font-size: 12px;
+}
+#balanceLegend span:nth-child(2) {
+  text-align: center;
+}
+#balanceLegend span:last-child {
+  text-align: right;
+}
+#balanceLegend::before {
+  content: "";
+  grid-column: 1/-1;
+  height: 6px;
+  border-radius: 4px;
+  background: linear-gradient(
+    to right,
+    #ff586e,
+    #f59c4d,
+    #ac93fc,
+    #4abafb,
+    #3ce9b8
+  );
+  margin-bottom: 5px;
+}
+body.reviewing #lineTotals b {
+  font-size: 15px;
+}
+body.reviewing #reviewNumbers a {
+  padding: 6px 9px;
+  font-size: 12px;
+}
+#reviewNumbers,
+#reviewMeter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+#reviewNumbers {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+#reviewNumbers a {
+  color: var(--blue);
+  text-decoration: none;
+  font-weight: 600;
+  white-space: nowrap;
+}
+#reviewNumbers a:hover {
+  text-decoration: underline;
+}
+.reviewTotals {
+  font:
+    600 14px Consolas,
+    monospace;
+  white-space: pre;
+}
+.reviewTotals b:first-child {
+  color: #63faba;
+}
+.reviewTotals b:last-child {
+  color: #ff7f8c;
+}
+#reviewMeter {
+  margin: 8px 0;
+  color: #d4e4ff;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+#reviewNext {
+  background: #153d4b;
+  color: #81ffe4;
+  border: 1px solid #65efdf66;
+  font-size: 12px;
+  padding: 6px 10px;
+}
+#reviewBar {
+  appearance: none;
+  height: 4px;
+  width: 100%;
+  display: block;
+  border: 0;
+  border-radius: 4px;
+  background: #233551;
+  color: var(--mint);
+  overflow: hidden;
+}
+#reviewBar::-webkit-progress-bar {
+  background: #233551;
+}
+#reviewBar::-webkit-progress-value {
+  background: var(--mint);
+  transition: width 0.25s ease-out;
+}
+#reviewBar::-moz-progress-bar {
+  background: var(--mint);
+}
+#reviewLocal {
+  color: var(--mint);
+  width: 100%;
+  font-size: 13px;
+  padding: 8px;
+  margin-bottom: 8px;
+}
+body.reviewing #comparison {
+  min-width: 255px;
+}
+body.reviewing #refLabels {
+  font-size: 12px;
+}
+body.reviewing #detail .toggleViewed {
+  color: #a7fff0;
+  border-color: #6ce4d570;
+}
+body.reviewing #detail .toggleViewed[aria-pressed="true"] {
+  color: #041726;
+  background: #73f4d2;
+}
+body.reviewing #detail {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+body.reviewing #detail .diffActions a {
+  text-decoration: none;
+}
+body.reviewing #diffRows button span:last-child {
+  font-family: Consolas, monospace;
+  font-size: 13px;
+  white-space: pre;
+  display: block;
+}
+body.reviewing #diffRows button span:nth-child(2) {
+  min-width: 0;
+}
+body.reviewing #diffRows button span:first-child {
+  min-width: 72px;
+}
+@media (max-width: 700px) {
+  body.reviewing #refLabels {
+    display: none;
+  }
+  #reviewMode,
+  #balanceLegend {
+    margin: 0;
+  }
+  #reviewMode button {
+    padding: 3px 6px;
+  }
+  #reviewPanel {
+    margin: 0;
+  }
+  #reviewNumbers {
+    font-size: 12px;
+  }
+  #reviewMeter {
+    margin: 4px 0;
+  }
+  #reviewNext {
+    padding: 4px 8px;
+  }
+  body.reviewing #detail {
+    max-height: 34vh;
+  }
+  body.reviewing #diffRows button {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px;
+    padding: 9px 4px;
+  }
+  body.reviewing #diffRows button span:nth-child(2) {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  body.reviewing #diffRows button span:last-child {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+@media (max-height: 620px) {
+  body.reviewing #refLabels {
+    display: none;
+  }
+  #reviewPanel {
+    margin: 4px 0;
+  }
+  #reviewMeter {
+    margin: 4px 0;
+  }
+  #reviewNext {
+    padding: 4px 8px;
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  body.reviewing #reviewNumbers,
+  body.reviewing #tag {
+    display: none;
+  }
+  body.reviewing #reviewMode {
+    margin: 0;
+  }
+  body.reviewing #reviewMode button {
+    padding: 3px 6px;
+  }
+  body.reviewing #comparison {
+    max-width: 234px;
+    min-width: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #reviewBar::-webkit-progress-value {
+    transition: none;
+  }
+}
+@media (max-width: 700px) {
+  body.reviewing #rail {
+    bottom: 58px;
+    max-width: 94vw;
+  }
+  body.reviewing #detail {
+    padding: 10px 12px;
+    line-height: 1.55;
+    max-width: min(320px, 94vw);
+  }
+  body.reviewing #detail .diffActions > * {
+    font-size: 12px;
+    padding: 5px 7px;
+  }
+  body.reviewing #detail .diffActions {
+    margin-top: 5px;
+  }
+  body.reviewing:has(#detail:not([hidden]))
+    :is(
+      #reviewMode,
+      #changeCounts,
+      #balanceLegend,
+      #reviewNumbers,
+      #stats,
+      #tag
+    ) {
+    display: none;
+  }
+  body.reviewing:has(#detail:not([hidden])) #reviewPanel {
+    margin: 0;
+  }
+  body.reviewing:has(#detail:not([hidden])) #comparison {
+    gap: 4px;
+  }
+  body.reviewing #lineTotals b {
+    font-size: 13px;
+  }
+  body.reviewing #reviewNumbers a {
+    padding: 4px 6px;
+  }
+}
+@media (max-width: 390px) {
+  body.comparing footer {
+    gap: 4px;
+  }
+  body.comparing footer button {
+    font-size: 11px;
+    padding: 7px 5px;
+  }
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  body.comparing #comparison {
+    max-width: 224px;
+    min-width: 0;
+  }
+  body.comparing aside {
+    top: 86px;
+  }
+  body.comparing header :is(#project, #install) {
+    display: none;
+  }
+  body.comparing header #actions {
+    width: auto;
+  }
+  body.comparing header {
+    gap: 4px;
+    padding: 6px;
+    flex-wrap: wrap;
+  }
+  body.comparing header button,
+  body.comparing header input {
+    font-size: 11px;
+    padding: 6px 7px;
+  }
+  body.comparing aside h1 {
+    max-width: 220px;
+    white-space: nowrap;
+    display: block;
+    text-overflow: ellipsis;
+  }
+  body.comparing #refLabels {
+    display: none;
+  }
+  body.comparing #comparison {
+    gap: 4px;
+  }
+  body.comparing #rail {
+    bottom: 51px;
+    max-width: 50vw;
+  }
+  body.comparing #detail {
+    max-height: 55vh;
+  }
+  body.reviewing #changeCounts button {
+    padding: 2px 0;
+  }
+  body.reviewing #reviewPanel {
+    margin: 0;
+  }
+}

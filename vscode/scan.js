@@ -2,6 +2,7 @@ const fs = require("node:fs/promises"),
   path = require("node:path");
 const { promisify } = require("node:util");
 const exec = promisify(require("node:child_process").execFile);
+const { localGitEnv } = require("./git-env.cjs");
 const { language } = require("../language.mjs"),
   { readSource, MAX_FILES } = require("../data.mjs");
 const skip = new Set([
@@ -33,6 +34,9 @@ async function history(root, signal) {
       "git",
       [
         "--no-pager",
+        "--no-replace-objects",
+        "-C",
+        root,
         "log",
         "-50",
         "--relative",
@@ -46,7 +50,7 @@ async function history(root, signal) {
         ".",
       ],
       {
-        cwd: root,
+        env: localGitEnv(),
         windowsHide: true,
         signal,
         timeout: 6000,

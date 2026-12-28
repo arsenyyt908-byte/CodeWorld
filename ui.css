@@ -133,7 +133,8 @@ input:focus-visible {
   overflow-wrap: anywhere;
   text-align: left;
 }
-#tryDiff {
+#tryDiff,
+#tryPull {
   width: 100%;
   display: grid;
   gap: 5px;
@@ -143,17 +144,20 @@ input:focus-visible {
   background: linear-gradient(108deg, #123b46, #10203e);
   border-color: #5cefc74d;
 }
-#tryDiff:hover {
+#tryDiff:hover,
+#tryPull:hover {
   border-color: var(--mint);
 }
-#tryDiff span {
+#tryDiff span,
+#tryPull span {
   color: var(--muted);
   font-size: 13px;
 }
 #tryDiff span:first-child {
   color: #86ffe5;
 }
-#tryDiff strong {
+#tryDiff strong,
+#tryPull strong {
   font-size: 17px;
 }
 #comparison {
@@ -429,7 +433,7 @@ body:has(#routeStop:not([hidden]))
     font-size: 12px;
   }
 }
-#changeCounts button:last-child {
+body:not(.reviewing) #changeCounts button:last-child {
   color: #b4c9e6;
 }
 @media (max-width: 700px) {

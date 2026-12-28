@@ -4,7 +4,44 @@ const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
 const { execFileSync } = require("node:child_process");
-const { compareGit, refs, readBlob } = require("../dist/git.cjs");
+const { localGitEnv } = require("./git-env.cjs");
+
+test("restore empty Git settings dropped by the editor without modifying the parent environment", () => {
+  const parent = {
+    GIT_CONFIG_COUNT: "2",
+    GIT_CONFIG_KEY_0: "demo.empty",
+    GIT_CONFIG_KEY_1: "demo.keep",
+    GIT_CONFIG_VALUE_1: "yes",
+    GIT_CONFIG_KEY_3: "demo.outside",
+  };
+  const env = localGitEnv(parent);
+  assert.equal(env.GIT_CONFIG_VALUE_0, "");
+  assert.equal(env.GIT_CONFIG_VALUE_1, "yes");
+  assert.equal(env.GIT_CONFIG_VALUE_3, undefined);
+  assert.equal(parent.GIT_CONFIG_VALUE_0, undefined);
+  assert.equal(env.GIT_OPTIONAL_LOCKS, "0");
+  assert.equal(env.GIT_ALLOW_PROTOCOL, "");
+});
+const { compareGit, refs, readBlob, parseChanges } = require("../dist/git.cjs");
+
+test("Git names with newlines and tabs roundtrip and incomplete lines are rejected", () => {
+  const file = "dir/a\n\tfile.txt";
+  const prefix = ":100644 100644 aaaaaaa bbbbbbb M\0" + file + "\0";
+  const records = Buffer.from(prefix + "7\t4\t" + file + "\0");
+  assert.deepEqual(parseChanges(records), [
+    { path: file, status: "modified", additions: 7, deletions: 4 },
+  ]);
+  assert.throws(() => parseChanges(Buffer.from(prefix)), /Missing/);
+  assert.throws(
+    () => parseChanges(Buffer.from(prefix + "2\t-\t" + file + "\0")),
+    /Incomplete/,
+  );
+  assert.throws(() => parseChanges(records.subarray(0, -1)), /Incomplete/);
+  assert.throws(
+    () => parseChanges(Buffer.from(prefix + "7\t4\tother.txt\0")),
+    /Unmatched/,
+  );
+});
 
 test("two local branches, read-only UTF-8 snapshots, nested folder scope and an untouched working tree", async (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "codeworld-git-"));
@@ -63,6 +100,21 @@ test("two local branches, read-only UTF-8 snapshots, nested folder scope and an 
   assert(!JSON.stringify(city).includes("return 1"));
   assert(!blobs.has("outside.js"));
   assert.equal(blobs.size, 6);
+  assert.equal(city.lineStats, true);
+  const counts = city.files
+    .filter((f) => f.status !== "unchanged")
+    .map((f) => [f.path, f.additions, f.deletions])
+    .sort();
+  assert.deepEqual(
+    counts,
+    [
+      ["new.js", 1, 0],
+      ["remove.txt", 0, 1],
+      ["файл #1.lua", 1, 1],
+    ].sort(),
+  );
+  const same = await compareGit(folder, "main", "main", signal);
+  assert.equal(same.city.lineStats, false);
   assert.equal(
     (await compareGit(folder, "HEAD~1", "HEAD", signal)).city.comparison.counts
       .modified,

@@ -4,17 +4,41 @@
 
 **[Launch the demo](https://arsenyyt908-byte.github.io/CodeWorld/)** · **[Install for VS Code](https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city)** · [Download the standalone HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html) · [Language catalog](LANGUAGES.md) · [Release notes](CHANGELOG.md) · [Русский](README.ru.md)
 
+[Watch the 35-second walkthrough](https://youtu.be/50AgW774-EE) · [VS Code in 29 seconds](https://youtube.com/shorts/DXFt10dlDAg) · [Offline Git reports](cli/README.md)
+
+## Which files would you review first?
+
+[**Explore 126 changed files in Luau**](https://arsenyyt908-byte.github.io/CodeWorld/#pr=luau&color=balance) · [Original pull request](https://github.com/luau-lang/luau/pull/3207)
+
+[![A pull request in CodeWorld. Tall towers mark the largest edits, with teal additions and coral deletions.](docs/review.png)](https://arsenyyt908-byte.github.io/CodeWorld/#pr=luau&color=balance)
+
+Paste a public GitHub pull request URL or `owner/repo#123` into **Build city**. Each tower represents one changed path. Height uses the number of lines added plus lines removed on a logarithmic scale. **Line balance** separates additions from deletions. **File status** shows added, modified, deleted and renamed paths.
+
+* Choose **Next file** to start with the largest change. Click **GitHub diff** to read the patch. Mark a file viewed to dim it. **Browse files** can search the previous name of a renamed file.
+* **Share** includes the selected path and revision IDs. If the PR moves, CodeWorld warns you and opens the current overview. Your checkmarks stay in this tab when session storage is available. Nothing is submitted to the PR.
+* The Luau example works offline. Other PRs use the public GitHub API, which can include patches in the response. CodeWorld keeps the file metadata and line counts. [GitHub lists up to 3,000 changed files](https://docs.github.com/en/rest/pulls/pulls#list-pull-requests-files). Incomplete results are rejected.
+
+### Take a review offline
+
+[Download CodeWorld CLI](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld-CLI.cjs) and run this inside a trusted Git repository with Node.js 22 installed.
+
+```sh
+node CodeWorld-CLI.cjs --base HEAD~1 --head HEAD --out review.html
+```
+
+Open `review.html` to explore a 3D city or read a printable table. The report includes relative paths and commit IDs. Add `--redact` to replace names and hide commit IDs. Source code stays out of the report. [See the CodeWorld 1.7 → 2.0 example](https://arsenyyt908-byte.github.io/CodeWorld/review.html) · [CLI options](cli/README.md)
+
 ## What changed between two commits?
 
 **[Try the Express comparison](https://arsenyyt908-byte.github.io/CodeWorld/#compare=express)** · [July 2011](https://github.com/expressjs/express/commit/9f2b344be8246f540b9ab6256f8f499d26c38fc0) and [April 2012](https://github.com/expressjs/express/commit/27b1b5e3b38c0eb90d74fd70a29d54f902a4964d) both have **209 files**. Only **52** stayed identical at the same path. Switch between **Base**, **Both** and **Head** to see how the city changed. This demo works offline.
 
-[![Express in Git Compare with 108 added, 108 removed, 49 modified and 52 unchanged paths](docs/compare.png)](https://arsenyyt908-byte.github.io/CodeWorld/#compare=express)
+[![Express in Git Compare with 108 added, 108 removed, 49 modified and 52 unchanged paths](docs/compare-en.gif)](https://arsenyyt908-byte.github.io/CodeWorld/#compare=express)
 
 Open **Compare** in the browser, enter a public GitHub repository and pick two branches, tags or commits. Each path keeps its lot. Green marks additions, red marks removals, orange marks edits, and blue-gray marks unchanged files. Select a count to filter the list, then pick a file to fly to it. **Share** pins the comparison to both commits.
 
 Compare checks Git object IDs and modes, so it catches equal-size edits. It compares two snapshots directly. A rename appears as one removal and one addition. Incomplete trees and pairs with more than 3,500 distinct file paths are rejected. The browser reads GitHub metadata and links to the source at each revision.
 
-**[Download the 2.0.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.0.0/CodeWorld-2.0.0.vsix)** to compare commits in a local repository. Select a modified tower and choose **Open diff in VS Code**. Both snapshots are read-only and your working tree stays untouched.
+**[Download the 2.1.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.1.0/CodeWorld-2.1.0.vsix)** to compare commits in a local repository. Select a modified tower and choose **Open diff in VS Code**. Both snapshots are read-only and your working tree stays untouched.
 
 ## CodeWorld in VS Code
 
@@ -33,7 +57,7 @@ Turn on **Git heat** to see which files changed most often over the last 50 loca
 code --install-extension arsenyyt908-byte.codeworld-city
 ```
 
-For manual installation, [download the 2.0.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.0.0/CodeWorld-2.0.0.vsix), press **F1** and run **Extensions: Install from VSIX…**.
+For manual installation, [download the 2.1.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.1.0/CodeWorld-2.1.0.vsix), press **F1** and run **Extensions: Install from VSIX…**.
 
 </details>
 
@@ -116,7 +140,7 @@ Use Node.js 22. Run `npm ci` followed by `npm run build`. Open `dist/index.html`
 
 `npm test` builds the app, runs the Node data tests and exercises desktop Chrome using controlled network responses. The default suite needs no live API access. Use `npm run test:online` to check Express and its history against GitHub. Set the environment variable `BROWSER_CHANNEL=msedge` to run the same tests in Edge. Both browser suites require the selected browser to be installed. Run `node test.cjs --preview` after a build to refresh the screenshot.
 
-Run `node comparison.test.cjs --online` after a build for a live GitHub comparison. The browser and the extension share the snapshot comparison logic in `comparison.mjs`. Navigation lives in `flight.mjs`, the comparison controls in `revisions-ui.mjs`, and the local Git adapter in `vscode/git.js`.
+Use `npm run test:cli` to test the self-contained report generator. Run `node comparison.test.cjs --online` and `node review.test.cjs --online` after a build for live GitHub comparisons and PR checks. The browser and the extension share the snapshot comparison logic in `comparison.mjs`. Navigation lives in `flight.mjs`, the comparison controls in `revisions-ui.mjs`, and the local Git adapter in `vscode/git.js`.
 
 Contributions welcome, particularly language-aware dependency parsers, accessible navigation and file-level CI annotations. Include a test fixture or a screenshot for visual changes.
 

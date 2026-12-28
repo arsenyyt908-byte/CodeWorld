@@ -2,6 +2,7 @@ node_modules/
 dist/
 *.zip
 CodeWorld.html
+codeworld-review.html
 release/
 sample.json
 extra.txt

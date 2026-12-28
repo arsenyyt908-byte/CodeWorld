@@ -1,0 +1,214 @@
+body:not(.isCity) > :not(#reportText),
+body.isCity #reportText,
+header form,
+#folder,
+#compareGit,
+#exitDiff,
+#share,
+#card,
+#tools h3,
+#tools h3 ~ *,
+#openPull {
+  display: none !important;
+}
+body:not(.isCity) {
+  overflow: auto;
+  min-height: 100vh;
+  background: #081121;
+}
+#reportText {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 40px 5vw 64px;
+}
+.reportHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.reportHead strong {
+  font-size: 20px;
+  letter-spacing: -0.7px;
+}
+#reportText h2 {
+  font-size: clamp(22px, 3vw, 34px);
+  letter-spacing: -0.7px;
+  margin: 36px 0 8px;
+  overflow-wrap: anywhere;
+}
+#reportText p {
+  line-height: 1.75;
+  color: #b9c9e6;
+  font-variant-numeric: tabular-nums;
+}
+#reportText p strong,
+#reportText tbody td:nth-child(3) {
+  color: #71f1c0;
+}
+#reportText p em,
+#reportText tbody td:nth-child(4) {
+  color: #ff8796;
+  font-style: normal;
+}
+#reportText table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: 24px;
+  text-align: right;
+  font-size: clamp(11px, 1.3vw, 14px);
+  font-variant-numeric: tabular-nums;
+}
+#reportText td,
+#reportText th {
+  padding: 10px 6px;
+  border-bottom: 1px solid #354662;
+}
+#reportText th:first-child {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+#reportText tbody th {
+  font:
+    normal 1em Consolas,
+    monospace;
+  white-space: pre-wrap;
+}
+#reportText caption {
+  padding-bottom: 18px;
+  text-align: left;
+  color: #c5d8fa;
+}
+#reportText tbody tr:hover {
+  background: #152645;
+}
+#reportText td[colspan] {
+  color: #a7c8e8;
+}
+#reportText th button {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font: inherit;
+  color: #cae2ff;
+}
+#reportText th button:hover {
+  text-decoration: underline;
+  color: #abffed;
+}
+#reportText .seen th button:before {
+  content: "✓ ";
+  color: #75ecd8;
+}
+#reportText .lineMeter {
+  display: flex;
+  width: 100%;
+  height: 3px;
+  margin-top: 6px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+#reportText .lineMeter i:first-child {
+  background: #60e2c3;
+}
+#reportText .lineMeter i:last-child {
+  background: #ff7487;
+}
+#reportText .added {
+  color: #71f1c0;
+}
+#reportText .modified {
+  color: #ffd090;
+}
+#reportText .removed {
+  color: #ff8796;
+}
+#reportControls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+#reportControls input {
+  width: auto;
+  flex: 1;
+  min-width: 120px;
+}
+#reportSummary {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: #c5d8fa;
+  padding: 6px;
+}
+#reportText #reportControls:not([hidden]) + table caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#showCity,
+#showTable {
+  background: #68efda;
+  color: #08142a;
+  font-weight: 650;
+}
+header #actions {
+  width: auto;
+}
+@media (max-width: 900px) {
+  body.isCity aside {
+    top: 68px;
+  }
+}
+@media (max-width: 440px) {
+  #reportText {
+    padding: 22px 10px 36px;
+  }
+  #reportText td,
+  #reportText th {
+    padding: 8px 3px;
+  }
+  .reportHead strong {
+    font-size: 16px;
+  }
+  header #actions button {
+    font-size: 11px;
+    padding: 7px;
+  }
+}
+@media print {
+  body.isCity #reportText {
+    display: block !important;
+  }
+  body > :not(#reportText),
+  #showCity,
+  #reportControls,
+  #offlineHelp {
+    display: none !important;
+  }
+  #reportText tr[hidden] {
+    display: table-row !important;
+  }
+  html,
+  body,
+  body:not(.isCity) {
+    overflow: visible;
+    background: #fff;
+    margin: 0;
+    height: auto;
+  }
+  #reportText {
+    padding: 0;
+  }
+  #reportText,
+  #reportText * {
+    color: #121825 !important;
+  }
+  #reportText tr {
+    break-inside: avoid;
+  }
+}

@@ -739,14 +739,16 @@
       gap: 6px;
     }
     /*ui*/
+    /*review-ui*/
   </style>
   <header>
     <b><i>◈</i> CodeWorld<span id="version">v__VERSION__ STABLE</span></b>
     <form>
       <input
         id="url"
-        aria-label="GitHub repository or username"
-        placeholder="owner/repo or @user"
+        aria-label="GitHub repository, pull request or username"
+        placeholder="Repo, PR link or @user"
+        title="Paste a GitHub pull request link, owner/repo, or @username"
         required
       /><button>Build city ↗</button>
     </form>
@@ -820,7 +822,28 @@
           Head
         </button>
       </div>
+      <div id="reviewMode" role="group" aria-label="Review colors" hidden>
+        <button id="reviewStatus" aria-pressed="true">File status</button>
+        <button id="reviewBalance" aria-pressed="false">Line balance</button>
+      </div>
       <div id="changeCounts"></div>
+      <div id="balanceLegend" hidden>
+        <span>Removed</span><span>Even</span><span>Added</span>
+      </div>
+      <button id="reviewLocal" hidden>Review by lines ↗</button>
+      <div id="reviewPanel" hidden>
+        <div id="reviewNumbers">
+          <span id="lineTotals"></span
+          ><a id="openPull" target="_blank" rel="noopener noreferrer"
+            >GitHub ↗</a
+          >
+        </div>
+        <div id="reviewMeter">
+          <span id="reviewCount" aria-live="polite"></span>
+          <button id="reviewNext">Next file →</button>
+        </div>
+        <progress id="reviewBar" aria-label="Files viewed"></progress>
+      </div>
       <div class="diffActions">
         <button id="browseChanges">Browse files</button>
         <button id="exitDiff">Exit compare</button>
@@ -902,11 +925,11 @@
     </p>
     <form id="diffForm">
       <label id="diffProject"
-        >Public GitHub repository
+        >Public GitHub repository or pull request
         <input
           id="diffRepo"
           autocomplete="off"
-          placeholder="owner/repo"
+          placeholder="owner/repo or a pull request URL"
           required
         />
       </label>
@@ -945,6 +968,11 @@
       <span>Try the offline example ↗</span>
       <strong>Express · 209 files → 209 files</strong>
       <span>Only 52 paths stayed unchanged. See why.</span>
+    </button>
+    <button id="tryPull" hidden>
+      <span>Review a pull request offline ↗</span>
+      <strong>Luau #3207 · 126 changed files</strong>
+      <span>Start with the largest change and track your progress.</span>
     </button>
   </dialog>
   <dialog id="diffList" aria-labelledby="diffListTitle">

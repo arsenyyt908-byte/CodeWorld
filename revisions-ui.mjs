@@ -6,6 +6,8 @@ import {
   statusColors,
 } from "./comparison.mjs";
 import sample from "./comparison-demo.json" with { type: "json" };
+import { fetchPull, pullSpec, reviewStates } from "./review.mjs";
+import { setupReview, demoReview, lineLabel } from "./review-ui.mjs";
 const $ = (s) => document.querySelector(s);
 const el = (tag, label) => {
   const a = document.createElement(tag);
@@ -16,7 +18,8 @@ const labelFor = (value) => value[0].toUpperCase() + value.slice(1);
 const bytes = (n) => (n === null ? "—" : n.toLocaleString("en") + " B");
 const short = (s) => (s.label === s.sha ? s.sha.slice(0, 7) : s.label);
 
-export function setupRevisions({ editor, load, select, stop }) {
+export function setupRevisions({ editor, load, select, stop, recolor }) {
+  const review = setupReview({ editor, load, select, openList, recolor });
   const panel = $("#comparison"),
     dialog = $("#diffDialog"),
     list = $("#diffList"),
@@ -36,6 +39,8 @@ export function setupRevisions({ editor, load, select, stop }) {
     request = 0,
     busy = false;
   project.required = !editor;
+  $("#tryPull").hidden = !!editor;
+  let pullMode = false;
   if (editor) {
     $("#diffIntro").textContent =
       "Compare committed files in this local folder. Your working tree stays untouched.";
@@ -77,7 +82,20 @@ export function setupRevisions({ editor, load, select, stop }) {
     }
     choices.hidden = !names.length;
   }
-  project.oninput = resetChoices;
+  function projectMode() {
+    resetChoices();
+    pullMode =
+      !editor &&
+      (/\/pull\//i.test(project.value) ||
+        /^[\w.-]+\/[\w.-]+#/.test(project.value.trim()));
+    base.required = head.required = !pullMode;
+    $(".diffRefs").hidden = $("#branches").hidden = pullMode;
+    $("#runDiff").textContent = pullMode
+      ? "Review files ↗"
+      : "Compare files ↗";
+    if (pullMode) message("Tower height shows lines added plus lines removed.");
+  }
+  project.oninput = projectMode;
   for (const input of [base, head]) input.onfocus = () => (field = input);
   $("#branches").onclick = async () => {
     resetChoices();
@@ -102,7 +120,12 @@ export function setupRevisions({ editor, load, select, stop }) {
     busy = on;
     for (const item of $("#diffForm").elements) item.disabled = on;
     $("#tryDiff").disabled = on;
-    $("#runDiff").textContent = on ? "Comparing…" : "Compare files ↗";
+    $("#tryPull").disabled = on;
+    $("#runDiff").textContent = on
+      ? "Loading…"
+      : pullMode
+        ? "Review files ↗"
+        : "Compare files ↗";
   }
   function cancel() {
     refTask?.abort();
@@ -122,8 +145,9 @@ export function setupRevisions({ editor, load, select, stop }) {
     resetChoices();
     working(false);
     const diff = current.comparison;
-    const reuse = diff && !current.sampleDiff;
+    const reuse = diff && !current.sampleDiff && !current.review;
     project.value = editor ? "" : current.name;
+    projectMode();
     base.value = reuse ? diff.base.label : editor ? "HEAD~1" : "";
     head.value = reuse ? diff.head.label : current.ref || "HEAD";
     dialog.showModal();
@@ -137,6 +161,11 @@ export function setupRevisions({ editor, load, select, stop }) {
     close();
     load(sampleCity());
   };
+  $("#tryPull").onclick = () => {
+    if (editor) return;
+    close();
+    load(demoReview());
+  };
   function failure(error) {
     working(false);
     message(error, true);
@@ -148,6 +177,20 @@ export function setupRevisions({ editor, load, select, stop }) {
     task = new AbortController();
     const { signal } = task;
     try {
+      if (!editor && pullMode) {
+        const spec = pullSpec(project.value);
+        if (!spec)
+          throw Error("Paste a GitHub pull request URL or owner/repo#123.");
+        working(true);
+        message("Loading changed files…");
+        const city = await fetchPull(spec, signal);
+        if (!signal.aborted) {
+          working(false);
+          close();
+          load(city);
+        }
+        return;
+      }
       const a = revision(base.value),
         b = revision(head.value);
       working(true);
@@ -188,15 +231,19 @@ export function setupRevisions({ editor, load, select, stop }) {
     results = current.files.filter(
       (f) =>
         (mode === "all" ||
+          (mode === "pending" && !review.viewed(f)) ||
+          (mode === "viewed" && review.viewed(f)) ||
           (mode === "changes"
             ? f.status !== "unchanged"
             : mode === f.status)) &&
-        f.path.toLowerCase().includes(term),
+        (f.path.toLowerCase().includes(term) ||
+          f.previous?.toLowerCase().includes(term)),
     );
     rows.replaceChildren();
     $("#diffTotal").textContent = results.length
       ? results.length.toLocaleString("en") +
-        " paths · Choose a file to fly to it"
+        (results.length === 1 ? " path" : " paths") +
+        " · Choose a file to fly to it"
       : "No matching paths.";
     const more = el("button", "Show more paths");
     more.className = "moreRows";
@@ -210,9 +257,14 @@ export function setupRevisions({ editor, load, select, stop }) {
           btn = el("button", "");
         btn.style.setProperty("--status", statusColors[f.status]);
         btn.append(
-          el("span", labelFor(f.status)),
+          el("span", (review.viewed(f) ? "✓ " : "") + labelFor(f.status)),
           el("span", f.path),
-          el("span", bytes(f.before) + " → " + bytes(f.after)),
+          el(
+            "span",
+            current.review
+              ? lineLabel(f)
+              : bytes(f.before) + " → " + bytes(f.after),
+          ),
         );
         btn.onclick = () => {
           list.close();
@@ -242,12 +294,18 @@ export function setupRevisions({ editor, load, select, stop }) {
     );
   $("#exitDiff").onclick = () => {
     stop();
+    if (review.back()) return;
     if (editor) editor.postMessage({ type: "refresh" });
-    else load(previous);
+    else {
+      $("#url").value =
+        previous.demo || previous.battle || previous.local ? "" : previous.name;
+      load(previous);
+    }
   };
   function setCity(city) {
     if (!current?.comparison) previous = current;
     current = city;
+    review.setCity(city);
     const diff = city.comparison;
     if (dialog.open) {
       working(false);
@@ -258,7 +316,8 @@ export function setupRevisions({ editor, load, select, stop }) {
     panel.hidden = !diff;
     document.body.classList.toggle("comparing", !!diff);
     $("#compareGit").hidden = !!city.profile || (!!city.local && !editor);
-    $("#compareGit").textContent = diff ? "⇄ Recompare" : "⇄ Compare";
+    $("#compareGit").textContent =
+      diff && !city.review ? "⇄ Recompare" : "⇄ Compare";
     $("#languages").hidden = $("#theme").hidden = !!diff;
     $("#card").hidden = !!city.local || !!diff;
     if (editor) {
@@ -271,12 +330,17 @@ export function setupRevisions({ editor, load, select, stop }) {
     for (const ref of [diff.base, diff.head]) {
       if (ref === diff.head) $("#refLabels").append(" → ");
       const label = el("span", short(ref));
-      label.title = ref.label + " · " + ref.sha;
+      label.title =
+        !ref.sha || ref.label === ref.sha
+          ? ref.label
+          : ref.label + " · " + ref.sha;
       $("#refLabels").append(label);
     }
     const group = $("#changeCounts");
     group.replaceChildren();
-    for (const key of statusNames) {
+    for (const key of city.review
+      ? reviewStates.filter((k) => diff.counts[k])
+      : statusNames) {
       const b = el("button", labelFor(key));
       b.prepend(el("strong", diff.counts[key].toLocaleString("en")));
       b.style.setProperty("--status", statusColors[key]);
@@ -285,6 +349,7 @@ export function setupRevisions({ editor, load, select, stop }) {
     }
   }
   function decorate(p, file) {
+    if (current.review) return review.decorate(p, file);
     const status = el("strong", labelFor(file.status));
     status.style.setProperty("--status", statusColors[file.status]);
     p.replaceChildren(
@@ -342,5 +407,5 @@ export function setupRevisions({ editor, load, select, stop }) {
     }
     return true;
   }
-  return { setCity, decorate, editorMessage, sampleCity };
+  return { setCity, decorate, editorMessage, sampleCity, review };
 }

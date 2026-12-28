@@ -3,25 +3,20 @@ const exec = require("node:util").promisify(
   require("node:child_process").execFile,
 );
 const { revision, objectId, diffTrees } = require("../comparison.mjs");
+const { localGitEnv } = require("./git-env.cjs");
 
 async function git(root, args, signal, maxBuffer = 8 * 1024 * 1024) {
   try {
     const { stdout } = await exec(
       "git",
-      ["--no-pager", "--no-replace-objects", ...args],
+      ["--no-pager", "--no-replace-objects", "-C", root, ...args],
       {
-        cwd: root,
         windowsHide: true,
         signal,
         timeout: 12000,
         maxBuffer,
         encoding: "buffer",
-        env: {
-          ...process.env,
-          GIT_OPTIONAL_LOCKS: "0",
-          GIT_TERMINAL_PROMPT: "0",
-          GIT_NO_LAZY_FETCH: "1",
-        },
+        env: localGitEnv(),
       },
     );
     return stdout;
@@ -31,6 +26,8 @@ async function git(root, args, signal, maxBuffer = 8 * 1024 * 1024) {
       throw Error("Install Git or add it to PATH to compare revisions.");
     if (error.code === "ERR_CHILD_PROCESS_STDIO_MAXBUFFER")
       throw Error("This repository is too large to compare.");
+    if (error.killed)
+      throw Error("Git timed out. Try running in a smaller subdirectory.");
     throw Error(
       "Check that both revisions exist in this local Git repository.",
     );
@@ -53,7 +50,7 @@ async function refs(root, signal) {
   );
   return out.toString().split(/\r?\n/).filter(Boolean);
 }
-async function treeAt(root, input, signal) {
+async function resolveCommit(root, input, signal) {
   const label = revision(input);
   const sha = objectId(
     (
@@ -66,6 +63,10 @@ async function treeAt(root, input, signal) {
       .toString()
       .trim(),
   );
+  return { sha, label };
+}
+async function treeAt(root, input, signal) {
+  const { sha, label } = await resolveCommit(root, input, signal);
   const raw = await git(
     root,
     ["ls-tree", "-r", "-l", "-z", sha, "--", "."],
@@ -96,12 +97,116 @@ async function treeAt(root, input, signal) {
   }
   return { tree, sha, label };
 }
+// Paths in both sections are NUL-delimited, including names with tabs or
+// line breaks. Refuse a partial report if the records cannot be paired.
+const changeKinds = { A: "added", D: "removed", M: "modified", T: "modified" };
+function parseChanges(raw) {
+  const entries = new TextDecoder("utf-8", { fatal: true })
+    .decode(raw)
+    .split("\0");
+  if (entries.pop() !== "") throw Error("Incomplete Git output.");
+  let i = 0;
+  const statuses = new Map(),
+    files = [];
+  while (entries[i]?.startsWith(":")) {
+    const header = entries[i++],
+      path = entries[i++];
+    const status = changeKinds[header.split(" ").at(-1)];
+    if (!path || !status || statuses.has(path))
+      throw Error("Unsupported Git change.");
+    statuses.set(path, status);
+  }
+  for (; i < entries.length; i++) {
+    const match = /^(\d+|-)\t(\d+|-)\t([\s\S]+)$/.exec(entries[i]);
+    if (!match || !statuses.has(match[3]))
+      throw Error("Unmatched Git line count.");
+    const [, add, del, path] = match;
+    const binary = add === "-" && del === "-";
+    if (!binary && (add === "-" || del === "-"))
+      throw Error("Incomplete Git line counts.");
+    const status = statuses.get(path);
+    files.push({
+      path,
+      status,
+      additions: binary ? 0 : Number(add),
+      deletions: binary ? 0 : Number(del),
+      ...(binary ? { binary: true } : {}),
+    });
+    statuses.delete(path);
+  }
+  if (statuses.size) throw Error("Missing Git line counts.");
+  return files;
+}
+async function changedFiles(root, base, head, signal) {
+  const bytes = await git(
+    root,
+    [
+      "diff",
+      "--raw",
+      "--numstat",
+      "-z",
+      "--no-renames",
+      "--no-color",
+      "--no-ext-diff",
+      "--no-textconv",
+      "--ignore-submodules=all",
+      "--relative",
+      base,
+      head,
+      "--",
+      ".",
+    ],
+    signal,
+  );
+  return parseChanges(bytes);
+}
+// For a report only the changes are needed. Large unrelated directories
+// must not count towards the viewer's file limit.
+async function reportGit(root, from, to, signal) {
+  const [base, head] = await Promise.all([
+    resolveCommit(root, from, signal),
+    resolveCommit(root, to, signal),
+  ]);
+  const files = await changedFiles(root, base.sha, head.sha, signal);
+  return { base: base.sha, head: head.sha, files };
+}
+// The extension still offers ordinary comparison if a diff would be too
+// costly or no line counts are available.
+async function lineStats(root, changes, base, head, signal) {
+  if (
+    !changes.length ||
+    changes.reduce((sum, f) => sum + (f.before || 0) + (f.after || 0), 0) >
+      64 * 1024 * 1024
+  )
+    return false;
+  const rows = await changedFiles(root, base, head, signal);
+  const stats = new Map(rows.map((row) => [row.path, row]));
+  if (
+    changes.length !== rows.length ||
+    !changes.every((f) => stats.get(f.path)?.status === f.status)
+  )
+    return false;
+  for (const file of changes) Object.assign(file, stats.get(file.path));
+  return true;
+}
 async function compareGit(root, from, to, signal) {
   const [base, head] = await Promise.all([
     treeAt(root, from, signal),
     treeAt(root, to, signal),
   ]);
   const result = diffTrees(base, head);
+  try {
+    result.lineStats = await lineStats(
+      root,
+      result.files.filter((f) => f.status !== "unchanged"),
+      base.sha,
+      head.sha,
+      signal,
+    );
+  } catch {
+    signal?.throwIfAborted();
+    result.lineStats = false;
+  }
   const blobs = new Map();
   for (const [side, data] of [
     ["base", base],
@@ -132,4 +237,4 @@ async function readBlob(root, entry, signal) {
     throw Error("Only UTF-8 snapshots can be displayed.");
   }
 }
-module.exports = { refs, compareGit, readBlob };
+module.exports = { refs, compareGit, readBlob, reportGit, parseChanges };

@@ -1,20 +1,44 @@
 # CodeWorld
 
-**Посмотрите на код своего проекта с высоты.** Каждый файл становится башней, а каталоги верхнего уровня образуют районы. Цвет показывает тип файла.
+**Посмотри на код своего проекта с высоты.** Каждый файл становится башней, а каталоги верхнего уровня образуют районы. Цвет показывает тип файла.
 
 **[Открыть демо](https://arsenyyt908-byte.github.io/CodeWorld/)** · **[Установить в VS Code](https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city)** · [Скачать HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html) · [Каталог языков](LANGUAGES.md) · [English](README.md)
+
+[Обзор за 35 секунд](https://youtu.be/50AgW774-EE) · [Расширение для VS Code за 29 секунд](https://youtube.com/shorts/DXFt10dlDAg) · [Утилита для Git](cli/README.md)
+
+## С каких файлов начать проверку?
+
+[**Открыть 126 изменённых файлов Luau**](https://arsenyyt908-byte.github.io/CodeWorld/#pr=luau&color=balance) · [Исходный pull request](https://github.com/luau-lang/luau/pull/3207)
+
+[![Обзор изменений Luau. Чем выше башня, тем больше строк изменилось.](docs/review.png)](https://arsenyyt908-byte.github.io/CodeWorld/#pr=luau&color=balance)
+
+Вставь ссылку на публичный pull request или `owner/repo#123` и нажми **Build city**. Каждый изменённый файл становится башней. Высота зависит от суммы добавленных и удалённых строк по логарифмической шкале. **Line balance** показывает их соотношение. **File status** раскрашивает башни по типу изменения.
+
+* Нажми **Next file**, чтобы начать с самого большого изменения. Открой правки через **GitHub diff**. После **Mark viewed** башня потускнеет. В **Browse files** можно искать и по старому имени файла.
+* **Share** сохранит путь к файлу и идентификаторы коммитов. Если pull request изменился, CodeWorld предупредит об этом и покажет актуальный обзор. Отметки хранятся только в этой вкладке, если браузер разрешает это. В GitHub они не отправляются.
+* Пример Luau работает без сети. Для других запросов GitHub может вернуть фрагменты кода. CodeWorld оставляет только сведения о файлах и счётчики строк. [Лимит GitHub — 3 000 изменённых файлов](https://docs.github.com/en/rest/pulls/pulls#list-pull-requests-files). Неполные результаты отклоняются.
+
+### Отчёт без интернета
+
+[Скачай CodeWorld CLI](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld-CLI.cjs) и выполни команду в локальном репозитории, которому доверяешь. Понадобятся Git и Node.js 22.
+
+```sh
+node CodeWorld-CLI.cjs --base HEAD~1 --head HEAD --out review.html
+```
+
+Открой `review.html` в браузере. Внутри есть 3D-город и таблица для печати. Отчёт содержит относительные пути и идентификаторы коммитов. Добавь `--redact`, чтобы скрыть имена и хеши. Исходный код в отчёт не попадает. [Пример для CodeWorld 1.7 → 2.0](https://arsenyyt908-byte.github.io/CodeWorld/review.html) · [Параметры CLI](cli/README.md)
 
 ## Что изменилось между двумя коммитами?
 
 **[Открой сравнение Express](https://arsenyyt908-byte.github.io/CodeWorld/#compare=express)**. В [июле 2011 года](https://github.com/expressjs/express/commit/9f2b344be8246f540b9ab6256f8f499d26c38fc0) и [апреле 2012 года](https://github.com/expressjs/express/commit/27b1b5e3b38c0eb90d74fd70a29d54f902a4964d) в проекте было по **209 файлов**. Только **52** остались без изменений на прежних местах. Переключай **Base**, **Both** и **Head**, чтобы увидеть каждую версию по отдельности и обе вместе. Пример работает без сети.
 
-[![Сравнение Express. Добавлено 108 путей, удалено 108, изменено 49, без изменений 52](docs/compare.png)](https://arsenyyt908-byte.github.io/CodeWorld/#compare=express)
+[![Сравнение Express. Добавлено 108 путей, удалено 108, изменено 49, без изменений 52](docs/compare-ru.gif)](https://arsenyyt908-byte.github.io/CodeWorld/#compare=express)
 
 Нажми **Compare**, укажи публичный репозиторий GitHub и выбери две ветки, два тега или коммита. Зелёным отмечены новые файлы, красным удалённые, оранжевым изменённые, серо-синим оставшиеся без изменений. Нажми на счётчик, выбери файл из списка и подлети к его башне. **Share** создаст ссылку на конкретную пару коммитов.
 
 Сравнение учитывает идентификаторы объектов Git и режимы файлов. Видны даже правки без изменения размера. Переименование считается удалением старого пути и добавлением нового. Для сравнения нужны два полных дерева с общим числом уникальных путей до 3 500.
 
-**[Скачай расширение 2.0.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.0.0/CodeWorld-2.0.0.vsix)** для сравнения локальных веток. Выбери изменённую башню и нажми **Open diff in VS Code**. Редактор покажет две версии рядом в режиме чтения. Файлы в рабочей папке останутся на месте.
+**[Скачай расширение 2.1.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.1.0/CodeWorld-2.1.0.vsix)** для сравнения локальных веток. Выбери изменённую башню и нажми **Open diff in VS Code**. Редактор покажет две версии рядом в режиме чтения. Файлы в рабочей папке останутся на месте.
 
 ## CodeWorld в VS Code
 
@@ -33,7 +57,7 @@
 code --install-extension arsenyyt908-byte.codeworld-city
 ```
 
-Для ручной установки [скачай VSIX 2.0.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.0.0/CodeWorld-2.0.0.vsix), нажми **F1** и выбери **Extensions: Install from VSIX…**.
+Для ручной установки [скачай VSIX 2.1.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.1.0/CodeWorld-2.1.0.vsix), нажми **F1** и выбери **Extensions: Install from VSIX…**.
 
 </details>
 
