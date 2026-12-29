@@ -6,15 +6,33 @@
 
 [Обзор за 35 секунд](https://youtu.be/50AgW774-EE) · [Расширение для VS Code за 29 секунд](https://youtube.com/shorts/DXFt10dlDAg) · [Утилита для Git](cli/README.md)
 
-[![Пять башен от примера Hello World до lib/utils.js. Номера показывают порядок импортов.](docs/imports.jpg)](https://arsenyyt908-byte.github.io/CodeWorld/#trace=lib/utils.js&via=examples/hello-world/index.js)
+[![Город CodeWorld растёт с 13 до 112 файлов за 21 снимок Git. Нажми, чтобы открыть интерактивную историю.](docs/history.webp)](https://arsenyyt908-byte.github.io/CodeWorld/history.html)
+
+## Какой файл изменился, хотя размер остался прежним?
+
+[**Посмотреть историю CodeWorld до версии 2.5**](https://arsenyyt908-byte.github.io/CodeWorld/history.html) · [Найти правку без изменения размера](https://arsenyyt908-byte.github.io/CodeWorld/history.html#step=21&changes=same) · [Пример на Express](https://arsenyyt908-byte.github.io/CodeWorld/#replay=express&step=12&changes=same) · [Скачать MP4](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.6.0/CodeWorld-2.6.0-Timeline.mp4)
+
+На последнем снимке в этом примере 112 файлов. Один из них изменился, но сохранил прежний размер. Открой **Changes → Same size** и выбери `package-lock.json`. Нажми на столбик в карточке файла, чтобы перейти к другому коммиту. Пробел на графике означает, что файла ещё или уже не было. Кнопка **Snapshots** открывает таблицу для печати.
+
+**В VS Code** установи [расширение 2.6.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.6.0/CodeWorld-2.6.0.vsix) и запусти **CodeWorld: Git Time Machine** в доверенном локальном репозитории. Выбери башню и нажми **Open snapshot**, чтобы прочитать файл из коммита. Чтобы посмотреть историю одной папки, открой её в городе и нажми **Time Machine**.
+
+**В терминале** скачай [утилиту CodeWorld](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.6.0/CodeWorld-CLI.cjs). Понадобятся Git и Node.js 22 или новее. Из папки проекта выполни команду.
+
+```sh
+node CodeWorld-CLI.cjs --timeline --steps 20 -o history.html
+```
+
+Открой `history.html` в браузере. Утилита берёт данные из локальных коммитов, рабочие файлы остаются на месте. По умолчанию отчёт содержит пути, хеши коммитов, даты и размеры. Флаг `--redact` скрывает имена, хеши и даты. Размеры и группировку по папкам верхнего уровня по-прежнему видно. [Параметры и ограничения](cli/README.md#replay-local-history)
 
 ## Какие файлы зависят от правки, хотя сами не изменились?
+
+[![Пять башен от примера Hello World до lib/utils.js. Номера показывают порядок импортов.](docs/imports.jpg)](https://arsenyyt908-byte.github.io/CodeWorld/#trace=lib/utils.js&via=examples/hello-world/index.js)
 
 [**Пройти путь от теста до изменённого файла**](https://arsenyyt908-byte.github.io/CodeWorld/#impact=codeworld&file=review.test.mjs) · [Все 20 совпадений](https://arsenyyt908-byte.github.io/CodeWorld/#impact=codeworld) · [Шесть тестовых файлов](https://arsenyyt908-byte.github.io/CodeWorld/#impact=codeworld&tests=1) · [Отчёт для печати](https://arsenyyt908-byte.github.io/CodeWorld/review.html)
 
 Между CodeWorld 2.3 и 2.4 изменились 30 файлов. Ещё 20 остались без правок, но зависят от изменённых модулей. Например, в цепочке `review.test.mjs → review.mjs → data.mjs` изменился только последний файл.
 
-1. Сравни два ZIP в браузере или два локальных коммита в [расширении для VS Code](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.5.0/CodeWorld-2.5.0.vsix). Нажми **Check impact**.
+1. Сравни два ZIP в браузере или два локальных коммита в [расширении для VS Code](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.6.0/CodeWorld-2.6.0.vsix). Нажми **Check impact**.
 2. Выбери одну правку или оставь все. **Base only** покажет связи до правки, **Head only** — после неё. **Both snapshots** проверит обе версии по отдельности.
 3. Отфильтруй результаты по пути, прямым или косвенным связям либо именам тестов. Выбери строку, чтобы увидеть один из кратчайших путей. Кнопка **← Impact list** вернёт к списку с теми же фильтрами. **Copy checklist** копирует пути и число переходов в формате Markdown, до 200 записей или 64 000 символов.
 
@@ -99,7 +117,7 @@ node CodeWorld-CLI.cjs --base HEAD~1 --head HEAD --out review.html
 
 Сравнение учитывает идентификаторы объектов Git и режимы файлов. Видны даже правки без изменения размера. Переименование считается удалением старого пути и добавлением нового. Для сравнения нужны два полных дерева с общим числом уникальных путей до 3 500.
 
-**[Скачай расширение 2.5.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.5.0/CodeWorld-2.5.0.vsix)** для сравнения локальных веток. Выбери изменённую башню и нажми **Open diff in VS Code**. Редактор покажет две версии рядом в режиме чтения. Файлы в рабочей папке останутся на месте.
+**[Скачай расширение 2.6.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.6.0/CodeWorld-2.6.0.vsix)** для сравнения локальных веток. Выбери изменённую башню и нажми **Open diff in VS Code**. Редактор покажет две версии рядом в режиме чтения. Файлы в рабочей папке останутся на месте.
 
 ## CodeWorld в VS Code
 
@@ -118,7 +136,7 @@ node CodeWorld-CLI.cjs --base HEAD~1 --head HEAD --out review.html
 code --install-extension arsenyyt908-byte.codeworld-city
 ```
 
-Для ручной установки [скачай VSIX 2.5.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.5.0/CodeWorld-2.5.0.vsix), нажми **F1** и выбери **Extensions: Install from VSIX…**.
+Для ручной установки [скачай VSIX 2.6.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.6.0/CodeWorld-2.6.0.vsix), нажми **F1** и выбери **Extensions: Install from VSIX…**.
 
 </details>
 
@@ -126,7 +144,7 @@ code --install-extension arsenyyt908-byte.codeworld-city
 
 [Посмотреть видео на русском](https://youtu.be/Gcm1cvUByDQ)
 
-**Time Machine → Heatmap** учитывает появление, исчезновение и изменение размера файла между снимками. Правки без изменения размера не видны. **Find & City → Walk streets** включает прогулку с управлением мышью и WASD, Esc возвращает обзор. **City Score** начисляет очки за число башен, районов и типов файлов.
+**Time Machine → Heatmap** учитывает добавления, удаления и изменения между снимками, включая правки без изменения размера. **Find & City → Walk streets** включает прогулку с управлением мышью и WASD, Esc возвращает обзор. **City Score** начисляет очки за число башен, районов и типов файлов.
 
 ### Живой город
 
@@ -158,9 +176,9 @@ code --install-extension arsenyyt908-byte.codeworld-city
 
 [![Как Express вырос с 7 до 216 файлов на 12 снимках Git](docs/tour.gif)](https://arsenyyt908-byte.github.io/CodeWorld/)
 
-Нажмите **Time Machine** в демо Express. Офлайн доступны 12 срезов истории с 2009 по 2026 год. Для публичного проекта берутся до 12 последних коммитов основной ветки, до 13 запросов GitHub. Локальные папки не содержат доступной браузеру истории.
+Нажми **Time Machine** в демо Express. Без сети доступны 12 снимков с 2009 по 2026 год. Для публичного проекта загружаются до 12 последних коммитов основной ветки. На это уходит до 13 запросов к GitHub. Высота башни зависит от размера файла в байтах. Кнопка **Changes** показывает изменения содержимого и режима файлов. Переименование выглядит как удаление и создание. Выбери удалённый файл, чтобы увидеть его на предыдущем снимке. Лимит — 3 500 уникальных путей.
 
-Высота зависит от размера в байтах. Переименование выглядит как удаление и создание. Лимит — 3 500 уникальных путей. Дата ведёт на страницу коммита. Можно ставить на паузу, двигать ползунок и менять скорость. **Export MP4** записывает всю историю без звука. Держите вкладку открытой до завершения. В зависимости от браузера доступен WebM или запись недоступна.
+Выбери скорость, затем нажми **Export MP4**. На поддерживаемых браузерах покадровый экспорт записывает 60 кадров/с с разрешением до 1920 × 1080 или 1080 × 1920 в вертикальном окне. Запись может занять больше времени, чем длится ролик. В других браузерах возможна запись MP4 или WebM в реальном времени с переменной частотой кадров. Видео без звука. Оставь вкладку открытой, изменение размера окна отменит запись.
 
 ## Первая прогулка
 
@@ -182,4 +200,4 @@ code --install-extension arsenyyt908-byte.codeworld-city
 
 ## Разработка
 
-Установите Node.js 22. Выполните npm ci и npm run build. Откройте dist/index.html. Для проверок запустите npm test при установленном Chrome. Проект распространяется по лицензии MIT.
+Установите Node.js 22. Выполните npm ci и npm run build. Откройте dist/index.html. Для проверок запустите npm test при установленном Chrome. Проект распространяется по лицензии MIT. Веб-версия и автономные отчёты используют [Mediabunny 1.66.8](https://www.npmjs.com/package/mediabunny/v/1.66.8) для экспорта MP4 по лицензии MPL 2.0.

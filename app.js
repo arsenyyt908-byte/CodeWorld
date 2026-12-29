@@ -24,7 +24,20 @@ import {
 } from "./review.mjs";
 import { demoReview } from "./review-ui.mjs";
 import { flightModel, guidedFlight } from "./flight.mjs";
-import { snapshots } from "./evolution.mjs";
+import { sequence, snapshots } from "./evolution.mjs";
+import {
+  recordingFormats,
+  videoSize,
+  drawRecordingFrame,
+} from "./recording.mjs";
+import { openMp4 } from "./mp4.mjs";
+import { unpackHistory, changedAt } from "./history-data.mjs";
+import {
+  revisionLabel,
+  setupHistoryList,
+  setupHistoryTable,
+  fileHistory,
+} from "./history-ui.mjs";
 import { catalog, language } from "./language.mjs";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -76,6 +89,10 @@ const canvas = renderer.domElement;
 document.body.append(canvas);
 canvas.addEventListener("webglcontextlost", (e) => {
   e.preventDefault();
+  if (capture) {
+    stopVideo(true);
+    playing(false);
+  }
   contextLost = true;
   note("Graphics paused. Waiting for WebGL to recover…");
 });
@@ -154,6 +171,14 @@ function glide(dt) {
 }
 window.onresize = () => {
   if (!innerWidth || !innerHeight) return;
+  if (
+    capture &&
+    (innerWidth !== capture.width || innerHeight !== capture.height)
+  ) {
+    stopVideo(true);
+    playing(false);
+    note("Video cancelled after resizing. Start again at the new size.");
+  }
   renderer.setSize(innerWidth, innerHeight);
   invalidate();
   camera.aspect = innerWidth / innerHeight;
@@ -240,7 +265,7 @@ function layout(files) {
             Math.pow(
               Math.log10(
                 1 +
-                  (local && !activeCity.comparison
+                  (local && !movie && !activeCity.comparison
                     ? f.lines * 40
                     : activeCity.profile
                       ? (f.size / 1024) * 230
@@ -427,7 +452,7 @@ function build() {
   trace.update(graph, activeCity);
   importLayer = local ? overviewArcs(graph) : null;
   if (importLayer) scene.add(importLayer);
-  if (editor) applyEditorView();
+  if (editor && !movie) applyEditorView();
   const { demo: sample, treeId, skipped, partial } = activeCity;
   $("#tag").textContent = activeCity.comparison
     ? activeCity.archiveDiff
@@ -511,7 +536,7 @@ function build() {
         ? "OFFLINE  /  NAMES HIDDEN"
         : "OFFLINE  /  GIT REVIEW";
   }
-  if (!movie)
+  if (!movie) {
     $("#machine").hidden =
       $("#history").hidden =
       $("#watch").hidden =
@@ -521,6 +546,8 @@ function build() {
         !!activeCity.scope ||
         !!activeCity.sampleTag ||
         activeCity.page > 1;
+    if (editor && local && !activeCity.comparison) $("#machine").hidden = false;
+  }
   folders.update(movie ? null : activeCity);
   if (activeCity.index && !movie) {
     if (districtPath && districtPath !== activeCity.scope) {
@@ -542,6 +569,27 @@ function fitOnResize() {
   if (!span) return;
   camera.clearViewOffset();
   let room;
+  if (movie && !route && ctrl.enabled && !timeline.hidden) {
+    const panel = $("aside").getBoundingClientRect();
+    const landscape = innerHeight < 520 && innerWidth > innerHeight * 1.3;
+    const left = landscape ? Math.min(panel.right, innerWidth * 0.46) : 0;
+    const top = landscape
+      ? $("header").getBoundingClientRect().bottom
+      : Math.min(panel.bottom, innerHeight * 0.38);
+    const bottom = timeline.getBoundingClientRect().top;
+    room = {
+      x: ((innerWidth - left) * 0.94) / innerWidth,
+      y: (Math.max(80, bottom - top) * 0.94) / innerHeight,
+    };
+    camera.setViewOffset(
+      innerWidth,
+      innerHeight,
+      -left / 2,
+      (innerHeight - top - bottom) / 2,
+      innerWidth,
+      innerHeight,
+    );
+  }
   if (
     activeCity?.index &&
     !movie &&
@@ -651,7 +699,7 @@ function fitDistance(
   }
   return distance;
 }
-function load(city) {
+function load(city, initialMovie) {
   exitMovie();
   for (const dialog of [$("#zipDialog"), $("#sourceDialog")])
     if (dialog.open) dialog.close();
@@ -675,7 +723,8 @@ function load(city) {
   $("#languages").textContent = "Languages";
   ref = city.ref || "HEAD";
   local = !!city.local;
-  build();
+  if (initialMovie) showMovie(initialMovie, false);
+  else build();
   note("");
 }
 const ray = new T.Raycaster(),
@@ -764,7 +813,7 @@ function selectTower(f) {
     " · " +
     f.size.toLocaleString() +
     " bytes" +
-    (local ? " · " + f.lines + " lines" : "");
+    (local && !movie ? " · " + f.lines + " lines" : "");
   if (activeCity.index && !movie) {
     const path = document.createElement("span");
     path.className = "filePath";
@@ -804,12 +853,24 @@ function selectTower(f) {
     };
     p.append(document.createElement("br"), open);
   }
-  if (movie && heat)
+  if (movie && !capture)
     p.append(
-      document.createTextNode("\n" + f.changes + " snapshot size changes"),
+      fileHistory(movie, f.path, (i, path) => {
+        seekStep(i);
+        pickPath(path);
+      }),
     );
+  if (movie?.exact && editor) {
+    const open = document.createElement("button");
+    const index = movie.index,
+      request = movie.request;
+    open.textContent = "Open snapshot";
+    open.onclick = () =>
+      editor.postMessage({ type: "historyFile", request, index, path: f.path });
+    p.append(open);
+  }
   if (activeCity.comparison) revisions.decorate(p, f);
-  else if (local) {
+  else if (local && !movie) {
     if (editor) {
       const open = document.createElement("button");
       open.textContent = "Open in VS Code";
@@ -859,7 +920,7 @@ function selectTower(f) {
       : "https://github.com/" +
         repo +
         "/blob/" +
-        (activeCity.demo ? demo.sha : ref) +
+        (activeCity.demo && !movie ? demo.sha : ref) +
         "/" +
         f.path.split("/").map(encodeURIComponent).join("/");
     a.target = "_blank";
@@ -896,7 +957,9 @@ $("#theme").onchange = () => {
     hue.setXYZ(i, ...f.color);
   });
   if (movie && heat) {
-    colorActivity("snapshot size changes");
+    colorActivity(
+      movie.exact ? "changes in this timeline" : "snapshot size changes",
+    );
     return;
   }
   if (editor && heat) {
@@ -1078,10 +1141,19 @@ function frame(t) {
     requestAnimationFrame(frame);
     return;
   }
-  const dt = Math.min(0.05, (t - last) / 1000);
+  if (capture?.fixed && (capture.busy || document.hidden)) {
+    last = t;
+    requestAnimationFrame(frame);
+    return;
+  }
+  const dt = capture?.fixed
+    ? 1 / capture.fps
+    : Math.min(0.05, (t - last) / 1000);
   last = t;
   if (morph) animateRevision(dt);
-  if (movie?.running) {
+  if (capture?.fixed) {
+    paint(((movie.frames.length - 1) * capture.index) / (capture.count - 1));
+  } else if (movie?.running) {
     const end = movie.frames.length - 1;
     paint(Math.min(end, movie.pos + (dt * Number($("#speed").value)) / 1.45));
     if (movie.pos >= end) playing(false);
@@ -1146,13 +1218,14 @@ function frame(t) {
   if (!document.hidden && !contextLost) updateEnvironment(dt);
   if (dirty && !contextLost) {
     overlay?.animate(elapsed, traffic.checked);
-    renderer.render(scene, camera);
+    renderer.render(scene, capture ? recordingCamera(capture) : camera);
     overlay?.project(camera);
     dirty = false;
   }
   if (capture) {
-    drawVideo();
-    if (!movie.running) stopVideo();
+    drawRecordingFrame(capture, canvas, repo, movie);
+    if (capture.fixed) void encodeFrame(capture);
+    else if (!movie.running) stopVideo();
   }
   requestAnimationFrame(frame);
 }
@@ -1485,106 +1558,208 @@ $("#closeLanguages").onclick = () => dialog.close();
 
 let capture = null;
 const record = $("#record");
-const format =
-  window.MediaRecorder &&
-  canvas.captureStream &&
-  ["video/mp4;codecs=avc1.42001f", "video/webm;codecs=vp9", "video/webm"].find(
-    (type) => MediaRecorder.isTypeSupported(type),
-  );
-record.hidden = !format;
-const extension = format && format.includes("mp4") ? "mp4" : "webm";
-const label = "Export " + extension.toUpperCase();
-record.textContent = label;
-function drawVideo() {
-  const { ctx, w, h } = capture;
-  ctx.fillStyle = "#091329";
-  ctx.fillRect(0, 0, w, h);
-  ctx.drawImage(canvas, 0, 0, w, h);
-  ctx.fillStyle = "#0b1428ea";
-  ctx.fillRect(0, 0, w, 62);
-  ctx.font = "bold 24px Segoe UI";
-  ctx.fillStyle = "#70ffe3";
-  ctx.fillText("CodeWorld", 18, 39);
-  ctx.fillStyle = "white";
-  ctx.font = "21px Segoe UI";
-  ctx.fillText(repo, 170, 39, w - 475);
-  ctx.fillText(
-    movie.frames[movie.index].date +
-      "   ·   " +
-      movie.frames[movie.index].files.length +
-      " files",
-    w - 282,
-    39,
-    265,
-  );
-  ctx.fillStyle = "#70ffe3";
-  ctx.fillRect(0, h - 6, (w * movie.pos) / (movie.frames.length - 1), 6);
+const options =
+  window.MediaRecorder && canvas.captureStream
+    ? recordingFormats.filter((o) => MediaRecorder.isTypeSupported(o.type))
+    : [];
+if (openMp4 && window.VideoEncoder && window.VideoFrame && !editor) {
+  options.unshift({ type: "video/mp4", fixed: true, height: 1080, fps: 60 });
 }
+function downloadVideo(blob, extension) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "CodeWorld-Timeline." + extension;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+}
+// Fit the export to the video, independent of the space occupied by the
+// timeline, file panel and toolbar. Preserve a user's manual zoom.
+function recordingCamera(job) {
+  const view = job.camera;
+  view.position.copy(camera.position);
+  view.quaternion.copy(camera.quaternion);
+  if (atOverview || tour) {
+    const distance = fitDistance(view, ctrl.target, { x: 0.9, y: 0.8 });
+    view.position.sub(ctrl.target).setLength(distance).add(ctrl.target);
+  }
+  return view;
+}
+function recordLabel() {
+  const opt = options[0];
+  record.hidden = !opt || !!editor;
+  if (!opt) return;
+  record.textContent = opt.type.includes("mp4") ? "Export MP4" : "Export WebM";
+  record.title =
+    "Record silent video at up to " +
+    opt.height +
+    "p and " +
+    opt.fps +
+    " fps. Keep this tab visible at the same size.";
+}
+recordLabel();
 function stopVideo(cancel = false) {
   if (!capture) return;
   const previous = capture;
   capture = null;
   previous.cancel = cancel;
-  if (previous.recorder.state !== "inactive") previous.recorder.stop();
-  previous.stream.getTracks().forEach((t) => t.stop());
+  if (previous.fixed) {
+    if (cancel) previous.controller.abort();
+  } else {
+    if (previous.recorder.state !== "inactive") previous.recorder.stop();
+    previous.stream.getTracks().forEach((t) => t.stop());
+  }
   for (const el of timeline.querySelectorAll("button,input,select"))
     el.disabled = false;
-  record.textContent = label;
+  renderer.setPixelRatio(previous.originalRatio);
+  invalidate();
+  recordLabel();
 }
-record.onclick = () => {
+async function encodeFrame(job) {
+  job.busy = true;
+  try {
+    await job.encoder.add(job.index);
+    if (capture !== job) return;
+    job.index++;
+    if (job.index < job.count) {
+      record.textContent =
+        "Cancel · " + Math.floor((100 * job.index) / job.count) + "%";
+      job.busy = false;
+      return;
+    }
+    playing(false);
+    record.textContent = "Finishing…";
+    const blob = await job.encoder.finish();
+    if (capture !== job) return;
+    stopVideo();
+    downloadVideo(blob, "mp4");
+  } catch {
+    if (capture !== job) return;
+    options.shift();
+    stopVideo(true);
+    playing(false);
+    note(
+      options.length
+        ? "Encoding stopped. Try real-time export."
+        : "Video encoder unavailable.",
+    );
+  }
+}
+function beginCapture(job, ratio) {
+  capture = job;
+  job.camera = camera.clone();
+  const headHeight =
+    job.w / job.h < 1.2
+      ? (job.w * 90) / 800
+      : 62 * Math.min(job.w / 1280, job.h / 720);
+  job.camera.setViewOffset(job.w, job.h, 0, -headHeight / 2, job.w, job.h);
+  marker.visible = false;
+  $("#detail").hidden = true;
+  selectedFile = null;
+  renderer.setPixelRatio(ratio);
+  invalidate();
+  for (const el of timeline.querySelectorAll("button,input,select"))
+    el.disabled = el !== record;
+  record.textContent = "Cancel export";
+  note("");
+  paint(0);
+  playing(true);
+}
+record.onclick = async () => {
   if (capture) {
     stopVideo(true);
     playing(false);
     return;
   }
+  const opt = options[0];
+  if (!opt || !movie || contextLost || editor) return;
+  const format = opt.type,
+    extension = format.includes("mp4") ? "mp4" : "webm";
   const surface = document.createElement("canvas");
-  const scale = Math.min(1280 / canvas.width, 720 / canvas.height);
-  const w = (surface.width = Math.max(
-    2,
-    2 * Math.round((canvas.width * scale) / 2),
-  ));
-  const h = (surface.height = Math.max(
-    2,
-    2 * Math.round((canvas.height * scale) / 2),
-  ));
+  const {
+    width: w,
+    height: h,
+    ratio,
+  } = videoSize(innerWidth, innerHeight, opt.height);
+  surface.width = w;
+  surface.height = h;
   const ctx = surface.getContext("2d"),
     chunks = [];
+  const base = {
+    ctx,
+    w,
+    h,
+    originalRatio: renderer.getPixelRatio(),
+    width: innerWidth,
+    height: innerHeight,
+  };
+  if (opt.fixed) {
+    const seconds =
+      (1.45 * (movie.frames.length - 1)) / Number($("#speed").value);
+    const job = {
+      ...base,
+      fixed: true,
+      fps: opt.fps,
+      controller: new AbortController(),
+      busy: true,
+      index: 0,
+      count: Math.max(2, Math.round(seconds * opt.fps)),
+    };
+    try {
+      beginCapture(job, ratio);
+      job.encoder = await openMp4(surface, job.fps, job.controller.signal);
+      job.busy = false;
+    } catch {
+      if (capture !== job) return;
+      options.shift();
+      stopVideo(true);
+      playing(false);
+      if (options.length) record.click();
+      else note("Video encoder unavailable.");
+    }
+    return;
+  }
   let stream;
   try {
-    stream = surface.captureStream(30);
+    stream = surface.captureStream(opt.fps);
     const recorder = new MediaRecorder(stream, {
       mimeType: format,
-      videoBitsPerSecond: 5000000,
+      videoBitsPerSecond:
+        opt.height === 720 ? 5000000 : opt.fps === 60 ? 16000000 : 10000000,
     });
-    const job = (capture = { ctx, w, h, stream, recorder });
+    const job = { ...base, stream, recorder };
     recorder.ondataavailable = (e) => {
       if (e.data.size) chunks.push(e.data);
     };
     recorder.onstop = () => {
       if (job.cancel) return;
       if (!chunks.length) return note("Video export failed.");
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(new Blob(chunks, { type: format }));
-      link.download = "CodeWorld-Timeline." + extension;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+      downloadVideo(new Blob(chunks, { type: format }), extension);
     };
     recorder.onerror = () => {
       if (job === capture) {
+        options.shift();
         stopVideo(true);
-        note("Video encoder unavailable.");
+        playing(false);
+        note(
+          options.length
+            ? "Encoder unavailable. Try the next export format."
+            : "Video encoder unavailable.",
+        );
       }
     };
-    for (const el of timeline.querySelectorAll("button,input,select"))
-      el.disabled = el !== record;
-    record.textContent = "Cancel export";
-    paint(0);
-    playing(true);
+    beginCapture(job, ratio);
     recorder.start();
   } catch {
     stream?.getTracks().forEach((t) => t.stop());
+    options.shift();
     stopVideo(true);
-    note("Video export not supported in this browser.");
+    playing(false);
+    recordLabel();
+    note(
+      options.length
+        ? "Encoder unavailable. Try the next export format."
+        : "Video export not supported in this browser.",
+    );
   }
 };
 
@@ -1611,13 +1786,31 @@ function paint(t) {
   movie.pos = t;
   if (movie.index !== index) {
     marker.visible = false;
+    selectedFile = null;
+    if (movie.removalNote) {
+      if ($("#note").textContent === movie.removalNote) note("");
+      movie.removalNote = "";
+    }
     movie.index = index;
     $("#detail").hidden = tip.hidden = true;
     ref = frame.ref;
-    $("#revision").textContent = frame.date + "   /   " + frame.ref.slice(0, 7);
-    $("#revision").href = "https://github.com/" + repo + "/commit/" + ref;
+    $("#revision").textContent = revisionLabel(frame);
+    if (local) $("#revision").removeAttribute("href");
+    else $("#revision").href = "https://github.com/" + repo + "/commit/" + ref;
+    $("#revision").title = local
+      ? "Committed snapshot"
+      : "View commit on GitHub";
+    slider.setAttribute(
+      "aria-valuetext",
+      index + 1 + " of " + frames.length + " · " + revisionLabel(frame),
+    );
+    $("#frameChanges").textContent = index ? "Changes" : "Files";
     $("#tag").textContent =
-      "GIT TIME MACHINE  /  " + (index + 1) + " OF " + frames.length;
+      (activeCity.redacted ? "PRIVATE TIMELINE" : "GIT TIME MACHINE") +
+      "  /  " +
+      (index + 1) +
+      " OF " +
+      frames.length;
     const prev = frames[index - 1]?.sizes;
     let added = 0,
       removed = 0,
@@ -1627,12 +1820,12 @@ function paint(t) {
         old = prev?.get(f.path);
       if (size !== undefined && old === undefined) added++;
       else if (size === undefined && old !== undefined) removed++;
-      else if (old !== size) changed++;
+      else if (old !== size || (prev && frame.edits?.has(f.path))) changed++;
       f.size = size ?? 0;
     }
     $("#stats").textContent =
       frame.sizes.size +
-      " files" +
+      (frame.sizes.size === 1 ? " file" : " files") +
       (prev
         ? "   ·   +" +
           added +
@@ -1640,7 +1833,7 @@ function paint(t) {
           removed +
           " removed   ·   " +
           changed +
-          " resized"
+          (movie.exact ? " edited" : " resized")
         : "   ·   First snapshot");
   }
   slider.value = t;
@@ -1707,67 +1900,162 @@ function animateRevision(dt) {
   if (k === 1) morph = null;
   invalidate();
 }
+function seekStep(index) {
+  if (!movie) return;
+  paint(index);
+  playing(false);
+}
+function applySnapshotLink(clip, params) {
+  const position = Number(params.get("step"));
+  if (
+    Number.isInteger(position) &&
+    position >= 1 &&
+    position <= clip.frames.length
+  ) {
+    seekStep(position - 1);
+    if (params.get("changes") === "same" && position > 1 && clip.exact)
+      stepList.open(clip, "equal");
+    else if (params.get("changes") === "all") stepList.open(clip);
+    else if (
+      params.has("file") &&
+      clip.frames[position - 1].sizes.has(params.get("file"))
+    )
+      pickPath(params.get("file"));
+  } else {
+    playing(!matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+}
+const stepList = setupHistoryList({
+  seek: seekStep,
+  pick(path, removed) {
+    pickPath(path);
+    movie.removalNote = removed
+      ? "File removed. Showing the preceding snapshot."
+      : "";
+    note(movie.removalNote);
+  },
+});
+$("#frameChanges").onclick = () => stepList.open(movie);
+
+const hideDuringMovie = [
+  "#languages",
+  "#history",
+  "#watch",
+  "#machine",
+  "#compareGit",
+  "#share",
+  "#card",
+];
 function exitMovie() {
   stopVideo(true);
   if (!movie) return;
+  if (editor && movie.request != null)
+    editor.postMessage({ type: "cancelHistory", request: movie.request });
+  stepList.reset();
+  heat = movie.priorHeat;
   movie = null;
-  heat = false;
+  document.body.classList.remove("hasTimeline");
   $("#activity").setAttribute("aria-pressed", "false");
   timeline.hidden = true;
-  for (const id of [
-    "#languages",
-    "#history",
-    "#watch",
-    "#machine",
-    "#compareGit",
-    "#share",
-    "#card",
-  ])
-    $(id).hidden = false;
+  for (const id of hideDuringMovie) $(id).hidden = false;
 }
 $("#exitMovie").onclick = () => {
+  if (reportNode) return;
   exitMovie();
   load(activeCity);
 };
+function localMovie(data, request) {
+  return { ...sequence(unpackHistory(data)), exact: true, request };
+}
+function showMovie(clip, autoPlay) {
+  if ($("#catalog").open) $("#catalog").close();
+  if (toolsDialog.open) toolsDialog.close();
+  if (trace.active) trace.close();
+  stopTour();
+  movie = clip;
+  clip.priorHeat = heat;
+  heat = false;
+  for (const f of clip.files) {
+    f.changes = 0;
+    for (let i = 1; i < clip.frames.length; i++)
+      if (changedAt(clip.frames, i, f.path)) f.changes++;
+    f.language = activeCity.redacted
+      ? "File"
+      : language(f.path) || "Other files";
+  }
+  versions.hidden = $("#copyurl").hidden = true;
+  for (const id of hideDuringMovie) $(id).hidden = true;
+  $("#activity").title = clip.exact
+    ? "Count edits, additions and removals across these commits"
+    : "Count size changes across loaded snapshots";
+  $("#exitMovie").hidden = !!reportNode;
+  document.body.classList.add("hasTimeline");
+  $("#historyExample").hidden = !!editor || !!reportNode || !activeCity.demo;
+  timeline.hidden = false;
+  source = clip.files;
+  build();
+  if (editor && clip.exact && activeCity.scope)
+    $("h1").textContent = repo + " / " + activeCity.scope;
+  clip.legend = Array.from($("#legend").children);
+  for (const f of items) f.peak = f.h;
+  mesh.computeBoundingSphere();
+  slider.max = clip.frames.length - 1;
+  paint(0);
+  playing(autoPlay);
+  center();
+  if (editor && clip.request != null)
+    editor.postMessage({ type: "acceptHistory", request: clip.request });
+}
+let historyJob,
+  historyId = 0;
+function editorHistory(signal) {
+  return new Promise((resolve, reject) => {
+    const request = ++historyId;
+    historyJob = { request, resolve, reject };
+    signal.addEventListener(
+      "abort",
+      () => {
+        if (historyJob?.request !== request) return;
+        historyJob = null;
+        editor.postMessage({ type: "cancelHistory", request });
+        reject(signal.reason);
+      },
+      { once: true },
+    );
+    editor.postMessage({ type: "history", request });
+  });
+}
+function historyMessage(m) {
+  if (m?.type !== "historyResult" && m?.type !== "historyProgress")
+    return false;
+  if (!historyJob || historyJob.request !== m.request) return true;
+  if (m.type === "historyProgress") {
+    note("Reading local commit " + m.current + " / " + m.total);
+    return true;
+  }
+  const job = historyJob;
+  historyJob = null;
+  if (m.error) job.reject(Error(m.error));
+  else {
+    try {
+      job.resolve(localMovie(m.data, m.request));
+    } catch (e) {
+      job.reject(e);
+    }
+  }
+  return true;
+}
 $("#machine").onclick = () =>
   run("Preparing history…", async (signal) => {
     const city = activeCity;
-    const clip = await snapshots(city, signal, (i, n) =>
-      note("Loading revision " + i + " / " + n),
-    );
+    const clip = editor
+      ? await editorHistory(signal)
+      : await snapshots(city, signal, (i, n) =>
+          note("Loading revision " + i + " / " + n),
+        );
     return () => {
-      if ($("#catalog").open) $("#catalog").close();
-      movie = clip;
-      for (const f of clip.files) {
-        f.changes = 0;
-        for (let i = 1; i < clip.frames.length; i++)
-          if (
-            clip.frames[i - 1].sizes.get(f.path) !==
-            clip.frames[i].sizes.get(f.path)
-          )
-            f.changes++;
-      }
-      versions.hidden = $("#copyurl").hidden = true;
-      for (const id of [
-        "#languages",
-        "#history",
-        "#watch",
-        "#machine",
-        "#compareGit",
-        "#share",
-        "#card",
-      ])
-        $(id).hidden = true;
-      source = clip.files;
-      for (const f of source) f.language = language(f.path) || "Other files";
-      build();
-      clip.legend = Array.from($("#legend").children);
-      for (const f of items) f.peak = f.h;
-      mesh.computeBoundingSphere();
-      timeline.hidden = false;
-      slider.max = clip.frames.length - 1;
-      paint(0);
-      playing(true);
+      if (activeCity !== city) return;
+      showMovie(clip, true);
     };
   });
 slider.oninput = () => {
@@ -2124,7 +2412,10 @@ const revisions = setupRevisions({
   },
 });
 if (editor) {
-  $("#refresh").onclick = () => editor.postMessage({ type: "refresh" });
+  $("#refresh").onclick = () => {
+    if (historyJob) stop();
+    editor.postMessage({ type: "refresh" });
+  };
   $("#heat").onclick = () => {
     heat = !heat;
     build();
@@ -2137,8 +2428,10 @@ if (editor) {
   };
 
   window.addEventListener("message", (e) => {
+    if (historyMessage(e.data)) return;
     if (!revisions.editorMessage(e.data)) return;
     if (e.data?.type === "city" && e.data.city?.local) {
+      if (historyJob) stop();
       if (e.data.city.index && activeCity?.local)
         e.data.city.folderColors = activeCity.folderColors;
       document.body.classList.add("loaded");
@@ -2149,7 +2442,8 @@ if (editor) {
           ? trace.state
           : null;
       load(e.data.city);
-      if (e.data.trace && e.data.path) trace.open(e.data.path);
+      if (e.data.history) $("#machine").click();
+      else if (e.data.trace && e.data.path) trace.open(e.data.path);
       else if (lastTrace) {
         if (
           !trace.open(
@@ -2167,6 +2461,7 @@ if (editor) {
     }
     if (e.data?.type === "scopeError") note(e.data.message);
     if (e.data?.type === "error") {
+      if (historyJob) stop();
       document.body.classList.remove("loaded");
       note(e.data.message);
     }
@@ -2176,12 +2471,29 @@ if (editor) {
 if (reportNode) {
   const report = JSON.parse(reportNode.textContent);
   document.body.classList.add("isCity");
-  load(report);
-  setupReportView(report, {
-    select: selectTower,
-    viewed: revisions.review.viewed,
-    stop: stopTour,
-  });
+  if (report.timeline) {
+    const clip = localMovie(report.timeline);
+    report.files = clip.files;
+    load(report, clip);
+    setupHistoryTable(
+      clip,
+      seekStep,
+      () => {
+        stopTour();
+        stopVideo(true);
+        playing(false);
+      },
+      () => window.onresize(),
+    );
+    applySnapshotLink(clip, new URLSearchParams(location.hash.slice(1)));
+  } else {
+    load(report);
+    setupReportView(report, {
+      select: selectTower,
+      viewed: revisions.review.viewed,
+      stop: stopTour,
+    });
+  }
 } else load(demoCity());
 if (editor) note("Reading workspace…");
 requestAnimationFrame(frame);
@@ -2383,6 +2695,17 @@ share.onclick = async () => {
 function openLink() {
   if (editor || reportNode) return;
   const params = new URLSearchParams(location.hash.slice(1));
+  if (params.get("replay") === "express") {
+    run("Opening Git history…", async (signal) => {
+      const city = demoCity(),
+        clip = await snapshots(city, signal);
+      return () => {
+        load(city, clip);
+        applySnapshotLink(clip, params);
+      };
+    });
+    return;
+  }
   const loadDiff = (city) => {
     load(city);
     const side = params.get("view");

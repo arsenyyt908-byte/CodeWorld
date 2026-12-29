@@ -6,15 +6,33 @@
 
 [Watch the 35-second walkthrough](https://youtu.be/50AgW774-EE) · [VS Code in 29 seconds](https://youtube.com/shorts/DXFt10dlDAg) · [Offline Git reports](cli/README.md)
 
-[![A five-file path from the Express Hello World example to lib/utils.js. Each tower is numbered in import order.](docs/imports.jpg)](https://arsenyyt908-byte.github.io/CodeWorld/#trace=lib/utils.js&via=examples/hello-world/index.js)
+[![CodeWorld grows from 13 to 112 files over 21 Git snapshots. Open the interactive timeline.](docs/history.webp)](https://arsenyyt908-byte.github.io/CodeWorld/history.html)
+
+## Which file changed without growing?
+
+[**Replay CodeWorld’s first 21 snapshots**](https://arsenyyt908-byte.github.io/CodeWorld/history.html) · [Find the equal-size edit](https://arsenyyt908-byte.github.io/CodeWorld/history.html#step=21&changes=same) · [Try it in Express](https://arsenyyt908-byte.github.io/CodeWorld/#replay=express&step=12&changes=same) · [Watch the MP4](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.6.0/CodeWorld-2.6.0-Timeline.mp4)
+
+The last snapshot in this demo has 112 files. One changed without gaining or losing a byte. Open **Changes → Same size** and select `package-lock.json`. Click a bar in the file’s size chart to jump to an earlier commit. A gap means the file was absent. **Snapshots** opens the printable table.
+
+**In VS Code**, install the [2.6.0 extension](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.6.0/CodeWorld-2.6.0.vsix) and run **CodeWorld: Git Time Machine** in a trusted local repository. Pick a tower and choose **Open snapshot** to read its committed contents. You can also focus a folder in the city and press **Time Machine** to replay just that folder.
+
+**From a terminal**, download the [standalone CLI](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.6.0/CodeWorld-CLI.cjs) and run this inside your project with Git and Node.js 22 or newer.
+
+```sh
+node CodeWorld-CLI.cjs --timeline --steps 20 -o history.html
+```
+
+Open the one-file report in a browser. The history comes from local commits. Your working files stay untouched. The report contains paths, commit IDs, dates and sizes. Add `--redact` to hide names, IDs and dates. File sizes and top-level grouping remain visible. [More options and limits](cli/README.md#replay-local-history)
 
 ## Which unchanged files depend on this change?
+
+[![A five-file path from the Express Hello World example to lib/utils.js. Each tower is numbered in import order.](docs/imports.jpg)](https://arsenyyt908-byte.github.io/CodeWorld/#trace=lib/utils.js&via=examples/hello-world/index.js)
 
 [**Follow a test through three towers**](https://arsenyyt908-byte.github.io/CodeWorld/#impact=codeworld&file=review.test.mjs) · [All 20 matches](https://arsenyyt908-byte.github.io/CodeWorld/#impact=codeworld) · [Six test files](https://arsenyyt908-byte.github.io/CodeWorld/#impact=codeworld&tests=1) · [Printable report](https://arsenyyt908-byte.github.io/CodeWorld/review.html)
 
 The diff between CodeWorld 2.3 and 2.4 lists 30 changed files. Another 20 unchanged files import something that changed. The example traces `review.test.mjs → review.mjs → data.mjs`. Only the last file changed.
 
-1. Compare two ZIPs in the browser or two local commits in [CodeWorld for VS Code](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.5.0/CodeWorld-2.5.0.vsix). Choose **Check impact**.
+1. Compare two ZIPs in the browser or two local commits in [CodeWorld for VS Code](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.6.0/CodeWorld-2.6.0.vsix). Choose **Check impact**.
 2. Pick one changed file or leave all changes selected. Choose **Base only** for old imports, **Head only** for the new snapshot or **Both snapshots** to check both independently.
 3. Filter by path, direct or indirect imports, or test names. Select a result to see a shortest path. **← Impact list** keeps your filters. **Copy checklist** copies matching file names and distances as Markdown, up to 200 rows or 64,000 characters.
 
@@ -100,7 +118,7 @@ Open **Compare** in the browser, enter a public GitHub repository and pick two b
 
 Compare checks Git object IDs and modes, so it catches equal-size edits. It compares two snapshots directly. A rename appears as one removal and one addition. Incomplete trees and pairs with more than 3,500 distinct file paths are rejected. The browser reads GitHub metadata and links to the source at each revision.
 
-**[Download the 2.5.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.5.0/CodeWorld-2.5.0.vsix)** to compare commits in a local repository. Select a modified tower and choose **Open diff in VS Code**. Both snapshots are read-only and your working tree stays untouched.
+**[Download the 2.6.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.6.0/CodeWorld-2.6.0.vsix)** to compare commits in a local repository. Select a modified tower and choose **Open diff in VS Code**. Both snapshots are read-only and your working tree stays untouched.
 
 ## CodeWorld in VS Code
 
@@ -119,7 +137,7 @@ Turn on **Git heat** to see which files changed most often over the last 50 loca
 code --install-extension arsenyyt908-byte.codeworld-city
 ```
 
-For manual installation, [download the 2.5.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.5.0/CodeWorld-2.5.0.vsix), press **F1** and run **Extensions: Install from VSIX…**.
+For manual installation, [download the 2.6.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.6.0/CodeWorld-2.6.0.vsix), press **F1** and run **Extensions: Install from VSIX…**.
 
 </details>
 
@@ -127,7 +145,7 @@ For manual installation, [download the 2.5.0 VSIX](https://github.com/arsenyyt90
 
 [Watch the walkthrough in Russian](https://youtu.be/Gcm1cvUByDQ)
 
-**Time Machine → Heatmap** counts changes in file size or presence across the loaded snapshots. Equal-size edits are invisible. **Find & City → Walk streets** uses WASD and mouse look. Press Esc to exit. **City Score** rewards the number and variety of visible buildings and districts.
+**Time Machine → Heatmap** counts additions, removals and edits across the loaded snapshots, including edits that preserve byte length. **Find & City → Walk streets** uses WASD and mouse look. Press Esc to exit. **City Score** rewards the number and variety of visible buildings and districts.
 
 ### Living City
 
@@ -161,9 +179,9 @@ Use **Share** to copy a link to a public city with its selected revision, langua
 
 Press **Time Machine** in the Express demo to watch 12 sampled snapshots from 2009 to 2026 offline. The sample includes file paths, byte counts, dates and commit IDs from [Express](https://github.com/expressjs/express). Select the date to inspect the original commit.
 
-For a public repo the viewer samples up to 12 recent commits from the default branch, using up to 13 GitHub API calls. This is a sequence of snapshots, not a reconstruction of merge ancestry. Each path keeps a fixed lot. Height follows byte size, so equal-size edits are invisible and renames appear as removal and creation. Incomplete trees and histories above 3,500 distinct paths are rejected. Local folders provide no Git history.
+For a public repo the viewer samples up to 12 recent commits from the default branch with up to 13 GitHub API calls. Consecutive snapshots can span merges. Height follows byte size. **Changes** compares Git object IDs and file modes. Renames appear as a removal and an addition. Pick a removed file to see it in the preceding snapshot. Histories require complete trees with at most 3,500 distinct paths. For a local project, use the extension or the CLI.
 
-Pause, step or drag the timeline. Choose a speed, then **Export MP4** (or WebM in supported browsers) to record the full sequence at the current angle. Keep the tab visible until the silent video downloads. The export button requires browser support for canvas recording.
+Select a speed and choose **Export MP4** for a silent video. On supported browsers the encoder writes 60 frames per second at up to 1920 × 1080, or 1080 × 1920 in portrait. Rendering can take longer than playback. Other browsers may offer real-time MP4 or WebM recording at a variable frame rate. Keep the tab visible. Resizing cancels the export.
 
 ## Take a 30-second tour
 
@@ -192,7 +210,7 @@ Pause, step or drag the timeline. Choose a speed, then **Export MP4** (or WebM i
 
 ## Scope
 
-One page displays up to 3,500 files and 430 import arcs. Search covers all detected connections on that page even when only 430 arcs fit. The local scanner examines at most 128 distinct relative specifiers per supported script. Use Cancel to stop indexing or a pending GitHub request. Local mode skips files of 500,000 bytes or more and common dependency and output directories. GitHub trees may be truncated. The offline [Express snapshot](https://github.com/expressjs/express/tree/43fca52d28a422c8be48fd489cbd4f2d6152bab6) contains paths, sizes and 154 local import links. Demo source links point to that commit. To reproduce the graph, run `node scripts/express-imports.mjs /path/to/express` with a local Express clone containing the pinned commit.
+One page displays up to 3,500 files and 430 import arcs. Search covers all detected connections on that page even when only 430 arcs fit. The local scanner examines at most 128 distinct relative specifiers per supported script. Use Cancel to stop indexing or a pending GitHub request. Local mode skips files of 500,000 bytes or more and common dependency and output directories. GitHub trees may be truncated. The offline [Express snapshot](https://github.com/expressjs/express/tree/43fca52d28a422c8be48fd489cbd4f2d6152bab6) contains paths, sizes and 154 local import links. Source links in the timeline follow the selected snapshot. To reproduce the graph, run `node scripts/express-imports.mjs /path/to/express` with a local Express clone containing the pinned commit.
 
 ## Development
 
@@ -208,4 +226,4 @@ Contributions welcome, particularly language-aware dependency parsers, accessibl
 
 The catalog comes from linguist-languages 9.6.0. Run `node catalog.mjs` to regenerate languages.json. The bundled page includes MIT and third-party notices.
 
-MIT. Uses Three.js under MIT, with its notice embedded in the build.
+CodeWorld and Three.js use the MIT license. The web app and offline reports include [Mediabunny 1.66.8](https://www.npmjs.com/package/mediabunny/v/1.66.8) for MP4 export under MPL 2.0. The builds include dependency notices. To refresh the equal-size markers in the Express sample, run `node scripts/express-timeline.cjs` with GitHub CLI available.

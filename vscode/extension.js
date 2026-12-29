@@ -3,7 +3,13 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const { randomBytes } = require("node:crypto");
 const { scan, inside } = require("./scan.js");
-const { refs, compareGit, readBlob, gitImpact } = require("./git.js");
+const {
+  refs,
+  compareGit,
+  readBlob,
+  gitImpact,
+  gitHistory,
+} = require("./git.js");
 
 // Read-only editors receive text from a blob already in the visible comparison.
 // The webview never receives source code, absolute paths or arbitrary Git access.
@@ -65,6 +71,7 @@ exports.activate = (context) => {
     context.subscriptions.push(vscode.commands.registerCommand(name, fn));
   register("codeworld.open", () => openCity());
   register("codeworld.openFolder", (uri) => openCity(uri));
+  register("codeworld.timeMachine", () => openCity(undefined, false, true));
   register("codeworld.traceImports", (uri) => {
     const file = uri || vscode.window.activeTextEditor?.document.uri;
     if (file?.scheme !== "file" || !vscode.workspace.getWorkspaceFolder(file))
@@ -73,7 +80,7 @@ exports.activate = (context) => {
       );
     return openCity(file, true);
   });
-  async function openCity(selection, tracing = false) {
+  async function openCity(selection, tracing = false, playHistory = false) {
     const roots = vscode.workspace.workspaceFolders;
     if (!roots?.length)
       return vscode.window.showInformationMessage("Open a folder first.");
@@ -130,6 +137,7 @@ exports.activate = (context) => {
       pending = null,
       comparing = false,
       impactTask,
+      historyTask,
       refController,
       timer,
       disposed = false,
@@ -137,14 +145,20 @@ exports.activate = (context) => {
       controller;
     let currentScope = initialScope,
       currentPage = 1;
+    function closeHistory() {
+      historyTask?.controller.abort();
+      historyTask = undefined;
+    }
     async function refresh(
       scope = currentScope,
       page = currentPage,
       focus,
       notice,
       trace,
+      history = false,
     ) {
       if (disposed) return;
+      closeHistory();
       const id = ++version;
       impactTask?.abort();
       comparing = false;
@@ -166,6 +180,7 @@ exports.activate = (context) => {
           path: target,
           notice,
           trace: !!trace,
+          history,
         });
       } catch (error) {
         if (!disposed && id === version) {
@@ -192,7 +207,14 @@ exports.activate = (context) => {
     }
     const message = view.onDidReceiveMessage(async (m) => {
       if (m?.type === "ready")
-        return refresh(initialScope, 1, undefined, undefined, tracePath);
+        return refresh(
+          initialScope,
+          1,
+          undefined,
+          undefined,
+          tracePath,
+          playHistory,
+        );
       if (m?.type === "refresh") return refresh();
       if (m?.type === "scope") {
         if (
@@ -240,6 +262,7 @@ exports.activate = (context) => {
       }
       if (m?.type === "compare") {
         if (!Number.isSafeInteger(m.request)) return;
+        closeHistory();
         impactTask?.abort();
         clearTimeout(timer);
         const id = ++version;
@@ -266,6 +289,90 @@ exports.activate = (context) => {
             });
         } finally {
           if (id === version) comparing = false;
+        }
+        return;
+      }
+      if (m?.type === "history") {
+        if (!Number.isSafeInteger(m.request)) return;
+        const request = m.request;
+        if (comparing || pending || snapshots || !allowed.size) {
+          await view.postMessage({
+            type: "historyResult",
+            request,
+            error: "Open a workspace folder before replaying Git history.",
+          });
+          return;
+        }
+        clearTimeout(timer);
+        closeHistory();
+        const task = (historyTask = {
+          request,
+          controller: new AbortController(),
+          versions: [],
+          ready: false,
+          accepted: false,
+        });
+        const signal = task.controller.signal;
+        try {
+          const data = await gitHistory(root, {
+            scope: currentScope,
+            signal,
+            progress(current, total) {
+              if (!signal.aborted && !disposed)
+                void view.postMessage({
+                  type: "historyProgress",
+                  request,
+                  current,
+                  total,
+                });
+            },
+            remember(files) {
+              task.versions.push(files);
+            },
+          });
+          if (disposed || signal.aborted) return;
+          task.ready = true;
+          await view.postMessage({ type: "historyResult", request, data });
+        } catch (e) {
+          if (!disposed && !signal.aborted) {
+            closeHistory();
+            await view.postMessage({
+              type: "historyResult",
+              request,
+              error: e.message,
+            });
+          }
+        }
+        return;
+      }
+      if (m?.type === "cancelHistory") {
+        if (historyTask?.request === m.request) closeHistory();
+        return;
+      }
+      if (m?.type === "acceptHistory") {
+        if (historyTask?.ready && historyTask.request === m.request)
+          historyTask.accepted = true;
+        return;
+      }
+      if (m?.type === "historyFile") {
+        // Only the host's accepted trees can supply a blob. Never use a path
+        // from the webview as a filesystem path or take object IDs from it.
+        const task = historyTask;
+        if (
+          !task?.accepted ||
+          task.request !== m.request ||
+          !Number.isInteger(m.index) ||
+          m.index < 0 ||
+          m.index >= task.versions.length
+        )
+          return;
+        const entry = task.versions[m.index].get(m.path);
+        if (!entry) return;
+        try {
+          await showSnapshot(root, { head: entry }, task.controller.signal);
+        } catch (error) {
+          if (!disposed && !task.controller.signal.aborted)
+            vscode.window.showWarningMessage(error.message);
         }
         return;
       }
@@ -315,7 +422,8 @@ exports.activate = (context) => {
         }
         return;
       }
-      if (m?.type !== "open" || !allowed.has(m.path)) return;
+      if (m?.type !== "open" || historyTask?.accepted || !allowed.has(m.path))
+        return;
       try {
         const file = await fs.realpath(path.join(root, m.path));
         if (!inside(root, file)) return;
@@ -330,13 +438,14 @@ exports.activate = (context) => {
       }
     });
     const save = vscode.workspace.onDidSaveTextDocument((doc) => {
-      if (comparing || pending || snapshots) return;
+      if (comparing || pending || snapshots || historyTask) return;
       if (doc.uri.scheme !== "file" || !inside(root, doc.uri.fsPath)) return;
       clearTimeout(timer);
       timer = setTimeout(() => refresh(), 600);
     });
     panel.onDidDispose(() => {
       disposed = true;
+      closeHistory();
       impactTask?.abort();
       clearTimeout(timer);
       controller?.abort();

@@ -232,7 +232,7 @@ async function test() {
     await p.click("#machine");
     await p.waitForSelector("#timeline");
     await p.click("#activity");
-    await wait("#legend", "snapshot size changes");
+    await wait("#legend", "changes in this timeline");
     await p.click("#activity");
     await wait("#legend", "JavaScript");
     await p.waitForFunction(
@@ -241,6 +241,24 @@ async function test() {
     await p.click("#play");
     await p.locator("#scrub").fill("0");
     await wait("#stats", "7 files");
+    await p.click("#frameChanges");
+    assert.equal(await p.locator(".stepRow").count(), 7);
+    await p.fill("#stepSearch", "express.core.js");
+    await p.press("#stepSearch", "Enter");
+    await wait("#detail", "lib/express.core.js");
+    const originalCommit = (await p.getAttribute("#revision", "href"))
+      .split("/")
+      .pop();
+    assert(
+      (await p.getAttribute("#detail a", "href")).includes(
+        "/blob/" + originalCommit + "/",
+      ),
+    );
+    assert.equal(await p.locator(".fileBars button").count(), 12);
+    await p.locator(".fileBars button").nth(1).click();
+    assert.equal(await p.inputValue("#scrub"), "1");
+    assert.notEqual(await p.getAttribute("#detail a", "href"), null);
+    await p.locator("#scrub").fill("0");
     await p.click("#next");
     await wait("#stats", "13 files");
     await p.locator("#scrub").fill("6");
@@ -251,6 +269,17 @@ async function test() {
     await p.click("#exitMovie");
     await wait("#stats", "216 files");
     console.log("PASS offline timeline, seek, next, replay and restore");
+    await p.goto(url + "#replay=express&step=12&changes=same");
+    await wait("#stepRows", "test/app.head.js");
+    assert.equal(await p.locator(".stepRow").count(), 1);
+    await p.click(".stepRow");
+    await wait("#detail", "test/app.head.js");
+    await p.click("#exitMovie");
+    await p.goto(url);
+    await wait("#stats", "216 files");
+    console.log(
+      "PASS equal-size edit in the Express timeline and linked historical source",
+    );
     await submit("invalid input");
     await wait("#note", "Enter owner");
     assert.equal(requests, 0);

@@ -1,3 +1,16 @@
+# CodeWorld 2.6.0 Stable
+
+[**Replay the first 21 CodeWorld commits**](https://arsenyyt908-byte.github.io/CodeWorld/history.html) · [Find an equal-size edit](https://arsenyyt908-byte.github.io/CodeWorld/history.html#step=21&changes=same) · [Download the VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.6.0/CodeWorld-2.6.0.vsix) · [Watch the 14.5-second MP4](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.6.0/CodeWorld-2.6.0-Timeline.mp4)
+
+CodeWorld grew from 13 files to 112 by version 2.5. Along the way, 20 edits kept a file’s byte count unchanged. Select **Changes → Same size** on the last snapshot to find one. Click a bar in the file’s size chart to jump to a different commit.
+
+- **VS Code** · Run **CodeWorld: Git Time Machine** to replay the last 12 commits touching your folder. Read a historical file beside the city without switching branches.
+- **CLI** · Run `node CodeWorld-CLI.cjs --timeline --steps 20 -o history.html` in a local Git project. The result is a stand-alone replay with a printable table. Use `--redact` to hide names, dates and commit IDs. Sizes and top-level groups remain visible.
+- **Browser** · The [Express example](https://arsenyyt908-byte.github.io/CodeWorld/#replay=express&step=12&changes=same) and live GitHub history now detect equal-size edits. Source links follow the selected revision.
+- **Video** · Export silent MP4 at 60 fps up to 1920 × 1080 or 1080 × 1920 with supported WebCodecs encoders. Other browsers can use real-time recording where available.
+
+Local history follows the first parent. It needs at least two commits touching the selected directory and supports 3,500 distinct paths. The CLI accepts 2–32 snapshots. [English guide](https://github.com/arsenyyt908-byte/CodeWorld/blob/v2.6.0/README.md) · [Инструкция на русском](https://github.com/arsenyyt908-byte/CodeWorld/blob/v2.6.0/README.ru.md)
+
 # CodeWorld 2.5.0 Stable
 
 [**Follow the three-file path**](https://arsenyyt908-byte.github.io/CodeWorld/#impact=codeworld&file=review.test.mjs) · [See six related tests](https://arsenyyt908-byte.github.io/CodeWorld/#impact=codeworld&tests=1) · [Open the report](https://arsenyyt908-byte.github.io/CodeWorld/review.html) · [Download the VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.5.0/CodeWorld-2.5.0.vsix)

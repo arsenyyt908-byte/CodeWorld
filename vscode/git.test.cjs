@@ -22,7 +22,13 @@ test("restore empty Git settings dropped by the editor without modifying the par
   assert.equal(env.GIT_OPTIONAL_LOCKS, "0");
   assert.equal(env.GIT_ALLOW_PROTOCOL, "");
 });
-const { compareGit, refs, readBlob, parseChanges } = require("../dist/git.cjs");
+const {
+  compareGit,
+  refs,
+  readBlob,
+  parseChanges,
+  gitHistory,
+} = require("../dist/git.cjs");
 
 test("Git names with newlines and tabs roundtrip and incomplete lines are rejected", () => {
   const file = "dir/a\n\tfile.txt";
@@ -146,6 +152,47 @@ test("two local branches, read-only UTF-8 snapshots, nested folder scope and an 
   );
   await assert.rejects(compareGit(folder, "main", "--all", signal), /branch/);
   await assert.rejects(compareGit(folder, "main", "HEAD", AbortSignal.abort()));
+  const { unpackHistory } = await import("../history-data.mjs");
+  const visited = [],
+    pinned = [];
+  const history = await gitHistory(root, {
+    scope: "project",
+    progress: (i, n) => visited.push([i, n]),
+    remember: (m) => pinned.push(m),
+  });
+  assert.deepEqual(visited, [
+    [1, 2],
+    [2, 2],
+  ]);
+  assert.deepEqual(history, await gitHistory(folder, { steps: 2 }));
+  assert.deepEqual(unpackHistory(history)[1].summary, {
+    added: 1,
+    modified: 1,
+    removed: 1,
+    sameSize: 1,
+  });
+  assert(!history.paths.includes("outside.js"));
+  assert(!history.paths.some((p) => p.startsWith("project/")));
+  assert.equal(
+    await readBlob(root, pinned[0].get("файл #1.lua"), signal),
+    "return 1\n",
+  );
+  assert.equal(
+    await readBlob(root, pinned[1].get("файл #1.lua"), signal),
+    "return 2\n",
+  );
+  await assert.rejects(gitHistory(root, { scope: "../escape" }), /folder/);
+  await assert.rejects(gitHistory(folder, { head: "main" }), /two commits/);
+  await assert.rejects(gitHistory(root, { steps: 33 }), /steps/);
+  await assert.rejects(gitHistory(root, { signal: AbortSignal.abort() }));
+  const controller = new AbortController();
+  await assert.rejects(
+    gitHistory(root, {
+      signal: controller.signal,
+      progress: () => controller.abort(),
+    }),
+    /abort/i,
+  );
   assert.equal(git("status", "--porcelain=v1"), state);
   assert.equal(
     fs.readFileSync(path.join(folder, "файл #1.lua"), "utf8"),

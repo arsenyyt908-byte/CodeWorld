@@ -5,6 +5,8 @@ const exec = require("node:util").promisify(
 const { revision, objectId, diffTrees } = require("../comparison.mjs");
 const { localGitEnv } = require("./git-env.cjs");
 const { scanImpact } = require("../impact.mjs");
+const { historyWriter, MAX_STEPS } = require("../history-data.mjs");
+const { projectPath } = require("../scope.mjs");
 
 async function git(root, args, signal, maxBuffer = 8 * 1024 * 1024, input) {
   try {
@@ -74,9 +76,22 @@ async function resolveCommit(root, input, signal) {
 }
 async function treeAt(root, input, signal) {
   const { sha, label } = await resolveCommit(root, input, signal);
+  return { tree: await commitTree(root, sha, signal), sha, label };
+}
+async function commitTree(root, sha, signal, scope = "") {
+  const prefix = scope ? scope + "/" : "";
   const raw = await git(
     root,
-    ["ls-tree", "-r", "-l", "-z", sha, "--", "."],
+    [
+      "--literal-pathspecs",
+      "ls-tree",
+      "-r",
+      "-l",
+      "-z",
+      sha,
+      "--",
+      prefix || ".",
+    ],
     signal,
   );
   const text = new TextDecoder("utf-8", { fatal: true }).decode(raw);
@@ -86,9 +101,11 @@ async function treeAt(root, input, signal) {
     const i = entry.indexOf("\t");
     const [mode, type, id, length] = entry.slice(0, i).split(/ +/);
     if (type !== "blob") continue;
-    const filename = entry.slice(i + 1);
+    const fullPath = entry.slice(i + 1);
+    const filename = fullPath.slice(prefix.length);
     if (
       i < 0 ||
+      !fullPath.startsWith(prefix) ||
       !filename ||
       filename.startsWith("/") ||
       filename.split("/").includes("..")
@@ -102,7 +119,65 @@ async function treeAt(root, input, signal) {
       size: Number(length),
     });
   }
-  return { tree, sha, label };
+  return tree;
+}
+// Resolve the head once. Every tree is read by its fixed commit ID even
+// if a branch advances while the timeline is being built.
+async function gitHistory(
+  root,
+  {
+    head = "HEAD",
+    steps = 12,
+    scope = "",
+    redact = false,
+    signal,
+    progress,
+    remember,
+  } = {},
+) {
+  if (!Number.isInteger(steps) || steps < 2 || steps > MAX_STEPS)
+    throw Error("--steps must be an integer from 2 to " + MAX_STEPS + ".");
+  if (scope !== "" && !projectPath(scope))
+    throw Error("Invalid history folder.");
+  signal?.throwIfAborted();
+  const { sha } = await resolveCommit(root, head, signal);
+  const log = await git(
+    root,
+    [
+      "--literal-pathspecs",
+      "log",
+      "--first-parent",
+      "--no-decorate",
+      "--no-color",
+      "--no-show-signature",
+      "--no-notes",
+      "--format=%H%x09%cs",
+      "--max-count=" + steps,
+      sha,
+      "--",
+      scope || ".",
+    ],
+    signal,
+  );
+  const revisions = log
+    .toString()
+    .trim()
+    .split(/\r?\n/)
+    .filter(Boolean)
+    .reverse();
+  const writer = historyWriter(redact);
+  for (const [index, row] of revisions.entries()) {
+    signal?.throwIfAborted();
+    const [ref, date] = row.split("\t");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw Error("Invalid Git date.");
+    progress?.(index + 1, revisions.length);
+    const entries = await commitTree(root, objectId(ref), signal, scope);
+    writer.append(ref, date, entries);
+    if (!redact)
+      remember?.(new Map(entries.map((entry) => [entry.path, entry])));
+  }
+  signal?.throwIfAborted();
+  return writer.finish();
 }
 // Paths in both sections are NUL-delimited, including names with tabs or
 // line breaks. Refuse a partial report if the records cannot be paired.
@@ -309,4 +384,5 @@ module.exports = {
   reportGit,
   parseChanges,
   gitImpact,
+  gitHistory,
 };

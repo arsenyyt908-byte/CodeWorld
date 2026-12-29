@@ -213,6 +213,84 @@ body:not(.isCity) {
 header #actions {
   width: auto;
 }
+#reportText.historyReport tbody td {
+  color: #cedcf2;
+}
+#reportText.historyReport .added {
+  color: #71f1c0;
+}
+#reportText.historyReport .modified {
+  color: #ffd090;
+}
+#reportText.historyReport .removed {
+  color: #ff8796;
+}
+#reportText .historyBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 80px;
+}
+.historyBar i {
+  height: 8px;
+  background: linear-gradient(90deg, #5c9fff, #66f5da);
+  border-radius: 1px 6px 6px 1px;
+}
+#reportText tr[aria-current="step"] {
+  background: #173456;
+}
+#reportText tr[aria-current="step"] th {
+  box-shadow: inset 3px 0 #7af7dc;
+}
+@media (max-width: 600px) {
+  #reportText.historyReport {
+    padding-inline: 8px;
+  }
+  #reportText.historyReport table {
+    table-layout: fixed;
+    font-size: 11px;
+  }
+  #reportText.historyReport th:first-child {
+    width: 29%;
+  }
+  #reportText.historyReport th,
+  #reportText.historyReport td {
+    padding-inline: 2px;
+    text-align: center;
+  }
+  #reportText.historyReport .historyBar {
+    justify-content: center;
+    min-width: 0;
+  }
+  .historyBar i {
+    display: none;
+  }
+  #reportText.historyReport thead th {
+    font-size: 0;
+  }
+  #reportText.historyReport thead th:before {
+    font-size: 11px;
+  }
+  #reportText.historyReport thead th:first-child:before {
+    content: "Snapshot";
+  }
+  #reportText.historyReport thead th:nth-child(2):before {
+    content: "Files";
+  }
+  #reportText.historyReport thead th:nth-child(3):before {
+    content: "Add";
+  }
+  #reportText.historyReport thead th:nth-child(4):before {
+    content: "Edit";
+  }
+  #reportText.historyReport thead th:nth-child(5):before {
+    content: "Del";
+  }
+  #reportText.historyReport thead th:nth-child(6):before {
+    content: "Same size";
+  }
+}
 @media (max-width: 900px) {
   body.isCity aside {
     top: 68px;

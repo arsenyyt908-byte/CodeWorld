@@ -45,6 +45,64 @@ const fs = require("node:fs"),
     await p.waitForSelector("body.loaded");
     for (const selector of ["#install", "#folder", "#project"])
       assert.equal(await p.isVisible(selector), false, selector);
+    const send = (m) => p.evaluate((m) => postMessage(m, "*"), m);
+    await p.click("#machine");
+    const stale = await p.evaluate(() => out.at(-1));
+    assert.equal(stale.type, "history");
+    await p.click("#cancel");
+    assert.equal(await p.evaluate(() => out.at(-1).type), "cancelHistory");
+    const timeline = {
+      paths: ["main.lua", "other.lua"],
+      steps: [
+        { ref: "1".repeat(40), date: "2026-01-10", delta: [0, 6, 1, 3] },
+        { ref: "2".repeat(40), date: "2026-01-11", delta: [0, 6, 1, null] },
+      ],
+    };
+    await p.click("#machine");
+    const job = await p.evaluate(() => out.at(-1));
+    await send({
+      type: "historyResult",
+      request: stale.request,
+      data: timeline,
+    });
+    await send({
+      type: "historyProgress",
+      request: job.request,
+      current: 1,
+      total: 2,
+    });
+    await p.waitForSelector("#note:has-text('1 / 2')");
+    assert(await p.isHidden("#timeline"));
+    await send({ type: "historyResult", request: job.request, data: timeline });
+    await p.waitForSelector("#timeline");
+    assert.deepEqual(await p.evaluate(() => out.at(-1)), {
+      type: "acceptHistory",
+      request: job.request,
+    });
+    await p.locator("#scrub").fill("1");
+    await p.click("#frameChanges");
+    await p.selectOption("#stepFilter", "equal");
+    await p.click(".stepRow");
+    assert.doesNotMatch(
+      await p.innerText("#detail"),
+      /undefined|Open in VS Code/,
+    );
+    await p.click("#detail button:text-is('Open snapshot')");
+    assert.deepEqual(await p.evaluate(() => out.at(-1)), {
+      type: "historyFile",
+      request: job.request,
+      index: 1,
+      path: "main.lua",
+    });
+    assert.equal(await p.getAttribute("#revision", "href"), null);
+    assert(await p.isHidden("#record"));
+    await p.click("#exitMovie");
+    assert.equal(await p.evaluate(() => out.at(-1).type), "cancelHistory");
+    assert(await p.isHidden("#timeline"));
+    assert(await p.isVisible("#heat"));
+    console.log(
+      "PASS editor Time Machine, stale requests, equal-byte edit, read-only snapshot and workspace restore",
+    );
     await p.click("#heat");
     assert.match(await p.innerText("#legend"), /3 changes/);
     await p.click("#imports");

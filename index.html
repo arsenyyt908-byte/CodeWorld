@@ -745,6 +745,7 @@
     /*archive-ui*/
     /*source-ui*/
     /*impact-ui*/
+    /*history-ui*/
   </style>
   <header>
     <b><i>◈</i> CodeWorld<span id="version">v__VERSION__ STABLE</span></b>
@@ -984,10 +985,31 @@
         title="Count size changes across loaded snapshots"
       >
         Heatmap</button
+      ><button id="frameChanges" title="Browse the files changed in this snapshot">Changes</button
       ><button id="record">Export video</button
       ><button id="exitMovie">Close</button>
     </div>
   </section>
+  <dialog id="stepDialog" aria-labelledby="stepTitle">
+    <button id="stepClose" class="dismiss" aria-label="Close snapshot changes">×</button>
+    <small>GIT TIME MACHINE</small>
+    <h2 id="stepTitle">Snapshot changes</h2>
+    <select id="stepSelect" aria-label="Choose snapshot"></select>
+    <div id="stepOptions">
+      <input id="stepSearch" type="search" autocomplete="off" aria-label="Filter snapshot by path" placeholder="Find a path…" />
+      <select id="stepFilter" aria-label="Filter snapshot changes">
+        <option value="all">All changes</option>
+        <option value="added">Added</option>
+        <option value="modified">Edited</option>
+        <option value="equal">Same size</option>
+        <option value="removed">Removed</option>
+      </select>
+    </div>
+    <div id="stepCount" role="status"></div>
+    <div id="stepRows"></div>
+    <p id="stepHint"></p>
+    <a id="historyExample" hidden href="https://arsenyyt908-byte.github.io/CodeWorld/history.html#step=21&amp;changes=same" target="_blank" rel="noopener noreferrer">See an equal-size edit in CodeWorld’s own history ↗</a>
+  </dialog>
   <footer>
     <button id="openTools" title="Search (/) · Traffic · Weather · City Battle">
       ⌕ Find &amp; City

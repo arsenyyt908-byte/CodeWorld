@@ -1,8 +1,10 @@
 * text=auto eol=lf
 *.png binary
 *.gif binary
+*.webp binary
 docs/index.html linguist-generated -whitespace
 docs/review.html linguist-generated -whitespace
+docs/history.html linguist-generated -whitespace
 vscode-demo.json linguist-generated
 zip-demo.json linguist-generated
 impact-demo.json linguist-generated

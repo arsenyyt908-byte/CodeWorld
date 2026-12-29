@@ -152,6 +152,207 @@ test("standalone CLI handles subdirectories, binary changes, redaction and no ov
     "unsaved-edit-293",
   );
 });
+test("offline timeline excludes working files, replays equal-byte edits and masks names and dates", async (t) => {
+  const { dir, run, work, base, head, git, filename, nested } = fixture(t);
+  const state = git("status", "--porcelain=v1");
+  for (const args of [
+    ["--timeline", "--steps", "33"],
+    ["--timeline", "--steps", "1"],
+    ["--timeline", "--steps", "2.5"],
+    ["--timeline", "--base", "main"],
+    ["--timeline", "--impact"],
+    ["--steps", "2"],
+    ["--timeline", "--head", "main"],
+    ["--timeline", "--head=--all"],
+  ]) {
+    const result = run(dir, ...args);
+    assert.notEqual(result.status, 0, args.join(" "));
+    assert.match(result.stderr, /steps|timeline|two commits|branch/i);
+  }
+  const normal = run(dir, "--timeline", "--steps", "2", "--head", head);
+  assert.equal(normal.status, 0, normal.stderr);
+  const file = path.join(work, "codeworld-history.html");
+  const { html, city } = unpack(file);
+  assert.equal(city.timeline.steps.length, 2);
+  assert.deepEqual(
+    city.timeline.steps.map((s) => s.ref),
+    [base, head],
+  );
+  assert.match(html, /1 equal-size edit/);
+  assert.match(html, /connect-src 'none'/);
+  assert.match(run(dir, "--timeline").stderr, /already exists/);
+  assert.equal(fs.readFileSync(file, "utf8"), html);
+  for (const hidden of [
+    "unused-secret-source-459",
+    "never-embedded-589",
+    "unsaved-edit-293",
+    "ignored-outside-987.c",
+    "first-message-339",
+    "second-message-338",
+    "cw-private@localhost",
+    "new-branch-727",
+    dir,
+  ])
+    assert(!html.includes(hidden), hidden);
+  const hidden = run(
+    dir,
+    "--timeline",
+    "--redact",
+    "-o",
+    "history-masked.html",
+  );
+  assert.equal(hidden.status, 0, hidden.stderr);
+  const maskedFile = path.join(work, "history-masked.html");
+  const masked = unpack(maskedFile);
+  for (const part of [
+    base,
+    head,
+    filename,
+    nested,
+    "Private-Name-3399",
+    "secret-module-757",
+    "binary-633",
+    "old-872",
+    "zero-324",
+    "unchanged-454.ts",
+    city.timeline.steps[0].date,
+  ])
+    assert(!masked.html.includes(part), part);
+  assert.deepEqual(
+    masked.city.timeline.steps,
+    city.timeline.steps.map(({ delta }) => ({ delta })),
+  );
+  assert.equal(git("status", "--porcelain=v1"), state);
+  const browser = await chromium.launch({
+    channel: process.env.BROWSER_CHANNEL || "chrome",
+  });
+  try {
+    const errors = [];
+    const page = await browser.newPage({
+      reducedMotion: "reduce",
+      acceptDownloads: false,
+    });
+    page.setDefaultTimeout(8000);
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("request", (r) => {
+      if (/^https?:/.test(r.url())) errors.push(r.url());
+    });
+    await page.goto(pathToFileURL(file).href + "#step=2&changes=same");
+    await page.waitForSelector("#stepCount:has-text('1 of 4')");
+    assert.equal(await page.innerText(".stepPath"), "binary-633.dat");
+    await page.selectOption("#stepFilter", "removed");
+    await page.click(".stepRow");
+    await page.waitForSelector("#detail:has-text('old-872.txt')");
+    assert.equal(await page.inputValue("#scrub"), "0");
+    assert.equal(await page.locator(".fileBars button").count(), 2);
+    assert(await page.locator(".fileBars button").last().isDisabled());
+    assert.equal(await page.locator("#detail a").count(), 0);
+    assert.equal(await page.getAttribute("#revision", "href"), null);
+    assert.doesNotMatch(await page.innerText("#detail"), /undefined/);
+    await page.click("#next");
+    await page.click("#frameChanges");
+    await page.fill("#stepSearch", "файл");
+    await page.press("#stepSearch", "Enter");
+    assert((await page.innerText("#detail")).includes(filename));
+    await page.locator(".fileBars button").first().click();
+    assert.equal(await page.inputValue("#scrub"), "0");
+    assert((await page.innerText("#detail")).includes(filename));
+    await page.locator(".fileBars button").last().click();
+    assert.equal(await page.inputValue("#scrub"), "1");
+    await page.click("#showTable");
+    assert.equal(await page.locator("#reportText tbody tr").count(), 2);
+    await page.click("#reportText tbody button");
+    assert.equal(await page.inputValue("#scrub"), "0");
+    await page.click("#activity");
+    assert.match(await page.textContent("#legend"), /changes in this timeline/);
+    await page.goto(pathToFileURL(maskedFile).href);
+    await page.waitForSelector("#revision:has-text('Snapshot 1')");
+    assert(await page.isHidden("#exitMovie"));
+    await page.click("#frameChanges");
+    assert.match(await page.innerText("#stepRows"), /File 0001/);
+    await page.selectOption("#stepSelect", "1");
+    await page.selectOption("#stepFilter", "equal");
+    await page.click(".stepRow");
+    assert.match(await page.innerText("#detail"), /File /);
+    if (
+      await page.evaluate(
+        () =>
+          typeof VideoEncoder === "function" &&
+          typeof VideoFrame === "function",
+      )
+    ) {
+      // Catch the download inside this disposable page and decode its packet
+      // table in memory, independent of browser playback speed.
+      await page.evaluate(() => {
+        const original = HTMLAnchorElement.prototype.click;
+        const create = URL.createObjectURL;
+        let video;
+        URL.createObjectURL = function (blob) {
+          if (blob?.type?.startsWith("video/")) video = blob;
+          return create.call(this, blob);
+        };
+        HTMLAnchorElement.prototype.click = function () {
+          if (!this.download.startsWith("CodeWorld-Timeline."))
+            return original.call(this);
+          window.exportedVideo = new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result.split(",")[1]);
+            reader.onerror = reject;
+            reader.readAsDataURL(video);
+          });
+        };
+      });
+      await page.setViewportSize({ width: 360, height: 640 });
+      await page.selectOption("#speed", "4");
+      await page.click("#record");
+      await page.waitForFunction(() => !!window.exportedVideo, null, {
+        timeout: 20000,
+      });
+      const buffer = Buffer.from(
+        await page.evaluate(() => window.exportedVideo),
+        "base64",
+      );
+      const { Input, BufferSource, MP4 } = await import("mediabunny");
+      const input = new Input({
+        formats: [MP4],
+        source: new BufferSource(buffer),
+      });
+      try {
+        const track = await input.getPrimaryVideoTrack();
+        assert.equal(await track.getDisplayWidth(), 1080);
+        assert.equal(await track.getDisplayHeight(), 1920);
+        assert.equal((await input.getAudioTracks()).length, 0);
+        const stats = await track.computePacketStats();
+        assert.equal(stats.packetCount, 22);
+        assert(Math.abs(stats.averagePacketRate - 60) < 0.01);
+      } finally {
+        input.dispose();
+      }
+      await page.selectOption("#speed", ".5");
+      await page.click("#record");
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.waitForSelector("#note:has-text('cancelled')");
+      assert(!(await page.isDisabled("#play")));
+      assert.deepEqual(
+        await page.evaluate(() => [
+          document.querySelector("body>canvas").width,
+          document.querySelector("body>canvas").height,
+        ]),
+        [390, 844],
+      );
+    }
+    assert.deepEqual(errors, []);
+    const fallback = await browser.newPage({ javaScriptEnabled: false });
+    await fallback.goto(pathToFileURL(file).href);
+    assert.equal(
+      await fallback.locator("#reportText tbody tr:visible").count(),
+      2,
+    );
+    assert.match(await fallback.innerText("#reportText"), /1 equal-size edit/);
+  } finally {
+    await browser.close();
+  }
+});
 test("opt-in impact lists unchanged importers and redacted reports keep only totals", async (t) => {
   const { dir, run, work, base, head } = fixture(t);
   const normal = run(dir, "--impact", "-o", "impact.html");

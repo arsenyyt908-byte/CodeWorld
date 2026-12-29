@@ -1,0 +1,404 @@
+body.hasTimeline #timeline {
+  width: min(870px, 95vw);
+  bottom: 78px;
+  box-sizing: border-box;
+  background: linear-gradient(140deg, #121f3afa, #081327f7);
+  border-color: #8dbfdf55;
+  padding: 11px 14px;
+  z-index: 4;
+}
+body.hasTimeline #timeline > div {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+body.hasTimeline #timeline :is(button, select) {
+  font-size: 13px;
+  padding: 7px 9px;
+  min-height: 32px;
+}
+body.hasTimeline #revision {
+  padding: 6px 4px;
+  font-size: 13px;
+  white-space: pre;
+  font-variant-numeric: tabular-nums;
+}
+body.hasTimeline #revision:not([href]) {
+  cursor: default;
+  text-decoration: none;
+}
+body.hasTimeline #frameChanges {
+  color: #79f5dd;
+  border-color: #55c5c75c;
+}
+body.hasTimeline #rail {
+  bottom: 185px;
+}
+body.hasTimeline #detail {
+  background: #08152eef;
+  max-height: min(30vh, 245px);
+}
+body.hasTimeline #detail button {
+  margin: 6px 6px 0 0;
+}
+body.hasTimeline #detail button.dismiss {
+  margin: 0;
+}
+body.hasTimeline #detail {
+  padding-right: 42px;
+  box-sizing: border-box;
+}
+.fileHistory {
+  margin: 7px 0 1px;
+  width: min(244px, 69vw);
+}
+.fileChartLabel {
+  display: block;
+  font:
+    12px/1.3 system-ui,
+    sans-serif;
+  color: #bbd2e8;
+}
+.fileBars {
+  display: flex;
+  width: 100%;
+  gap: 2px;
+  align-items: flex-end;
+}
+body.hasTimeline #detail .fileBars button {
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-end;
+  min-width: 0;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+.fileBars button:before {
+  content: "";
+  background: #668ebe;
+  width: 100%;
+  border-radius: 2px 2px 0 0;
+  height: var(--height);
+}
+.fileBars button.edited:before {
+  background: #ffbe6b;
+}
+.fileBars button[aria-current="step"]:before {
+  background: #6bf4d9;
+  box-shadow: 0 0 9px #72f6e358;
+}
+.fileBars button:disabled:before {
+  background: #869bb0;
+}
+.fileBars button:enabled:hover:before {
+  background: #eaffff;
+}
+#historyExample {
+  width: fit-content;
+  font-size: 13px;
+  color: #82f8dc;
+}
+body.hasTimeline #stats {
+  max-width: min(480px, 92vw);
+}
+body.hasTimeline #editorBar :is(#heat, #imports) {
+  display: none;
+}
+body.hasTimeline #editorBar {
+  width: auto;
+  order: 1;
+}
+body.hasTimeline header b {
+  order: 0;
+}
+#stepDialog {
+  width: min(720px, 95vw);
+  max-width: 95vw;
+  box-sizing: border-box;
+  max-height: 91vh;
+  max-height: 91dvh;
+  padding: clamp(14px, 3vw, 26px);
+  background: linear-gradient(150deg, #122443, #0a142b 65%);
+  border: 1px solid #7bb6ce59;
+  overflow: auto;
+}
+#stepDialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#stepDialog::backdrop {
+  background: #010816ad;
+}
+#stepDialog small {
+  color: #82f8dc;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+}
+#stepTitle {
+  font-size: clamp(21px, 3vw, 28px);
+  line-height: 1.15;
+  margin: 0 30px 3px 0;
+  letter-spacing: -0.045em;
+}
+#stepDialog :is(input, select) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 9px 10px;
+  font-size: 14px;
+  min-height: 37px;
+  text-overflow: ellipsis;
+  background-color: #08152d;
+  color: #def3ff;
+  font-variant-numeric: tabular-nums;
+}
+#stepOptions {
+  display: grid;
+  grid-template-columns: 1fr minmax(120px, 30%);
+  gap: 8px;
+}
+#stepCount,
+#stepHint {
+  font-size: 13px;
+  line-height: 1.35;
+  color: #b0c7e4;
+  margin: 0;
+}
+#stepRows {
+  min-height: 55px;
+  max-height: 44vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #486d96 transparent;
+  border-block: 1px solid #89bbdf35;
+  color: #d2e2ff;
+  padding-block: 4px;
+}
+#stepRows button.stepRow {
+  width: 100%;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 81px minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 12px 6px;
+  border: 1px solid transparent;
+  border-bottom-color: #89bbdf20;
+  border-radius: 5px;
+  background: none;
+  text-align: left;
+  color: #eef5ff;
+  font:
+    14px/1.35 Consolas,
+    monospace;
+  white-space: normal;
+}
+#stepRows button.stepRow:hover,
+#stepRows button.stepRow:focus-visible {
+  background: #28486994;
+  border-color: #5489a6;
+}
+#stepRows .stepSize {
+  font-size: 12px;
+  color: #b2c7df;
+  font-variant-numeric: tabular-nums;
+}
+#stepRows .stepPath {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.stepBadge {
+  font:
+    600 12px/1.3 system-ui,
+    sans-serif;
+  color: #91cffe;
+}
+.stepRow[data-change="added"] .stepBadge {
+  color: #74f5bf;
+}
+.stepRow[data-change="modified"] .stepBadge {
+  color: #ffc96c;
+}
+.stepRow[data-change="removed"] .stepBadge {
+  color: #ff93a4;
+}
+@media (max-width: 890px) {
+  body.hasTimeline #timeline {
+    bottom: 72px;
+    padding: 9px;
+  }
+  body.hasTimeline #revision {
+    width: 100%;
+    padding: 3px 5px;
+  }
+  body.hasTimeline #rail {
+    bottom: 205px;
+  }
+  body.hasTimeline #timeline :is(button, select) {
+    font-size: 12px;
+    padding: 5px 7px;
+  }
+  body.hasTimeline #play {
+    min-width: 72px;
+  }
+  body.hasTimeline #legend {
+    display: none;
+  }
+}
+@media (max-width: 650px) {
+  body.hasTimeline #timeline {
+    bottom: 60px;
+    padding: 7px;
+  }
+  body.hasTimeline #timeline > div {
+    gap: 4px;
+  }
+  body.hasTimeline #timeline :is(button, select) {
+    flex-grow: 1;
+    min-height: 32px;
+  }
+  body.hasTimeline #spin,
+  body.hasTimeline #fly {
+    display: none;
+  }
+  body.hasTimeline #rail {
+    bottom: 212px;
+    max-width: 94vw;
+  }
+  body.hasTimeline #detail {
+    font-size: 12px;
+    line-height: 1.45;
+    padding: 11px;
+    max-height: 24vh;
+  }
+  body.hasTimeline #stats {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  #stepRows button.stepRow {
+    grid-template-columns: 72px 1fr;
+    gap: 3px 6px;
+    font-size: 13px;
+    padding: 10px 4px;
+  }
+  #stepRows .stepSize {
+    grid-column: 2;
+    font-size: 11px;
+  }
+  #stepOptions {
+    grid-template-columns: minmax(0, 1fr) 116px;
+  }
+  #stepDialog :is(input, select) {
+    font-size: 12px;
+    padding: 7px;
+  }
+  #stepDialog {
+    gap: 7px;
+  }
+  #stepCount,
+  #stepHint {
+    font-size: 12px;
+  }
+}
+@media (max-width: 410px) {
+  body.hasTimeline #theme {
+    display: none;
+  }
+  body.hasTimeline #timeline :is(button, select) {
+    padding-inline: 5px;
+  }
+  body.hasTimeline #rail:not(:has(#detail[hidden])) {
+    max-height: 19vh;
+  }
+  body.hasTimeline #detail {
+    max-height: 19vh;
+  }
+}
+@media (max-height: 520px) {
+  body.hasTimeline #timeline {
+    bottom: 43px;
+    padding: 4px 8px;
+  }
+  body.hasTimeline #timeline :is(button, select) {
+    min-height: 26px;
+    padding: 4px 6px;
+    font-size: 11px;
+  }
+  body.hasTimeline #timeline #revision {
+    width: auto;
+    font-size: 11px;
+    padding: 1px 3px;
+  }
+  body.hasTimeline #timeline > div {
+    gap: 3px;
+  }
+  body.hasTimeline #rail {
+    bottom: 135px;
+  }
+  body.hasTimeline #detail {
+    max-height: 22vh;
+    font-size: 12px;
+    line-height: 1.35;
+    padding: 9px;
+  }
+  body.hasTimeline aside {
+    max-width: 43vw;
+  }
+  body.hasTimeline #stats {
+    max-width: 100%;
+  }
+  #stepDialog[open] {
+    gap: 6px;
+    padding: 12px 18px;
+  }
+  #stepDialog small {
+    display: none;
+  }
+  #stepTitle {
+    font-size: 19px;
+  }
+  #stepDialog :is(input, select) {
+    font-size: 12px;
+    padding: 5px;
+    min-height: 29px;
+  }
+}
+body.hasTimeline #rail #detail {
+  padding-right: 42px;
+}
+@media (max-height: 450px) {
+  body.hasTimeline header form,
+  body.hasTimeline:not(.isCity) header #actions {
+    display: none;
+  }
+  body.hasTimeline header {
+    padding-block: 6px;
+  }
+  body.hasTimeline aside,
+  body.hasTimeline.isCity aside {
+    top: 58px;
+  }
+  body.hasTimeline aside #tag {
+    display: none;
+  }
+  body.hasTimeline #detail {
+    max-height: calc(100vh - 200px);
+    max-width: 45vw;
+  }
+  body.hasTimeline .fileHistory {
+    width: min(244px, 33vw);
+  }
+  body.hasTimeline #rail {
+    bottom: 142px;
+  }
+  body.hasTimeline #timeline {
+    bottom: 45px;
+  }
+  body.hasTimeline #detail a {
+    margin-top: 4px;
+  }
+}

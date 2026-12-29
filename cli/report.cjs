@@ -1,5 +1,6 @@
 const { lineReview } = require("../review.mjs");
 const { MAX_FILES } = require("../data.mjs");
+const { unpackHistory } = require("../history-data.mjs");
 const { gunzipSync } = require("node:zlib");
 
 // Only serialize the approved report fields. Repo paths are untrusted text.
@@ -163,6 +164,61 @@ function table(city, impact) {
     "</tbody></table></main>"
   );
 }
+function historyTable(city) {
+  const frames = unpackHistory(city.timeline);
+  const first = frames[0].files.length,
+    last = frames.at(-1).files.length;
+  const max = Math.max(1, ...frames.map((f) => f.files.length));
+  const equal = frames.reduce((n, f) => n + f.summary.sameSize, 0);
+  const rows = frames.map(({ date, ref, files, summary }, i) => {
+    const { added, modified, removed, sameSize } = summary;
+    const label = city.redacted
+      ? "Snapshot " + (i + 1)
+      : date + " · " + ref.slice(0, 7);
+    const width = Number(((files.length / max) * 100).toFixed(3));
+    return (
+      '<tr><th scope="row">' +
+      escapeText(label) +
+      '</th><td><div class="historyBar"><i style="width:' +
+      width +
+      '%"></i><span>' +
+      fmt(files.length) +
+      "</span></div></td>" +
+      (i
+        ? '<td class="added">+' +
+          fmt(added) +
+          '</td><td class="modified">' +
+          fmt(modified) +
+          '</td><td class="removed">−' +
+          fmt(removed) +
+          "</td><td>" +
+          fmt(sameSize) +
+          "</td>"
+        : '<td colspan="4">First snapshot</td>') +
+      "</tr>"
+    );
+  });
+  return (
+    '<main id="reportText" class="historyReport"><div class="reportHead"><strong>◈ CodeWorld</strong><button id="showCity" hidden>Back to city ↗</button></div>' +
+    "<h2>" +
+    escapeText(city.name) +
+    "</h2><p>" +
+    fmt(frames.length) +
+    " Git snapshots · <strong>" +
+    fmt(first) +
+    " → " +
+    fmt(last) +
+    " files</strong> · " +
+    fmt(equal) +
+    (equal === 1 ? " equal-size edit" : " equal-size edits") +
+    (city.redacted ? " · Names, dates and commit IDs hidden" : "") +
+    '</p><p id="offlineHelp">This table works offline. Open it in a browser with JavaScript and WebGL 2 to replay the city.</p>' +
+    "<p>Each row compares a snapshot with the previous one. Edited includes content and file mode changes. Same size counts edits with no change in byte length.</p>" +
+    '<table><caption>Git history · oldest first</caption><thead><tr><th scope="col">Snapshot</th><th scope="col">Files</th><th scope="col">Added</th><th scope="col">Edited</th><th scope="col">Removed</th><th scope="col">Same size</th></tr></thead><tbody>' +
+    rows.join("") +
+    "</tbody></table></main>"
+  );
+}
 function renderReport(
   city,
   html = gunzipSync(Buffer.from(__CODEWORLD_TEMPLATE__, "base64")).toString(
@@ -171,10 +227,15 @@ function renderReport(
   impact,
 ) {
   const data = JSON.stringify(city).replaceAll("<", "\\u003c");
+  if (city.timeline)
+    html = html.replace(
+      "<title>CodeWorld · Offline Git review</title>",
+      "<title>CodeWorld · Git Time Machine</title>",
+    );
   return html.replace(
     "<!--cw-data-->",
     () =>
-      table(city, impact) +
+      (city.timeline ? historyTable(city) : table(city, impact)) +
       '<script type="application/json" id="offline-report">' +
       data +
       "</script>",

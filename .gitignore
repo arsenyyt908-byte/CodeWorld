@@ -3,6 +3,7 @@ dist/
 *.zip
 CodeWorld.html
 codeworld-review.html
+codeworld-history.html
 release/
 sample.json
 extra.txt

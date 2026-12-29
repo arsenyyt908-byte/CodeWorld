@@ -25,9 +25,13 @@ test("Trace Imports starts at the active or selected file and opens only indexed
     opened = [],
     alerts = [];
   const sub = { dispose() {} };
+  let provider;
   const api = {
     ViewColumn: { Active: 1, Beside: 2 },
-    Uri: { file: (fsPath) => ({ scheme: "file", fsPath }) },
+    Uri: {
+      file: (fsPath) => ({ scheme: "file", fsPath }),
+      from: (uri) => ({ ...uri, toString: () => uri.scheme + ":" + uri.path }),
+    },
     commands: {
       registerCommand(name, fn) {
         command.set(name, fn);
@@ -38,14 +42,18 @@ test("Trace Imports starts at the active or selected file and opens only indexed
       workspaceFolders: [folder],
       getWorkspaceFolder: (uri) =>
         uri.fsPath.startsWith(root + path.sep) ? folder : undefined,
-      registerTextDocumentContentProvider: () => sub,
+      registerTextDocumentContentProvider: (_scheme, p) => {
+        provider = p;
+        return sub;
+      },
       onDidCloseTextDocument: () => sub,
       onDidSaveTextDocument: () => sub,
       openTextDocument: async (uri) => uri,
     },
     window: {
       activeTextEditor: { document: { uri: file("main.ts") } },
-      showTextDocument: async (doc) => opened.push(doc.fsPath),
+      showTextDocument: async (doc) =>
+        opened.push(doc.fsPath ?? provider.provideTextDocumentContent(doc)),
       showInformationMessage: (s) => alerts.push(s),
       showWarningMessage: (s) => alerts.push(s),
       createWebviewPanel(_type, _title, _col, options) {
@@ -138,6 +146,46 @@ test("Trace Imports starts at the active or selected file and opens only indexed
   git("commit", "-qm", "after");
   fs.writeFileSync(file("main.ts").fsPath, "uncommitted");
   const prior = git("status", "--porcelain=v1");
+  const history = await command.get("codeworld.timeMachine")();
+  await history.send({ type: "ready" });
+  assert.equal(history.messages.at(-1).history, true);
+  await history.send({ type: "history", request: 707 });
+  const timeline = history.messages.at(-1);
+  assert.equal(timeline.type, "historyResult");
+  assert.equal(timeline.data.steps.length, 2);
+  assert.doesNotMatch(
+    JSON.stringify(timeline),
+    /internalText|privateChange|uncommitted/,
+  );
+  const pick = { type: "historyFile", request: 707, path: "lib.ts", index: 0 };
+  await history.send(pick);
+  assert.equal(opened.length, 2);
+  await history.send({ type: "acceptHistory", request: 707 });
+  await history.send({ ...pick, index: 50 });
+  await history.send({ ...pick, path: "../lib.ts" });
+  await history.send({ ...pick, request: 1 });
+  await history.send({ type: "open", path: "main.ts" });
+  assert.equal(opened.length, 2);
+  await history.send(pick);
+  await history.send({ ...pick, index: 1 });
+  await history.send({ ...pick, path: "main.ts", index: 1 });
+  assert.deepEqual(opened.slice(-3), [
+    "export const internalText = 5;",
+    "export const privateChange = 6;",
+    "import './lib.js'",
+  ]);
+  await history.send({ type: "cancelHistory", request: 707 });
+  await history.send(pick);
+  assert.equal(opened.length, 5);
+  const pendingHistory = history.send({ type: "history", request: 708 });
+  await history.send({ type: "cancelHistory", request: 708 });
+  await pendingHistory;
+  assert(
+    !history.messages.some(
+      (m) => m.type === "historyResult" && m.request === 708,
+    ),
+  );
+  history.dispose();
   const host = await trace(file("main.ts"));
   await host.send({ type: "ready" });
   await host.send({ type: "impact", request: 1 });

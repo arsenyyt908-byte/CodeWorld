@@ -1,9 +1,9 @@
 {
   "name": "codeworld",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "description": "Explore local code and public GitHub repositories as a 3D city",
   "scripts": {
-    "test": "node build.cjs && node --test data.test.mjs v2.test.mjs review.test.mjs folders.test.mjs trace.test.mjs archive.test.mjs source.test.mjs impact.test.mjs && node test.cjs && node comparison.test.cjs && node review.test.cjs && node folders.test.cjs && node trace.test.cjs && node archive.test.cjs && node impact.test.cjs",
+    "test": "node build.cjs && node --test data.test.mjs v2.test.mjs review.test.mjs folders.test.mjs trace.test.mjs archive.test.mjs source.test.mjs impact.test.mjs history.test.mjs && node test.cjs && node comparison.test.cjs && node review.test.cjs && node folders.test.cjs && node trace.test.cjs && node archive.test.cjs && node impact.test.cjs",
     "build": "node build.cjs",
     "cli": "node build.cjs && node cli/build.cjs",
     "test:cli": "npm run cli && node --test cli/test.cjs",
@@ -18,6 +18,7 @@
   "dependencies": {
     "esbuild": "^0.25.11",
     "linguist-languages": "9.6.0",
+    "mediabunny": "1.66.8",
     "playwright-core": "^1.55.0",
     "three": "^0.180.0"
   },

@@ -25,12 +25,25 @@ const omitSamples = {
     );
   },
 };
-async function build(embedded = false) {
+// VS Code does not provide downloads from this webview.
+const noEncoder = {
+  name: "omit-editor-encoder",
+  setup(builder) {
+    builder.onLoad({ filter: /[\\/]mp4\.mjs$/ }, () => ({
+      contents: "export const openMp4 = null",
+      loader: "js",
+    }));
+  },
+};
+async function build(embedded = false, editor = false) {
   const code = (
     await require("esbuild").build({
       entryPoints: ["app.js"],
       bundle: true,
-      plugins: embedded ? [omitSamples] : [],
+      plugins: [
+        ...(embedded ? [omitSamples] : []),
+        ...(editor ? [noEncoder] : []),
+      ],
       minify: true,
       write: false,
     })
@@ -45,6 +58,7 @@ async function build(embedded = false) {
       .replace("/*archive-ui*/", () => fs.readFileSync("archive.css", "utf8"))
       .replace("/*source-ui*/", () => fs.readFileSync("source.css", "utf8"))
       .replace("/*impact-ui*/", () => fs.readFileSync("impact.css", "utf8"))
+      .replace("/*history-ui*/", () => fs.readFileSync("history.css", "utf8"))
       .replaceAll("__VERSION__", version)
       .replace("/*bundle*/", () => code.replaceAll("</script", "<\\/script")) +
     "<!--" +
@@ -56,6 +70,12 @@ async function build(embedded = false) {
       "node_modules/linguist-languages/ThirdPartyNoticeText.txt",
       "utf8",
     ) +
+    (editor
+      ? ""
+      : "\nMediabunny · MPL 2.0 · Source https://www.npmjs.com/package/mediabunny/v/" +
+        require("./package.json").dependencies.mediabunny +
+        "\n" +
+        fs.readFileSync("node_modules/mediabunny/LICENSE", "utf8")) +
     "-->";
   return html.replaceAll("\r\n", "\n");
 }
