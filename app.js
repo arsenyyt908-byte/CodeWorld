@@ -9,6 +9,7 @@ import {
 import { setupFolders } from "./folders-ui.mjs";
 import { setupArchives } from "./archive-ui.mjs";
 import { setupSource } from "./source-ui.mjs";
+import { setupImpact } from "./impact-ui.mjs";
 import { streets } from "./living.mjs";
 import { setupReportView } from "./cli/view.mjs";
 import { setupRevisions } from "./revisions-ui.mjs";
@@ -666,6 +667,7 @@ function load(city) {
   if (city.index) city.folderColors ??= !!city.sampleTag;
   activeCity = city;
   revisions.setCity(city);
+  impact.update(city);
   repo = city.name;
   if (!city.profile)
     for (const f of city.files) f.language = language(f.path) || "Other files";
@@ -2069,10 +2071,28 @@ const trace = setupTrace({
     if (importLayer)
       importLayer.visible =
         !editor || $("#imports").getAttribute("aria-pressed") === "true";
+    if (activeCity.comparison) {
+      graph = null;
+      trace.update(null, activeCity);
+    }
     living.recolor();
     $("#copyurl").hidden = true;
     center();
   },
+});
+const impact = setupImpact({
+  editor,
+  report: !!reportNode,
+  run,
+  stop,
+  load,
+  showTrace(next, side, start, direction, end, cycle) {
+    showRevision("both", true);
+    graph = next;
+    trace.update(graph, activeCity, side);
+    return trace.open(start, direction, end, cycle);
+  },
+  leaveTrace: () => trace.close(),
 });
 $("#traceOpen").onclick = () => {
   const example =
@@ -2308,7 +2328,8 @@ function cityURL() {
     return url;
   }
   if (activeCity.comparison) {
-    if (activeCity.sampleDiff) params.set("compare", "express");
+    if (activeCity.sampleImpact) impact.serialize(params, trace.state);
+    else if (activeCity.sampleDiff) params.set("compare", "express");
     else {
       params.set("repo", repo);
       params.set("base", activeCity.comparison.base.sha);
@@ -2369,6 +2390,10 @@ function openLink() {
   };
   if (params.get("zip") === "codeworld") {
     archives.example();
+    return;
+  }
+  if (params.get("impact") === "codeworld") {
+    impact.example(params);
     return;
   }
   if (params.has("pr")) {

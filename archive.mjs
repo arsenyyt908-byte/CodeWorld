@@ -3,6 +3,7 @@
 // Format reference: https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT
 import { projectPath, byPath, MAX_FILES } from "./scope.mjs";
 import { localPage, localSource, MAX_SOURCE_BYTES } from "./data.mjs";
+import { scanImpact } from "./impact.mjs";
 
 const MiB = 1024 * 1024;
 const MAX_DIRECTORY = 16 * MiB,
@@ -269,6 +270,35 @@ export async function openArchive(archive, signal, progress = () => {}) {
     progress(i, n, "index"),
   );
   return localPage(index, "", 1, signal, (i, n) => progress(i, n, "files"));
+}
+
+// Read only the scripts needed for a requested impact check. The comparison
+// itself works without parsing code and never has to keep source text around.
+export async function archiveImpact(city, signal, progress) {
+  const entries = {};
+  for (const side of ["base", "head"])
+    entries[side] = new Map(
+      city.archiveDiff[side].entries.map(({ path, file }) => [path, file]),
+    );
+  return scanImpact(
+    city.files,
+    async (batch) => {
+      const data = [];
+      for (let i = 0; i < batch.length; i += 6) {
+        signal.throwIfAborted();
+        data.push(
+          ...(await Promise.all(
+            batch
+              .slice(i, i + 6)
+              .map(({ path, side }) => entries[side].get(path).bytes(signal)),
+          )),
+        );
+      }
+      return data;
+    },
+    signal,
+    progress,
+  );
 }
 
 // Compare full bytes in small batches, including files of equal size.

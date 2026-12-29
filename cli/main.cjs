@@ -1,7 +1,8 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { parseArgs } = require("node:util");
-const { reportGit } = require("../vscode/git.js");
+const { reportGit, compareGit, gitImpact } = require("../vscode/git.js");
+const { impactModel } = require("../impact.mjs");
 const { version } = require("../package.json");
 const { reportData, renderReport } = require("./report.cjs");
 
@@ -17,6 +18,7 @@ const help = [
   "  --head <ref>   Newer branch, tag or commit (default: HEAD)",
   "  --out, -o      New HTML file (default: codeworld-review.html)",
   "  --redact       Hide repository, path names and commit IDs in the report",
+  "  --impact       Find unchanged files linked to changes via static imports",
   "  --version, -v  Print the version",
   "  --help, -h     Print help",
   "",
@@ -33,6 +35,7 @@ async function main() {
       head: { type: "string", default: "HEAD" },
       out: { type: "string", short: "o", default: "codeworld-review.html" },
       redact: { type: "boolean" },
+      impact: { type: "boolean" },
       version: { type: "boolean", short: "v" },
       help: { type: "boolean", short: "h" },
     },
@@ -59,7 +62,25 @@ async function main() {
     changes,
     values.redact,
   );
-  const html = renderReport(city);
+  let impact;
+  if (values.impact) {
+    // Use the exact commits selected above even if a branch moves mid-run.
+    const signal = new AbortController().signal;
+    const pair = await compareGit(root, changes.base, changes.head, signal, {
+      lineStats: false,
+    });
+    const snapshots = await gitImpact(root, pair.blobs, signal);
+    const result = impactModel(pair.city.files, snapshots).search();
+    impact = {
+      direct: result.direct,
+      indirect: result.indirect,
+      tests: result.tests,
+      skipped: snapshots.base.skipped + snapshots.head.skipped,
+      capped: snapshots.base.capped + snapshots.head.capped,
+      rows: values.redact ? [] : result.rows,
+    };
+  }
+  const html = renderReport(city, undefined, impact);
   try {
     fs.writeFileSync(target, html, {
       encoding: "utf8",
@@ -74,6 +95,16 @@ async function main() {
     );
   }
   console.log("Created " + JSON.stringify(values.out));
+  if (impact)
+    console.log(
+      "Import impact · " +
+        impact.direct +
+        " direct / " +
+        impact.indirect +
+        " indirect / " +
+        impact.tests +
+        " with test names",
+    );
   console.log(
     city.files.length +
       (city.files.length === 1 ? " file" : " files") +

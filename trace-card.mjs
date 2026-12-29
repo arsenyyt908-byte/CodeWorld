@@ -3,7 +3,7 @@ import { Vector2 } from "three";
 // Render once at a known pixel size. DOM panels, the user's viewport and
 // their pixel ratio should not affect the exported route.
 export function traceCard(renderer, scene, camera, target, fit, overlay, data) {
-  const { walk, path, city, cyclic } = data;
+  const { walk, path, city, cyclic, snapshot } = data;
   const output = document.createElement("canvas");
   output.width = 1920;
   output.height = 1080;
@@ -140,7 +140,11 @@ export function traceCard(renderer, scene, camera, target, fit, overlay, data) {
     700,
   );
   text(
-    city.demo ? "Express  ·  " + city.treeId.slice(0, 7) : "Local project",
+    snapshot
+      ? "Change impact  ·  " + snapshot
+      : city.demo
+        ? "Express  ·  " + city.treeId.slice(0, 7)
+        : "Local project",
     55,
     1032,
     25,

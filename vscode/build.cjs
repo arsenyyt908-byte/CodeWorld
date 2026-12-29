@@ -9,7 +9,7 @@ const manifest = {
   version,
   publisher: "arsenyyt908-byte",
   description:
-    "Trace import paths and cycles in a 3D code city. Find files, see what depends on your code and review Git changes in VS Code.",
+    "Explore code as a 3D city. Compare Git commits and trace imports to unchanged files and tests that may need review.",
   categories: ["Visualization", "Other"],
   keywords: ["code city", "git diff", "git", "visualization", "luau"],
   homepage: "https://arsenyyt908-byte.github.io/CodeWorld/",
@@ -99,24 +99,26 @@ esbuild.buildSync({
   platform: "node",
   outfile: "dist/git.cjs",
 });
-const html = fs
-  .readFileSync("dist/index.html", "utf8")
-  .replace(
-    '<meta charset="utf-8" />',
-    `<meta charset="utf-8" /><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-__CW_NONCE__'; style-src 'unsafe-inline'; img-src data:;">`,
-  )
-  .replace("<script>", '<script nonce="__CW_NONCE__">')
-  .replace(
-    "</style>",
-    `header form,#project,#install,#actions,#fly,#tools h3,#tools h3~*,#history,#machine,#watch,#share,#card,#diffProject,#tryDiff{display:none!important}
+async function buildWebview() {
+  const html = (await require("../build.cjs")(true))
+    .replace(
+      '<meta charset="utf-8" />',
+      `<meta charset="utf-8" /><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-__CW_NONCE__'; style-src 'unsafe-inline'; img-src data:;">`,
+    )
+    .replace("<script>", '<script nonce="__CW_NONCE__">')
+    .replace(
+      "</style>",
+      `header form,#project,#install,#actions,#fly,#tools h3,#tools h3~*,#history,#machine,#watch,#share,#card,#diffProject,#tryDiff{display:none!important}
 body{padding:0!important} body:not(.loaded) canvas,body:not(.loaded) aside,body:not(.loaded) footer{visibility:hidden}
 header{flex-wrap:wrap} #editorBar button{padding:7px 10px}#rail{max-width:90vw}
 @media(max-width:540px){body.loaded aside{top:92px} #editorBar{order:2;width:100%} header b{order:0}}
 </style>`,
-  )
-  .replace(
-    "<header>",
-    `<header><div id="editorBar"><button id="refresh">Refresh</button><button id="heat" title="Changes in the last 50 local Git commits" aria-pressed="false">Git heat</button><button id="imports" aria-pressed="true">Imports</button></div>`,
-  );
-if (!html.includes("<script nonce=")) throw Error("Missing nonce");
-fs.writeFileSync(dir + "/city.html", html);
+    )
+    .replace(
+      "<header>",
+      `<header><div id="editorBar"><button id="refresh">Refresh</button><button id="heat" title="Changes in the last 50 local Git commits" aria-pressed="false">Git heat</button><button id="imports" aria-pressed="true">Imports</button></div>`,
+    );
+  if (!html.includes("<script nonce=")) throw Error("Missing nonce");
+  fs.writeFileSync(dir + "/city.html", html);
+}
+buildWebview();

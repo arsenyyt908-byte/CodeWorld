@@ -26,7 +26,16 @@ export function setupTrace({ editor, draw, leave, inspect, focus }) {
     root = $("#traceRoot"),
     summary = $("#traceSummary"),
     back = $("#traceBack");
-  let graph, city, users, imports, walk, path, chosen, picking, cyclic;
+  let graph,
+    city,
+    users,
+    imports,
+    walk,
+    path,
+    chosen,
+    picking,
+    cyclic,
+    snapshot;
   let results, shown, copyTimer;
 
   function reset() {
@@ -47,11 +56,14 @@ export function setupTrace({ editor, draw, leave, inspect, focus }) {
     clearTimeout(copyTimer);
   }
 
-  function update(next, project) {
+  function update(next, project, side) {
     reset();
+    snapshot = side;
+    $("#traceLabel").hidden = !!side;
+    $("#backImpact").hidden = !side;
     graph = next;
     city = project;
-    $("#traceOpen").hidden = !graph || (!graph.edges && !city.local);
+    $("#traceOpen").hidden = !!side || !graph || (!graph.edges && !city.local);
   }
 
   function close(toFile) {
@@ -105,7 +117,13 @@ export function setupTrace({ editor, draw, leave, inspect, focus }) {
   function render() {
     const route = path.length > 0 && !picking;
     $("#traceProject").textContent =
-      city.name + "  /  " + (city.demo ? "EXPRESS DEMO" : "LOCAL");
+      city.name +
+      "  /  " +
+      (snapshot
+        ? "IMPACT · " + snapshot.toUpperCase()
+        : city.demo
+          ? "EXPRESS DEMO"
+          : "LOCAL");
     $("#traceHeadline").textContent = route
       ? (cyclic ? "Import cycle" : "Shortest path") +
         " · " +
@@ -149,6 +167,9 @@ export function setupTrace({ editor, draw, leave, inspect, focus }) {
     panel.classList.toggle("withPath", route);
     $("#traceFocus").hidden = !route;
     $("#traceEdit").hidden = !editor;
+    $("#traceEdit").textContent = snapshot
+      ? "Open in comparison"
+      : "Open in VS Code";
     input.hidden = route;
     input.placeholder = picking ? "Choose a starting file…" : "Filter by path…";
     const tips = ["Visible files only", "static imports"];
@@ -332,7 +353,7 @@ export function setupTrace({ editor, draw, leave, inspect, focus }) {
   $("#traceInspect").onclick = () => close(chosen);
   $("#traceStart").onclick = () => open(chosen);
   $("#traceEdit").onclick = () =>
-    editor?.postMessage({ type: "open", path: chosen });
+    editor?.postMessage({ type: snapshot ? "snapshot" : "open", path: chosen });
   back.onclick = escape;
   $("#traceCopy").onclick = async () => {
     const value = path.join("\n  → "),
@@ -362,7 +383,7 @@ export function setupTrace({ editor, draw, leave, inspect, focus }) {
       return !!walk;
     },
     get exportData() {
-      return { path, walk, city, cyclic };
+      return { path, walk, city, cyclic, snapshot };
     },
     get state() {
       return (

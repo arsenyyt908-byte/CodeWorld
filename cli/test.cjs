@@ -55,7 +55,8 @@ function fixture(t) {
   fs.writeFileSync(path.join(repo, "ignored-outside-987.c"), "one\n");
   write("old-872.txt", "old\n");
   write("binary-633.dat", Buffer.from([1, 0, 9]));
-  write("unchanged-454.ts", "keep\n");
+  write("unchanged-454.ts", "import './old-872.txt';\n");
+  write("test_consumers-11.ts", "import './unchanged-454';\n");
   write(path.join(nested, filename), "return 'unused-secret-source-459'\n");
   git("add", ".");
   git("commit", "-qm", "first-message-339");
@@ -150,6 +151,54 @@ test("standalone CLI handles subdirectories, binary changes, redaction and no ov
     fs.readFileSync(path.join(dir, nested, filename), "utf8"),
     "unsaved-edit-293",
   );
+});
+test("opt-in impact lists unchanged importers and redacted reports keep only totals", async (t) => {
+  const { dir, run, work, base, head } = fixture(t);
+  const normal = run(dir, "--impact", "-o", "impact.html");
+  assert.equal(normal.status, 0, normal.stderr);
+  assert.match(normal.stdout, /1 direct \/ 1 indirect \/ 1 with test names/);
+  const file = path.join(work, "impact.html");
+  const { html } = unpack(file);
+  assert.match(html, /Change impact · 2 unchanged files/);
+  assert(
+    html.includes("unchanged-454.ts") && html.includes("test_consumers-11.ts"),
+  );
+  assert(!html.includes("never-embedded-589"));
+  const hidden = run(dir, "--impact", "--redact", "-o", "private.html");
+  assert.equal(hidden.status, 0, hidden.stderr);
+  const masked = unpack(path.join(work, "private.html")).html;
+  for (const s of [
+    "test_consumers-11.ts",
+    "old-872.txt",
+    "unchanged-454.ts",
+    base,
+    head,
+    "c6d6c3e82477cc0fe4daf08341278a3b06cfa8e5",
+    "5e94dcc884e53290499073974eee111c9b47fe22",
+  ])
+    assert(!masked.includes(s), s);
+  assert.match(masked, /Change impact · 2 unchanged files/);
+  assert.match(masked, /File names and routes hidden/);
+  const browser = await chromium.launch({
+    channel: process.env.BROWSER_CHANNEL || "chrome",
+  });
+  try {
+    const page = await browser.newPage();
+    page.setDefaultTimeout(7000);
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("request", (r) => {
+      if (/^https?:/.test(r.url())) errors.push(r.url());
+    });
+    await page.goto(pathToFileURL(file).href);
+    await page.click("#showImpactReport");
+    assert.equal(await page.locator("#reportImpact li").count(), 2);
+    await page.click("#reportImpact button");
+    await page.waitForSelector("#detail:has-text('old-872.txt')");
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
 });
 test("HTML never executes a path and redaction removes all original labels", () => {
   const { reportData, renderReport } = require("./report.cjs");

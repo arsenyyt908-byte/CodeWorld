@@ -744,6 +744,7 @@
     /*trace-ui*/
     /*archive-ui*/
     /*source-ui*/
+    /*impact-ui*/
   </style>
   <header>
     <b><i>◈</i> CodeWorld<span id="version">v__VERSION__ STABLE</span></b>
@@ -887,7 +888,11 @@
       <div id="balanceLegend" hidden>
         <span>Removed</span><span>Even</span><span>Added</span>
       </div>
-      <button id="reviewLocal" hidden>Review by lines ↗</button>
+      <div id="changeTools">
+        <button id="impactOpen" title="Find unchanged files that import a changed file" hidden>Check impact</button>
+        <button id="showImpactReport" hidden>Change impact ↗</button>
+        <button id="reviewLocal" hidden>Review by lines ↗</button>
+      </div>
       <div id="reviewPanel" hidden>
         <div id="reviewNumbers">
           <span id="lineTotals"></span
@@ -915,7 +920,8 @@
   <div id="tracePins" aria-hidden="true"></div>
   <section id="tracePanel" aria-label="Trace imports" hidden>
     <div class="traceHeading">
-      <small>IMPORT PATHS</small>
+      <small id="traceLabel">IMPORT PATHS</small>
+      <button id="backImpact" hidden>← Impact list</button>
       <button id="traceExit" aria-label="Close import paths" title="Close (Esc)">×</button>
     </div>
     <button id="traceRoot" title="Change starting file"></button>
@@ -1003,6 +1009,41 @@
     ><select id="versions" hidden aria-label="Commit"></select
     ><span id="keys">Drag to orbit · Scroll to zoom · Click a tower</span>
   </footer>
+  <dialog id="impactDialog" aria-labelledby="impactTitle" aria-describedby="impactIntro">
+    <button id="closeImpact" class="dismiss" aria-label="Close change impact">×</button>
+    <small id="impactTitle">CHANGE IMPACT</small>
+    <h2 id="impactTotal"></h2>
+    <p id="impactBreakdown"></p>
+    <p id="impactIntro">These files import a changed file, directly or through another module. Each row shows a shortest path in one snapshot.</p>
+    <div id="impactOptions">
+      <select id="impactOrigin" aria-label="Changed file"></select>
+      <select id="impactRevision" aria-label="Snapshot to check">
+        <option value="both">Both snapshots</option>
+        <option value="base">Base only</option>
+        <option value="head">Head only</option>
+      </select>
+      <input id="impactFind" type="search" placeholder="Filter either end of a path…" autocomplete="off" aria-label="Filter impact by path" />
+      <select id="impactFilter" aria-label="Filter impact results">
+        <option value="all">All matches</option>
+        <option value="tests">Test names</option>
+        <option value="direct">Direct only</option>
+        <option value="indirect">Indirect only</option>
+      </select>
+    </div>
+    <div id="impactHelp">
+      <span id="impactSummary" role="status"></span>
+      <button id="clearImpact">Reset</button>
+    </div>
+    <div id="impactRows"></div>
+    <button id="moreImpact" hidden>More paths</button>
+    <div id="impactCopyBar">
+      <button id="copyImpact" title="Copy matching file names and changed paths to Markdown">Copy checklist</button>
+      <span id="impactCopyState" role="status"></span>
+    </div>
+    <textarea id="impactText" aria-label="Select this checklist to copy" readonly hidden></textarea>
+    <small id="impactCoverage"></small>
+    <p id="impactLimit">Static matches suggest files to review. They cannot predict test failures.</p>
+  </dialog>
   <dialog id="sourceDialog" aria-labelledby="sourcePath">
     <div id="sourceHead">
       <div>
@@ -1091,6 +1132,11 @@
       <div id="diffNote" role="status"></div>
       <div id="refChoices" hidden></div>
     </form>
+    <button id="tryImpact" hidden>
+      <span>Explore change impact ↗</span>
+      <strong>CodeWorld 2.3 → 2.4 · 20 unchanged files</strong>
+      <span>Find six test files connected to the changes.</span>
+    </button>
     <button id="tryDiff">
       <span>Try the offline example ↗</span>
       <strong>Express · 209 files → 209 files</strong>

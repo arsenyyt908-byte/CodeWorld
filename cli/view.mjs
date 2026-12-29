@@ -18,16 +18,17 @@ export function setupReportView(city, { select, viewed, stop }) {
     window.onresize();
     showTable.focus();
   }
+  function jump(file) {
+    cityView();
+    select(file);
+    $("#detail .toggleViewed")?.focus({ preventScroll: true });
+  }
   for (const { row, file } of rows) {
     const cell = row.cells[0],
       button = document.createElement("button");
     button.title = "Fly to this file";
     button.append(cell.firstElementChild);
-    button.onclick = () => {
-      cityView();
-      select(file);
-      $("#detail .toggleViewed")?.focus({ preventScroll: true });
-    };
+    button.onclick = () => jump(file);
     cell.prepend(button);
   }
   function update() {
@@ -85,6 +86,24 @@ export function setupReportView(city, { select, viewed, stop }) {
     search.focus();
   };
   showCity.onclick = cityView;
+  const impact = $("#reportImpact");
+  if (impact) {
+    const shortcut = $("#showImpactReport");
+    shortcut.hidden = false;
+    shortcut.onclick = () => {
+      showTable.click();
+      impact.focus({ preventScroll: true });
+      impact.scrollIntoView({ block: "start" });
+    };
+    for (const target of impact.querySelectorAll("[data-change]")) {
+      const button = document.createElement("button");
+      button.title = "Fly to the changed file";
+      button.append(target.firstElementChild);
+      const file = city.files[Number(target.dataset.change)];
+      button.onclick = () => jump(file);
+      target.replaceWith(button);
+    }
+  }
   window.addEventListener(
     "keydown",
     (event) => {

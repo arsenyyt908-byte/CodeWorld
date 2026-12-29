@@ -131,6 +131,7 @@ export function setupRevisions({
     $("#tryDiff").disabled = on;
     $("#tryPull").disabled = on;
     $("#tryZip").disabled = on;
+    $("#tryImpact").disabled = on;
     $("#runDiff").textContent = on
       ? "Loading…"
       : pullMode

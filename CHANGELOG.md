@@ -1,3 +1,16 @@
+# CodeWorld 2.5.0 Stable
+
+[**Follow the three-file path**](https://arsenyyt908-byte.github.io/CodeWorld/#impact=codeworld&file=review.test.mjs) · [See six related tests](https://arsenyyt908-byte.github.io/CodeWorld/#impact=codeworld&tests=1) · [Open the report](https://arsenyyt908-byte.github.io/CodeWorld/review.html) · [Download the VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.5.0/CodeWorld-2.5.0.vsix)
+
+Which tests would you check after changing `data.mjs`? The [diff from 2.3 to 2.4](https://github.com/arsenyyt908-byte/CodeWorld/compare/v2.3.0...v2.4.0) includes 30 changed files. Another 20 unchanged files depend on the changes through imports. Six have test names. Try `review.test.mjs → review.mjs → data.mjs`.
+
+- **Check impact** after comparing two ZIPs in the browser or two local commits in VS Code. Filter by changed file, snapshot, path or test name.
+- **Follow a result** through numbered towers. Base and head are scanned separately. Removed modules can still show up in base paths.
+- **Copy a Markdown checklist** of the filtered matches. It includes file paths. Check them before sharing.
+- **Generate a portable report** with `node CodeWorld-CLI.cjs --impact -o impact.html`. Add `--redact` to hide names and keep impact totals only.
+
+The extra scan is local and runs on request. Static imports and test names are hints for review. CodeWorld does not run tests. Limits include 3,500 paths, 64 MiB of eligible scripts and files below 500,000 bytes. [English guide](https://github.com/arsenyyt908-byte/CodeWorld/blob/v2.5.0/README.md) · [Инструкция на русском](https://github.com/arsenyyt908-byte/CodeWorld/blob/v2.5.0/README.ru.md)
+
 # CodeWorld 2.4.0 Stable
 
 [**Try the ZIP comparison**](https://arsenyyt908-byte.github.io/CodeWorld/#zip=codeworld) · [Open the city](https://arsenyyt908-byte.github.io/CodeWorld/) · [Download the standalone HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.4.0/CodeWorld.html)

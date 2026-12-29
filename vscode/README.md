@@ -8,7 +8,7 @@ Explore your codebase as a 3D city. Select a tower to open its source, trace imp
 2. Press **F1** and run **CodeWorld: Open City**. Choose a folder if the workspace has several.
 3. Press **/**, type part of a path and hit **Enter** to fly to that file. Choose **Open in VS Code** to edit it.
 
-![A local CodeWorld workspace with import links and the Git heat map](https://raw.githubusercontent.com/arsenyyt908-byte/CodeWorld/v2.4.0/docs/vscode.png)
+![A local CodeWorld workspace with import links and the Git heat map](https://raw.githubusercontent.com/arsenyyt908-byte/CodeWorld/v2.5.0/docs/vscode.png)
 
 **Git heat** colors towers by how many of the last 50 local Git commits touched each path. **Imports** and **Imported by** link common relative dependencies in JavaScript, TypeScript, Lua and Luau. Try **Find & City → Guided flight** to see a district at street level.
 
@@ -16,7 +16,7 @@ Explore your codebase as a 3D city. Select a tower to open its source, trace imp
 
 Right-click a saved file in the editor or Explorer and choose **CodeWorld: Trace Imports**. From the command palette the command uses your active file. CodeWorld opens the page containing that file.
 
-[![Five numbered towers show the shortest import path through Express](https://raw.githubusercontent.com/arsenyyt908-byte/CodeWorld/v2.4.0/docs/imports.jpg)](https://arsenyyt908-byte.github.io/CodeWorld/#trace=lib/utils.js&via=examples/hello-world/index.js)
+[![Five numbered towers show the shortest import path through Express](https://raw.githubusercontent.com/arsenyyt908-byte/CodeWorld/v2.5.0/docs/imports.jpg)](https://arsenyyt908-byte.github.io/CodeWorld/#trace=lib/utils.js&via=examples/hello-world/index.js)
 
 **Used by** lists direct and indirect dependents. **Imports** follows dependencies. Search either list and press **Enter** to see a shortest path in import order. Click a step and choose **Open in VS Code**. **Trace from here** starts another search. **Show cycle** reveals a shortest loop through the starting file, when present. Saving refreshes the graph. **Esc** goes back to the results, then closes the trace.
 
@@ -43,15 +43,25 @@ Right-click a directory in the VS Code Explorer and choose **CodeWorld: Explore 
 
 Choose **Compare** and enter two local branches, tags or commit IDs. Start with `HEAD~1` and `HEAD` to see the last commit against its first parent. Switch between **Base**, **Both** and **Head**. Green indicates new files, red indicates removals, orange indicates edits and blue-gray indicates unchanged files.
 
-![Compare two versions of CodeWorld and open the diff for app.js](https://raw.githubusercontent.com/arsenyyt908-byte/CodeWorld/v2.4.0/docs/git-diff.png)
+![Compare two versions of CodeWorld and open the diff for app.js](https://raw.githubusercontent.com/arsenyyt908-byte/CodeWorld/v2.5.0/docs/git-diff.png)
 
 Click **Modified** to browse edits. Select a file and choose **Open diff in VS Code** to view read-only snapshots side by side. Added and removed files open individually. Git object IDs and modes catch equal-size edits. Renames appear as removal plus addition. **Exit compare** returns to the saved working files.
+
+## Check change impact
+
+[Try the offline example](https://arsenyyt908-byte.github.io/CodeWorld/#impact=codeworld&file=review.test.mjs) · [See the test files](https://arsenyyt908-byte.github.io/CodeWorld/#impact=codeworld&tests=1)
+
+Run **Compare** in a trusted local Git project and select **Check impact**. Choose a changed file and filter the unchanged files that import it. **Base only** can reveal importers of a removed module. **Head only** checks the new snapshot. If both snapshots match, the list keeps the shorter path, preferring the head on ties.
+
+Choose a row to trace the imports in 3D. **Open in comparison** opens the committed file or both versions in a read-only diff. **← Impact list** restores your filters. **Copy checklist** includes relative paths and distances, up to 200 matches or 64,000 characters. Check paths before sharing.
+
+The extension reads committed Git blobs on demand, up to 64 MiB of scripts, without using uncommitted edits. The viewer receives numeric import links. File and directory names suggest which matches are tests. Static matches help plan reviews and do not establish test coverage.
 
 ## Review by lines
 
 After a comparison, choose **Review by lines**. Unchanged paths disappear. The tallest towers have the most lines added and removed. Switch to **Line balance** for a teal-to-coral view of additions and deletions. **Next file** starts with the largest change. Click **Mark viewed** to dim a tower, then open the next file or filter by **Not viewed**. Marks reset when you leave this local review.
 
-![Reviewing the changes between CodeWorld 1.7 and 2.0, with app.js selected](https://raw.githubusercontent.com/arsenyyt908-byte/CodeWorld/v2.4.0/docs/editor-review.png)
+![Reviewing the changes between CodeWorld 1.7 and 2.0, with app.js selected](https://raw.githubusercontent.com/arsenyyt908-byte/CodeWorld/v2.5.0/docs/editor-review.png)
 
 **Open diff in VS Code** reads both snapshots directly from Git. **Back to compare** restores the full city. If the combined size of changed files on both sides exceeds 64 MiB, or Git cannot supply complete counts, the regular comparison remains available. The **Review by lines** button appears only when there are committed changes with line statistics.
 

@@ -112,7 +112,7 @@ const fs = require("node:fs"),
             comparison: {
               base: { label: "main", sha: "a".repeat(40) },
               head: { label: "topic/one", sha: "b".repeat(40) },
-              counts: { added: 0, modified: 1, removed: 0, unchanged: 0 },
+              counts: { added: 0, modified: 1, removed: 0, unchanged: 1 },
             },
             files: [
               {
@@ -123,6 +123,13 @@ const fs = require("node:fs"),
                 status: "modified",
                 additions: 1,
                 deletions: 1,
+              },
+              {
+                path: "tests/view.ts",
+                before: 22,
+                after: 22,
+                size: 22,
+                status: "unchanged",
               },
             ],
           },
@@ -136,6 +143,43 @@ const fs = require("node:fs"),
       request: 3,
     });
     assert(await p.isHidden("#heat"));
+    await p.click("#impactOpen");
+    assert.deepEqual(await p.evaluate(() => out.at(-1)), {
+      type: "impact",
+      request: 1,
+    });
+    await p.click("#cancel");
+    assert.deepEqual(await p.evaluate(() => out.at(-1)), {
+      type: "cancelImpact",
+      request: 1,
+    });
+    await p.click("#impactOpen");
+    await p.evaluate(() => {
+      const side = { links: [[1, 0]], scanned: 2, capped: 0, skipped: 0 };
+      postMessage(
+        { type: "impactResult", request: 1, error: "Stale scan" },
+        "*",
+      );
+      postMessage(
+        { type: "impactResult", request: 2, data: { base: side, head: side } },
+        "*",
+      );
+    });
+    await p.waitForSelector("#impactTotal:has-text('1 unchanged file')");
+    await p.click("#impactRows button");
+    await p.waitForSelector("#traceHeadline:has-text('1 hop')");
+    assert(await p.isHidden("#share"));
+    await p.click("#traceEdit");
+    assert.deepEqual(await p.evaluate(() => out.at(-1)), {
+      type: "snapshot",
+      path: "tests/view.ts",
+    });
+    await p.click("#backImpact");
+    await p.click("#closeImpact");
+    assert(await p.isVisible("#reviewLocal"));
+    console.log(
+      "PASS editor impact cancellation, stale response rejection, committed snapshot and return to review",
+    );
     await p.click("#changeCounts button:has-text('Modified')");
     await p.click("#diffRows button");
     assert.equal(await p.locator("#detail a").count(), 0);

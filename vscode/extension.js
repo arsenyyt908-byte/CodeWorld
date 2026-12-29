@@ -3,7 +3,7 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const { randomBytes } = require("node:crypto");
 const { scan, inside } = require("./scan.js");
-const { refs, compareGit, readBlob } = require("./git.js");
+const { refs, compareGit, readBlob, gitImpact } = require("./git.js");
 
 // Read-only editors receive text from a blob already in the visible comparison.
 // The webview never receives source code, absolute paths or arbitrary Git access.
@@ -129,6 +129,7 @@ exports.activate = (context) => {
       snapshots = null,
       pending = null,
       comparing = false,
+      impactTask,
       refController,
       timer,
       disposed = false,
@@ -145,6 +146,7 @@ exports.activate = (context) => {
     ) {
       if (disposed) return;
       const id = ++version;
+      impactTask?.abort();
       comparing = false;
       pending = null;
       clearTimeout(timer);
@@ -238,6 +240,7 @@ exports.activate = (context) => {
       }
       if (m?.type === "compare") {
         if (!Number.isSafeInteger(m.request)) return;
+        impactTask?.abort();
         clearTimeout(timer);
         const id = ++version;
         comparing = true;
@@ -263,6 +266,40 @@ exports.activate = (context) => {
             });
         } finally {
           if (id === version) comparing = false;
+        }
+        return;
+      }
+      if (m?.type === "cancelImpact") {
+        impactTask?.abort();
+        return;
+      }
+      if (m?.type === "impact") {
+        if (!Number.isSafeInteger(m.request)) return;
+        const request = m.request;
+        if (!snapshots || pending || comparing) {
+          await view.postMessage({
+            type: "impactResult",
+            request,
+            error: "Reopen the Git comparison.",
+          });
+          return;
+        }
+        impactTask?.abort();
+        const task = (impactTask = new AbortController());
+        const id = version;
+        try {
+          const data = await gitImpact(root, snapshots, task.signal);
+          if (!disposed && id === version && !task.signal.aborted)
+            await view.postMessage({ type: "impactResult", request, data });
+        } catch (error) {
+          if (!disposed && id === version && !task.signal.aborted)
+            await view.postMessage({
+              type: "impactResult",
+              request,
+              error: error.message,
+            });
+        } finally {
+          if (impactTask === task) impactTask = null;
         }
         return;
       }
@@ -300,6 +337,7 @@ exports.activate = (context) => {
     });
     panel.onDidDispose(() => {
       disposed = true;
+      impactTask?.abort();
       clearTimeout(timer);
       controller?.abort();
       refController?.abort();

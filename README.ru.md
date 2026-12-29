@@ -8,6 +8,18 @@
 
 [![Пять башен от примера Hello World до lib/utils.js. Номера показывают порядок импортов.](docs/imports.jpg)](https://arsenyyt908-byte.github.io/CodeWorld/#trace=lib/utils.js&via=examples/hello-world/index.js)
 
+## Какие файлы зависят от правки, хотя сами не изменились?
+
+[**Пройти путь от теста до изменённого файла**](https://arsenyyt908-byte.github.io/CodeWorld/#impact=codeworld&file=review.test.mjs) · [Все 20 совпадений](https://arsenyyt908-byte.github.io/CodeWorld/#impact=codeworld) · [Шесть тестовых файлов](https://arsenyyt908-byte.github.io/CodeWorld/#impact=codeworld&tests=1) · [Отчёт для печати](https://arsenyyt908-byte.github.io/CodeWorld/review.html)
+
+Между CodeWorld 2.3 и 2.4 изменились 30 файлов. Ещё 20 остались без правок, но зависят от изменённых модулей. Например, в цепочке `review.test.mjs → review.mjs → data.mjs` изменился только последний файл.
+
+1. Сравни два ZIP в браузере или два локальных коммита в [расширении для VS Code](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.5.0/CodeWorld-2.5.0.vsix). Нажми **Check impact**.
+2. Выбери одну правку или оставь все. **Base only** покажет связи до правки, **Head only** — после неё. **Both snapshots** проверит обе версии по отдельности.
+3. Отфильтруй результаты по пути, прямым или косвенным связям либо именам тестов. Выбери строку, чтобы увидеть один из кратчайших путей. Кнопка **← Impact list** вернёт к списку с теми же фильтрами. **Copy checklist** копирует пути и число переходов в формате Markdown, до 200 записей или 64 000 символов.
+
+Анализ запускается по кнопке и работает локально. Если есть несколько путей одинаковой длины, предпочтение получает новая версия. Поиск учитывает статические импорты JS, TS, Python, C/C++, Lua и Luau. Тесты определяются по именам файлов и папок. Это список для проверки, он не предсказывает сбои и может пропустить динамические импорты. Лимиты анализа — 64 МиБ подходящих скриптов и 3 500 разных путей. В обычном сравнении публичных репозиториев GitHub доступны только метаданные. Для встроенного примера связи вычислены заранее.
+
 ## Как сравнить два ZIP без распаковки
 
 [**Открыть пример с двумя версиями CodeWorld**](https://arsenyyt908-byte.github.io/CodeWorld/#zip=codeworld) · [Скачать HTML для работы без интернета](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html)
@@ -75,7 +87,7 @@
 node CodeWorld-CLI.cjs --base HEAD~1 --head HEAD --out review.html
 ```
 
-Открой `review.html` в браузере. Внутри есть 3D-город и таблица для печати. Отчёт содержит относительные пути и идентификаторы коммитов. Добавь `--redact`, чтобы скрыть имена и хеши. Исходный код в отчёт не попадает. [Пример для CodeWorld 1.7 → 2.0](https://arsenyyt908-byte.github.io/CodeWorld/review.html) · [Параметры CLI](cli/README.md)
+Открой `review.html` в браузере. Внутри есть 3D-город и таблица для печати. Отчёт содержит относительные пути и идентификаторы коммитов. Добавь `--redact`, чтобы скрыть имена и хеши. Исходный код в отчёт не попадает. [Пример для CodeWorld 2.3 → 2.4](https://arsenyyt908-byte.github.io/CodeWorld/review.html) · [Параметры CLI](cli/README.md)
 
 ## Что изменилось между двумя коммитами?
 
@@ -87,7 +99,7 @@ node CodeWorld-CLI.cjs --base HEAD~1 --head HEAD --out review.html
 
 Сравнение учитывает идентификаторы объектов Git и режимы файлов. Видны даже правки без изменения размера. Переименование считается удалением старого пути и добавлением нового. Для сравнения нужны два полных дерева с общим числом уникальных путей до 3 500.
 
-**[Скачай расширение 2.4.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.4.0/CodeWorld-2.4.0.vsix)** для сравнения локальных веток. Выбери изменённую башню и нажми **Open diff in VS Code**. Редактор покажет две версии рядом в режиме чтения. Файлы в рабочей папке останутся на месте.
+**[Скачай расширение 2.5.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.5.0/CodeWorld-2.5.0.vsix)** для сравнения локальных веток. Выбери изменённую башню и нажми **Open diff in VS Code**. Редактор покажет две версии рядом в режиме чтения. Файлы в рабочей папке останутся на месте.
 
 ## CodeWorld в VS Code
 
@@ -106,7 +118,7 @@ node CodeWorld-CLI.cjs --base HEAD~1 --head HEAD --out review.html
 code --install-extension arsenyyt908-byte.codeworld-city
 ```
 
-Для ручной установки [скачай VSIX 2.4.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.4.0/CodeWorld-2.4.0.vsix), нажми **F1** и выбери **Extensions: Install from VSIX…**.
+Для ручной установки [скачай VSIX 2.5.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.5.0/CodeWorld-2.5.0.vsix), нажми **F1** и выбери **Extensions: Install from VSIX…**.
 
 </details>
 

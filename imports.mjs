@@ -5,6 +5,11 @@ const js = /\.(jsx?|tsx?|[mc][jt]s|svelte|vue)$/i;
 const python = /\.pyi?$/i;
 const cpp = /\.(?:[ch](?:pp|\+\+|xx|h|c)?|inl|ipp|m|mm|cu|cuh)$/i;
 export const SPEC_LIMIT = 128;
+export const scansImports = (path) =>
+  js.test(path) ||
+  python.test(path) ||
+  cpp.test(path) ||
+  /\.luau?$/i.test(path);
 
 export function sourceImports(path, text) {
   if (/\.luau?$/i.test(path)) return luaDeps(text);

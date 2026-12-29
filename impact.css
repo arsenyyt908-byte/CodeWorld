@@ -1,0 +1,272 @@
+#tryImpact {
+  background: linear-gradient(110deg, #113a3d, #0c2040);
+  border-color: #66ffe570;
+}
+#tryImpact span:first-child {
+  color: var(--mint);
+}
+#tryImpact:not([hidden]) + #tryDiff {
+  margin-top: 8px;
+  background: linear-gradient(110deg, #203553, #10203e);
+  border-color: var(--line);
+}
+#changeTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+#changeTools:not(:has(button:not([hidden]))) {
+  display: none;
+}
+#changeTools button {
+  flex: 1 0 auto;
+  margin: 0;
+  width: auto;
+  padding: 7px 9px;
+  font-size: 13px;
+}
+#impactOpen,
+#backImpact {
+  background: linear-gradient(120deg, #183632, #102d40);
+  color: #89ffe7;
+  border-color: #5bdbca85;
+}
+#impactOpen:hover,
+#backImpact:hover {
+  border-color: var(--mint);
+}
+#impactDialog {
+  background: linear-gradient(143deg, #142c45, #0a172d 47%, #091126);
+  padding: 24px;
+  width: min(620px, 95vw);
+  max-height: 92dvh;
+  box-shadow: 0 28px 80px #04081799;
+  scrollbar-color: #44628b transparent;
+}
+#impactTitle {
+  display: block;
+  margin: 5px 0;
+  color: var(--mint);
+}
+#impactTotal {
+  font-size: clamp(21px, 4vw, 30px);
+  letter-spacing: -0.6px;
+  margin: 9px 0 4px;
+}
+#impactIntro {
+  color: #b8cde2;
+  font-size: 14px;
+  line-height: 1.48;
+  margin: 14px 0;
+}
+#impactBreakdown {
+  margin: 0;
+  font:
+    13px Consolas,
+    monospace;
+  color: #9de8dd;
+}
+#impactOptions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(136px, 32%);
+  gap: 8px;
+}
+#impactOptions > * {
+  width: 100%;
+  padding: 10px;
+  background: #050f20;
+  color: #e3eaff;
+  font-size: 14px;
+  text-overflow: ellipsis;
+}
+#impactHelp {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 9px 0;
+  gap: 5px;
+}
+#impactHelp span,
+#impactLimit,
+#impactCoverage {
+  color: #b3c8de;
+  font-size: 13px;
+  line-height: 1.4;
+}
+#impactCoverage {
+  display: block;
+  letter-spacing: 0;
+  margin-top: 14px;
+  color: #9ce2eb;
+}
+#impactLimit {
+  margin: 3px 0 0;
+}
+#clearImpact {
+  padding: 5px 9px;
+  color: var(--mint);
+  font-size: 12px;
+  flex: none;
+}
+#impactRows {
+  display: grid;
+  gap: 6px;
+  max-height: clamp(154px, 39dvh, 434px);
+  overscroll-behavior: contain;
+  overflow-y: auto;
+  scrollbar-color: #44628b transparent;
+}
+#impactRows button {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  background: #0c1b33;
+  padding: 11px 14px;
+  border-color: var(--line);
+}
+#impactRows button:hover {
+  border-color: var(--mint);
+  background: #122c40;
+}
+#impactRows button:focus-visible {
+  outline-offset: -2px;
+}
+#impactRows span {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#impactRows span:last-child {
+  text-align: right;
+  flex-shrink: 0;
+}
+#impactRows strong {
+  font:
+    600 14px Consolas,
+    monospace;
+  color: #e4edff;
+  line-height: 1.35;
+}
+#impactRows small {
+  color: #99b0d2;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+#impactRows i {
+  font:
+    600 10px "Segoe UI",
+    sans-serif;
+  border: 1px solid #7ec0ec57;
+  background: #15547a4d;
+  padding: 2px 5px;
+  border-radius: 5px;
+  color: #9ed6ff;
+  margin-right: 7px;
+  vertical-align: 1px;
+}
+#impactRows .direct {
+  color: #69ffda;
+}
+#impactRows .indirect {
+  color: #d3b2ff;
+}
+#moreImpact {
+  width: 100%;
+  margin-top: 6px;
+  color: var(--mint);
+}
+#impactCopyBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+  color: var(--mint);
+  font-size: 13px;
+}
+#copyImpact {
+  padding: 8px 11px;
+  color: #8dffeb;
+  border-color: #71ffe63b;
+}
+#copyImpact:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#impactCopyState:empty::after {
+  content: "Includes file paths";
+  color: var(--muted);
+}
+#impactText {
+  width: 100%;
+  height: 70px;
+  background: #061326;
+  color: #edf8ff;
+  resize: vertical;
+}
+@media (max-width: 700px) {
+  #changeTools {
+    margin-bottom: 0;
+  }
+  #changeTools button {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+  #impactDialog {
+    padding: 16px;
+    max-height: 94dvh;
+  }
+  #impactOptions {
+    grid-template-columns: minmax(0, 1fr) 119px;
+    gap: 6px;
+  }
+  #impactOptions > * {
+    font-size: 12px;
+    padding: 8px 6px;
+  }
+  #impactHelp span,
+  #impactIntro,
+  #impactLimit,
+  #impactCoverage {
+    font-size: 12px;
+  }
+  #impactRows button {
+    padding: 9px 10px;
+  }
+  #impactRows strong {
+    font-size: 13px;
+  }
+  #impactBreakdown {
+    font-size: 12px;
+  }
+  #impactDialog #closeImpact {
+    padding: 3px 7px;
+  }
+}
+@media (max-height: 530px) {
+  #impactDialog {
+    padding: 14px 16px;
+  }
+  #impactIntro {
+    display: none;
+  }
+  #impactBreakdown {
+    margin-bottom: 9px;
+  }
+  #impactRows {
+    max-height: 48dvh;
+  }
+  #changeTools {
+    margin: 3px 0;
+  }
+  #changeTools button {
+    padding: 3px 5px;
+  }
+}

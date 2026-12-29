@@ -5,3 +5,4 @@ docs/index.html linguist-generated -whitespace
 docs/review.html linguist-generated -whitespace
 vscode-demo.json linguist-generated
 zip-demo.json linguist-generated
+impact-demo.json linguist-generated

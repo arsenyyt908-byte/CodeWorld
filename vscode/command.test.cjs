@@ -112,8 +112,61 @@ test("Trace Imports starts at the active or selected file and opens only indexed
     panel.dispose();
   }
   assert.equal(opened.length, 2);
+  const git = (...args) =>
+    require("node:child_process")
+      .execFileSync(
+        "git",
+        [
+          "-c",
+          "user.name=CodeWorld Test",
+          "-c",
+          "user.email=test@localhost",
+          "-c",
+          "commit.gpgsign=false",
+          "-c",
+          "core.autocrlf=false",
+          ...args,
+        ],
+        { cwd: root, windowsHide: true, encoding: "utf8" },
+      )
+      .trim();
+  git("init", "-q", "-b", "main");
+  git("add", "--", "main.ts", "lib.ts");
+  git("commit", "-qm", "before");
+  fs.writeFileSync(file("lib.ts").fsPath, "export const privateChange = 6;");
+  git("add", "--", "lib.ts");
+  git("commit", "-qm", "after");
+  fs.writeFileSync(file("main.ts").fsPath, "uncommitted");
+  const prior = git("status", "--porcelain=v1");
+  const host = await trace(file("main.ts"));
+  await host.send({ type: "ready" });
+  await host.send({ type: "impact", request: 1 });
+  assert.match(host.messages.at(-1).error, /Reopen/);
+  await host.send({
+    type: "compare",
+    request: 2,
+    base: "HEAD~1",
+    head: "HEAD",
+  });
+  const diff = host.messages.at(-1);
+  assert.equal(diff.city.comparison.counts.modified, 1);
+  await host.send({ type: "acceptComparison", request: 2 });
+  await host.send({ type: "impact", request: 3 });
+  const result = host.messages.at(-1);
+  assert.equal(result.type, "impactResult");
+  assert.equal(result.request, 3);
+  assert.deepEqual(result.data.head.links, [[1, 0]]);
+  assert.deepEqual(result.data.base.links, [[1, 0]]);
+  assert.doesNotMatch(
+    JSON.stringify(result),
+    /privateChange|uncommitted|internalText|main\.ts|lib\.ts/,
+  );
+  assert.equal(git("status", "--porcelain=v1"), prior);
+  assert.equal(fs.readFileSync(file("main.ts").fsPath, "utf8"), "uncommitted");
+  host.dispose();
+  const beforeInvalidOpen = hosts.length;
   await trace(file("../outside.ts"));
   await trace({ scheme: "untitled", fsPath: "untitled" });
   assert.equal(alerts.length, 2);
-  assert.equal(hosts.length, 2);
+  assert.equal(hosts.length, beforeInvalidOpen);
 });

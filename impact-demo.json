@@ -1,0 +1,1186 @@
+{
+  "name": "arsenyyt908-byte/CodeWorld",
+  "sampleImpact": true,
+  "comparison": {
+    "base": {
+      "label": "v2.3.0",
+      "sha": "c6d6c3e82477cc0fe4daf08341278a3b06cfa8e5"
+    },
+    "head": {
+      "label": "v2.4.0",
+      "sha": "5e94dcc884e53290499073974eee111c9b47fe22"
+    },
+    "counts": {
+      "added": 12,
+      "modified": 18,
+      "removed": 0,
+      "unchanged": 75
+    }
+  },
+  "files": [
+    {
+      "path": ".gitattributes",
+      "status": "modified",
+      "before": 176,
+      "after": 209,
+      "size": 209
+    },
+    {
+      "path": ".gitignore",
+      "status": "unchanged",
+      "before": 95,
+      "after": 95,
+      "size": 95
+    },
+    {
+      "path": "CHANGELOG.md",
+      "status": "modified",
+      "before": 11843,
+      "after": 13619,
+      "size": 13619
+    },
+    {
+      "path": "LANGUAGES.md",
+      "status": "unchanged",
+      "before": 35295,
+      "after": 35295,
+      "size": 35295
+    },
+    {
+      "path": "LICENSE",
+      "status": "unchanged",
+      "before": 1084,
+      "after": 1084,
+      "size": 1084
+    },
+    {
+      "path": "README.md",
+      "status": "modified",
+      "before": 18493,
+      "after": 20924,
+      "size": 20924
+    },
+    {
+      "path": "README.ru.md",
+      "status": "modified",
+      "before": 22599,
+      "after": 26511,
+      "size": 26511
+    },
+    {
+      "path": "app.js",
+      "status": "modified",
+      "before": 75495,
+      "after": 76488,
+      "size": 76488
+    },
+    {
+      "path": "build.cjs",
+      "status": "modified",
+      "before": 1107,
+      "after": 1259,
+      "size": 1259
+    },
+    {
+      "path": "catalog.mjs",
+      "status": "unchanged",
+      "before": 416,
+      "after": 416,
+      "size": 416
+    },
+    {
+      "path": "cli/README.md",
+      "status": "unchanged",
+      "before": 3300,
+      "after": 3300,
+      "size": 3300
+    },
+    {
+      "path": "cli/build.cjs",
+      "status": "unchanged",
+      "before": 2019,
+      "after": 2019,
+      "size": 2019
+    },
+    {
+      "path": "cli/main.cjs",
+      "status": "unchanged",
+      "before": 3395,
+      "after": 3395,
+      "size": 3395
+    },
+    {
+      "path": "cli/report.cjs",
+      "status": "unchanged",
+      "before": 4692,
+      "after": 4692,
+      "size": 4692
+    },
+    {
+      "path": "cli/report.css",
+      "status": "modified",
+      "before": 3720,
+      "after": 3730,
+      "size": 3730
+    },
+    {
+      "path": "cli/test.cjs",
+      "status": "unchanged",
+      "before": 9816,
+      "after": 9816,
+      "size": 9816
+    },
+    {
+      "path": "cli/view.mjs",
+      "status": "unchanged",
+      "before": 2827,
+      "after": 2827,
+      "size": 2827
+    },
+    {
+      "path": "comparison-demo.json",
+      "status": "unchanged",
+      "before": 29890,
+      "after": 29890,
+      "size": 29890
+    },
+    {
+      "path": "comparison.mjs",
+      "status": "unchanged",
+      "before": 4120,
+      "after": 4120,
+      "size": 4120
+    },
+    {
+      "path": "comparison.test.cjs",
+      "status": "unchanged",
+      "before": 8722,
+      "after": 8722,
+      "size": 8722
+    },
+    {
+      "path": "data.mjs",
+      "status": "modified",
+      "before": 6695,
+      "after": 6921,
+      "size": 6921
+    },
+    {
+      "path": "data.test.mjs",
+      "status": "unchanged",
+      "before": 5359,
+      "after": 5359,
+      "size": 5359
+    },
+    {
+      "path": "demo.json",
+      "status": "unchanged",
+      "before": 10594,
+      "after": 10594,
+      "size": 10594
+    },
+    {
+      "path": "docs/codeworld-city.png",
+      "status": "unchanged",
+      "before": 756129,
+      "after": 756129,
+      "size": 756129
+    },
+    {
+      "path": "docs/compare-en.gif",
+      "status": "unchanged",
+      "before": 2123298,
+      "after": 2123298,
+      "size": 2123298
+    },
+    {
+      "path": "docs/compare-ru.gif",
+      "status": "unchanged",
+      "before": 2127290,
+      "after": 2127290,
+      "size": 2127290
+    },
+    {
+      "path": "docs/compare.png",
+      "status": "unchanged",
+      "before": 1353738,
+      "after": 1353738,
+      "size": 1353738
+    },
+    {
+      "path": "docs/editor-review.png",
+      "status": "unchanged",
+      "before": 716501,
+      "after": 716501,
+      "size": 716501
+    },
+    {
+      "path": "docs/folders.png",
+      "status": "unchanged",
+      "before": 1512651,
+      "after": 1512651,
+      "size": 1512651
+    },
+    {
+      "path": "docs/git-diff.png",
+      "status": "unchanged",
+      "before": 1068599,
+      "after": 1068599,
+      "size": 1068599
+    },
+    {
+      "path": "docs/imports.jpg",
+      "status": "unchanged",
+      "before": 229655,
+      "after": 229655,
+      "size": 229655
+    },
+    {
+      "path": "docs/index.html",
+      "status": "modified",
+      "before": 960920,
+      "after": 1043730,
+      "size": 1043730
+    },
+    {
+      "path": "docs/review.html",
+      "status": "modified",
+      "before": 972570,
+      "after": 1055387,
+      "size": 1055387
+    },
+    {
+      "path": "docs/review.png",
+      "status": "unchanged",
+      "before": 1121243,
+      "after": 1121243,
+      "size": 1121243
+    },
+    {
+      "path": "docs/skyline.png",
+      "status": "unchanged",
+      "before": 597213,
+      "after": 597213,
+      "size": 597213
+    },
+    {
+      "path": "docs/tour.gif",
+      "status": "unchanged",
+      "before": 1224215,
+      "after": 1224215,
+      "size": 1224215
+    },
+    {
+      "path": "docs/vscode.png",
+      "status": "unchanged",
+      "before": 773428,
+      "after": 773428,
+      "size": 773428
+    },
+    {
+      "path": "evolution.mjs",
+      "status": "unchanged",
+      "before": 1456,
+      "after": 1456,
+      "size": 1456
+    },
+    {
+      "path": "express-imports.json",
+      "status": "unchanged",
+      "before": 6459,
+      "after": 6459,
+      "size": 6459
+    },
+    {
+      "path": "fixture-lua/Tools.luau",
+      "status": "unchanged",
+      "before": 10,
+      "after": 10,
+      "size": 10
+    },
+    {
+      "path": "fixture-lua/lib.lua",
+      "status": "unchanged",
+      "before": 10,
+      "after": 10,
+      "size": 10
+    },
+    {
+      "path": "fixture-lua/main.lua",
+      "status": "unchanged",
+      "before": 40,
+      "after": 40,
+      "size": 40
+    },
+    {
+      "path": "fixture-lua/main.server.luau",
+      "status": "unchanged",
+      "before": 42,
+      "after": 42,
+      "size": 42
+    },
+    {
+      "path": "fixture/a.js",
+      "status": "unchanged",
+      "before": 13,
+      "after": 13,
+      "size": 13
+    },
+    {
+      "path": "fixture/b.js",
+      "status": "unchanged",
+      "before": 17,
+      "after": 17,
+      "size": 17
+    },
+    {
+      "path": "flight.mjs",
+      "status": "unchanged",
+      "before": 5209,
+      "after": 5209,
+      "size": 5209
+    },
+    {
+      "path": "folders-ui.mjs",
+      "status": "unchanged",
+      "before": 7325,
+      "after": 7325,
+      "size": 7325
+    },
+    {
+      "path": "folders.css",
+      "status": "unchanged",
+      "before": 5270,
+      "after": 5270,
+      "size": 5270
+    },
+    {
+      "path": "folders.mjs",
+      "status": "unchanged",
+      "before": 5166,
+      "after": 5166,
+      "size": 5166
+    },
+    {
+      "path": "folders.test.cjs",
+      "status": "modified",
+      "before": 8395,
+      "after": 8839,
+      "size": 8839
+    },
+    {
+      "path": "folders.test.mjs",
+      "status": "unchanged",
+      "before": 6445,
+      "after": 6445,
+      "size": 6445
+    },
+    {
+      "path": "imports.mjs",
+      "status": "unchanged",
+      "before": 4996,
+      "after": 4996,
+      "size": 4996
+    },
+    {
+      "path": "index.html",
+      "status": "modified",
+      "before": 30118,
+      "after": 33032,
+      "size": 33032
+    },
+    {
+      "path": "language.mjs",
+      "status": "unchanged",
+      "before": 3636,
+      "after": 3636,
+      "size": 3636
+    },
+    {
+      "path": "languages.json",
+      "status": "unchanged",
+      "before": 45794,
+      "after": 45794,
+      "size": 45794
+    },
+    {
+      "path": "living.mjs",
+      "status": "unchanged",
+      "before": 4714,
+      "after": 4714,
+      "size": 4714
+    },
+    {
+      "path": "package-lock.json",
+      "status": "modified",
+      "before": 15747,
+      "after": 15747,
+      "size": 15747
+    },
+    {
+      "path": "package.json",
+      "status": "modified",
+      "before": 1204,
+      "after": 1262,
+      "size": 1262
+    },
+    {
+      "path": "preview.png",
+      "status": "unchanged",
+      "before": 794048,
+      "after": 794048,
+      "size": 794048
+    },
+    {
+      "path": "review-demo.json",
+      "status": "unchanged",
+      "before": 7445,
+      "after": 7445,
+      "size": 7445
+    },
+    {
+      "path": "review-ui.mjs",
+      "status": "unchanged",
+      "before": 7725,
+      "after": 7725,
+      "size": 7725
+    },
+    {
+      "path": "review.css",
+      "status": "unchanged",
+      "before": 6577,
+      "after": 6577,
+      "size": 6577
+    },
+    {
+      "path": "review.mjs",
+      "status": "unchanged",
+      "before": 7285,
+      "after": 7285,
+      "size": 7285
+    },
+    {
+      "path": "review.test.cjs",
+      "status": "unchanged",
+      "before": 8916,
+      "after": 8916,
+      "size": 8916
+    },
+    {
+      "path": "review.test.mjs",
+      "status": "unchanged",
+      "before": 6929,
+      "after": 6929,
+      "size": 6929
+    },
+    {
+      "path": "revisions-ui.mjs",
+      "status": "modified",
+      "before": 12431,
+      "after": 14117,
+      "size": 14117
+    },
+    {
+      "path": "scope.mjs",
+      "status": "unchanged",
+      "before": 3338,
+      "after": 3338,
+      "size": 3338
+    },
+    {
+      "path": "scripts/express-imports.mjs",
+      "status": "unchanged",
+      "before": 2168,
+      "after": 2168,
+      "size": 2168
+    },
+    {
+      "path": "scripts/png-test.cjs",
+      "status": "unchanged",
+      "before": 1113,
+      "after": 1113,
+      "size": 1113
+    },
+    {
+      "path": "scripts/vscode-demo.cjs",
+      "status": "unchanged",
+      "before": 1073,
+      "after": 1073,
+      "size": 1073
+    },
+    {
+      "path": "test.cjs",
+      "status": "unchanged",
+      "before": 15021,
+      "after": 15021,
+      "size": 15021
+    },
+    {
+      "path": "timeline.json",
+      "status": "unchanged",
+      "before": 57949,
+      "after": 57949,
+      "size": 57949
+    },
+    {
+      "path": "trace-card.mjs",
+      "status": "unchanged",
+      "before": 6008,
+      "after": 6008,
+      "size": 6008
+    },
+    {
+      "path": "trace-ui.mjs",
+      "status": "unchanged",
+      "before": 12479,
+      "after": 12479,
+      "size": 12479
+    },
+    {
+      "path": "trace-view.mjs",
+      "status": "unchanged",
+      "before": 7684,
+      "after": 7684,
+      "size": 7684
+    },
+    {
+      "path": "trace.css",
+      "status": "modified",
+      "before": 9386,
+      "after": 9396,
+      "size": 9396
+    },
+    {
+      "path": "trace.mjs",
+      "status": "unchanged",
+      "before": 2869,
+      "after": 2869,
+      "size": 2869
+    },
+    {
+      "path": "trace.test.cjs",
+      "status": "unchanged",
+      "before": 8394,
+      "after": 8394,
+      "size": 8394
+    },
+    {
+      "path": "trace.test.mjs",
+      "status": "unchanged",
+      "before": 7312,
+      "after": 7312,
+      "size": 7312
+    },
+    {
+      "path": "ui.css",
+      "status": "modified",
+      "before": 9538,
+      "after": 9592,
+      "size": 9592
+    },
+    {
+      "path": "v2.test.mjs",
+      "status": "unchanged",
+      "before": 5741,
+      "after": 5741,
+      "size": 5741
+    },
+    {
+      "path": "vscode-demo.json",
+      "status": "unchanged",
+      "before": 114750,
+      "after": 114750,
+      "size": 114750
+    },
+    {
+      "path": "vscode/README.md",
+      "status": "modified",
+      "before": 6428,
+      "after": 6428,
+      "size": 6428
+    },
+    {
+      "path": "vscode/build.cjs",
+      "status": "unchanged",
+      "before": 4303,
+      "after": 4303,
+      "size": 4303
+    },
+    {
+      "path": "vscode/command.test.cjs",
+      "status": "unchanged",
+      "before": 4339,
+      "after": 4339,
+      "size": 4339
+    },
+    {
+      "path": "vscode/extension.js",
+      "status": "unchanged",
+      "before": 10309,
+      "after": 10309,
+      "size": 10309
+    },
+    {
+      "path": "vscode/git-env.cjs",
+      "status": "unchanged",
+      "before": 701,
+      "after": 701,
+      "size": 701
+    },
+    {
+      "path": "vscode/git.js",
+      "status": "unchanged",
+      "before": 7057,
+      "after": 7057,
+      "size": 7057
+    },
+    {
+      "path": "vscode/git.test.cjs",
+      "status": "unchanged",
+      "before": 5251,
+      "after": 5251,
+      "size": 5251
+    },
+    {
+      "path": "vscode/icon.png",
+      "status": "unchanged",
+      "before": 34387,
+      "after": 34387,
+      "size": 34387
+    },
+    {
+      "path": "vscode/scan.js",
+      "status": "unchanged",
+      "before": 5219,
+      "after": 5219,
+      "size": 5219
+    },
+    {
+      "path": "vscode/scan.test.cjs",
+      "status": "unchanged",
+      "before": 3383,
+      "after": 3383,
+      "size": 3383
+    },
+    {
+      "path": "vscode/test.cjs",
+      "status": "unchanged",
+      "before": 10019,
+      "after": 10019,
+      "size": 10019
+    },
+    {
+      "path": "archive-ui.mjs",
+      "status": "added",
+      "before": null,
+      "after": 4875,
+      "size": 4875
+    },
+    {
+      "path": "archive.css",
+      "status": "added",
+      "before": null,
+      "after": 3064,
+      "size": 3064
+    },
+    {
+      "path": "archive.mjs",
+      "status": "added",
+      "before": null,
+      "after": 11347,
+      "size": 11347
+    },
+    {
+      "path": "archive.test.cjs",
+      "status": "added",
+      "before": null,
+      "after": 11886,
+      "size": 11886
+    },
+    {
+      "path": "archive.test.mjs",
+      "status": "added",
+      "before": null,
+      "after": 7966,
+      "size": 7966
+    },
+    {
+      "path": "scripts/zip-demo.cjs",
+      "status": "added",
+      "before": null,
+      "after": 1226,
+      "size": 1226
+    },
+    {
+      "path": "scripts/zip-fixture.cjs",
+      "status": "added",
+      "before": null,
+      "after": 1986,
+      "size": 1986
+    },
+    {
+      "path": "source-ui.mjs",
+      "status": "added",
+      "before": null,
+      "after": 4957,
+      "size": 4957
+    },
+    {
+      "path": "source.css",
+      "status": "added",
+      "before": null,
+      "after": 3414,
+      "size": 3414
+    },
+    {
+      "path": "source.mjs",
+      "status": "added",
+      "before": null,
+      "after": 4052,
+      "size": 4052
+    },
+    {
+      "path": "source.test.mjs",
+      "status": "added",
+      "before": null,
+      "after": 3334,
+      "size": 3334
+    },
+    {
+      "path": "zip-demo.json",
+      "status": "added",
+      "before": null,
+      "after": 59099,
+      "size": 59099
+    }
+  ],
+  "impact": {
+    "head": {
+      "links": [
+        [
+          7,
+          71,
+          53,
+          51,
+          8,
+          77,
+          60,
+          21,
+          70,
+          23,
+          67,
+          65,
+          50,
+          42,
+          58,
+          27,
+          43,
+          87,
+          84,
+          85,
+          83,
+          25
+        ],
+        [
+          8,
+          10,
+          25,
+          104
+        ],
+        [
+          10,
+          71,
+          25
+        ],
+        [
+          11,
+          76
+        ],
+        [
+          12,
+          76,
+          10,
+          25,
+          87,
+          71
+        ],
+        [
+          13,
+          62
+        ],
+        [
+          17,
+          98,
+          62,
+          18
+        ],
+        [
+          18,
+          67,
+          25
+        ],
+        [
+          20,
+          62,
+          18
+        ],
+        [
+          23,
+          25
+        ],
+        [
+          25,
+          58,
+          56,
+          71
+        ],
+        [
+          26,
+          25,
+          58,
+          42
+        ],
+        [
+          42,
+          82,
+          25
+        ],
+        [
+          46,
+          45
+        ],
+        [
+          47,
+          44
+        ],
+        [
+          48,
+          49
+        ],
+        [
+          51,
+          71
+        ],
+        [
+          53,
+          25,
+          71,
+          92
+        ],
+        [
+          55,
+          71,
+          25,
+          53
+        ],
+        [
+          56,
+          58
+        ],
+        [
+          58,
+          59
+        ],
+        [
+          65,
+          64,
+          67,
+          23
+        ],
+        [
+          67,
+          25,
+          23
+        ],
+        [
+          69,
+          67
+        ],
+        [
+          70,
+          23,
+          22,
+          67,
+          65
+        ],
+        [
+          72,
+          27,
+          25,
+          87
+        ],
+        [
+          77,
+          79
+        ],
+        [
+          80,
+          79
+        ],
+        [
+          81,
+          73
+        ],
+        [
+          84,
+          87,
+          25,
+          71
+        ],
+        [
+          85,
+          25
+        ],
+        [
+          87,
+          56,
+          71
+        ],
+        [
+          88,
+          73
+        ],
+        [
+          89,
+          25,
+          87,
+          56,
+          27,
+          43
+        ],
+        [
+          91,
+          23,
+          50,
+          22,
+          82
+        ],
+        [
+          94,
+          62
+        ],
+        [
+          96,
+          101,
+          98
+        ],
+        [
+          98,
+          23,
+          97
+        ],
+        [
+          99,
+          97
+        ],
+        [
+          101,
+          97,
+          58,
+          25,
+          71
+        ]
+      ],
+      "scanned": 62,
+      "skipped": 0,
+      "capped": 0
+    },
+    "base": {
+      "links": [
+        [
+          7,
+          71,
+          53,
+          51,
+          60,
+          21,
+          70,
+          23,
+          67,
+          65,
+          50,
+          42,
+          58,
+          27,
+          43,
+          87,
+          84,
+          85,
+          83,
+          25
+        ],
+        [
+          13,
+          62
+        ],
+        [
+          17,
+          98,
+          62,
+          18
+        ],
+        [
+          18,
+          67,
+          25
+        ],
+        [
+          20,
+          62,
+          18
+        ],
+        [
+          23,
+          25
+        ],
+        [
+          25,
+          58,
+          56,
+          71
+        ],
+        [
+          26,
+          25,
+          58,
+          42
+        ],
+        [
+          42,
+          82,
+          25
+        ],
+        [
+          46,
+          45
+        ],
+        [
+          47,
+          44
+        ],
+        [
+          48,
+          49
+        ],
+        [
+          51,
+          71
+        ],
+        [
+          53,
+          25,
+          71,
+          92
+        ],
+        [
+          55,
+          71,
+          25,
+          53
+        ],
+        [
+          56,
+          58
+        ],
+        [
+          58,
+          59
+        ],
+        [
+          65,
+          64,
+          67,
+          23
+        ],
+        [
+          67,
+          25,
+          23
+        ],
+        [
+          69,
+          67
+        ],
+        [
+          70,
+          23,
+          22,
+          67,
+          65
+        ],
+        [
+          72,
+          27,
+          25,
+          87
+        ],
+        [
+          81,
+          73
+        ],
+        [
+          84,
+          87,
+          25,
+          71
+        ],
+        [
+          85,
+          25
+        ],
+        [
+          87,
+          56,
+          71
+        ],
+        [
+          88,
+          73
+        ],
+        [
+          89,
+          25,
+          87,
+          56,
+          27,
+          43
+        ],
+        [
+          91,
+          23,
+          50,
+          22,
+          82
+        ],
+        [
+          94,
+          62
+        ],
+        [
+          96,
+          101,
+          98
+        ],
+        [
+          98,
+          23,
+          97
+        ],
+        [
+          99,
+          97
+        ],
+        [
+          101,
+          97,
+          58,
+          25,
+          71
+        ]
+      ],
+      "scanned": 53,
+      "skipped": 0,
+      "capped": 0
+    }
+  }
+}

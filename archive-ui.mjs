@@ -135,6 +135,7 @@ export function setupArchives({ run, note, stop, current, load, pickPath }) {
   });
   return {
     example() {
+      if (!sample) return;
       run("Comparing the offline ZIPs…", async (signal) => {
         const [base, head] = sample.map(
           ({ base64, name }) =>

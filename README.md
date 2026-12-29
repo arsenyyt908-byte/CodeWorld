@@ -8,6 +8,18 @@
 
 [![A five-file path from the Express Hello World example to lib/utils.js. Each tower is numbered in import order.](docs/imports.jpg)](https://arsenyyt908-byte.github.io/CodeWorld/#trace=lib/utils.js&via=examples/hello-world/index.js)
 
+## Which unchanged files depend on this change?
+
+[**Follow a test through three towers**](https://arsenyyt908-byte.github.io/CodeWorld/#impact=codeworld&file=review.test.mjs) · [All 20 matches](https://arsenyyt908-byte.github.io/CodeWorld/#impact=codeworld) · [Six test files](https://arsenyyt908-byte.github.io/CodeWorld/#impact=codeworld&tests=1) · [Printable report](https://arsenyyt908-byte.github.io/CodeWorld/review.html)
+
+The diff between CodeWorld 2.3 and 2.4 lists 30 changed files. Another 20 unchanged files import something that changed. The example traces `review.test.mjs → review.mjs → data.mjs`. Only the last file changed.
+
+1. Compare two ZIPs in the browser or two local commits in [CodeWorld for VS Code](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.5.0/CodeWorld-2.5.0.vsix). Choose **Check impact**.
+2. Pick one changed file or leave all changes selected. Choose **Base only** for old imports, **Head only** for the new snapshot or **Both snapshots** to check both independently.
+3. Filter by path, direct or indirect imports, or test names. Select a result to see a shortest path. **← Impact list** keeps your filters. **Copy checklist** copies matching file names and distances as Markdown, up to 200 rows or 64,000 characters.
+
+Scanning is local and starts when requested. Each unchanged file appears once, with the shortest match and preference for the head when distances tie. The scanner checks static imports in JS, TS, Python, C/C++, Lua and Luau. Test labels come from file and directory names. Use the list to decide what to review. It cannot predict test failures or detect every runtime dependency. The extra scan accepts up to 64 MiB of eligible scripts and 3,500 distinct paths. Regular public GitHub comparisons contain metadata only. The offline example includes a precomputed graph.
+
 ## Compare two ZIPs without extracting them
 
 [**Try two real CodeWorld snapshots**](https://arsenyyt908-byte.github.io/CodeWorld/#zip=codeworld) · [Get the standalone HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html)
@@ -76,7 +88,7 @@ Paste a public GitHub pull request URL or `owner/repo#123` into **Build city**. 
 node CodeWorld-CLI.cjs --base HEAD~1 --head HEAD --out review.html
 ```
 
-Open `review.html` to explore a 3D city or read a printable table. The report includes relative paths and commit IDs. Add `--redact` to replace names and hide commit IDs. Source code stays out of the report. [See the CodeWorld 1.7 → 2.0 example](https://arsenyyt908-byte.github.io/CodeWorld/review.html) · [CLI options](cli/README.md)
+Open `review.html` to explore a 3D city or read a printable table. The report includes relative paths and commit IDs. Add `--redact` to replace names and hide commit IDs. Source code stays out of the report. [See the CodeWorld 2.3 → 2.4 example](https://arsenyyt908-byte.github.io/CodeWorld/review.html) · [CLI options](cli/README.md)
 
 ## What changed between two commits?
 
@@ -88,7 +100,7 @@ Open **Compare** in the browser, enter a public GitHub repository and pick two b
 
 Compare checks Git object IDs and modes, so it catches equal-size edits. It compares two snapshots directly. A rename appears as one removal and one addition. Incomplete trees and pairs with more than 3,500 distinct file paths are rejected. The browser reads GitHub metadata and links to the source at each revision.
 
-**[Download the 2.4.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.4.0/CodeWorld-2.4.0.vsix)** to compare commits in a local repository. Select a modified tower and choose **Open diff in VS Code**. Both snapshots are read-only and your working tree stays untouched.
+**[Download the 2.5.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.5.0/CodeWorld-2.5.0.vsix)** to compare commits in a local repository. Select a modified tower and choose **Open diff in VS Code**. Both snapshots are read-only and your working tree stays untouched.
 
 ## CodeWorld in VS Code
 
@@ -107,7 +119,7 @@ Turn on **Git heat** to see which files changed most often over the last 50 loca
 code --install-extension arsenyyt908-byte.codeworld-city
 ```
 
-For manual installation, [download the 2.4.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.4.0/CodeWorld-2.4.0.vsix), press **F1** and run **Extensions: Install from VSIX…**.
+For manual installation, [download the 2.5.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.5.0/CodeWorld-2.5.0.vsix), press **F1** and run **Extensions: Install from VSIX…**.
 
 </details>
 

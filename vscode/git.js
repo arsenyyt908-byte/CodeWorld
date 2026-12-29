@@ -4,10 +4,11 @@ const exec = require("node:util").promisify(
 );
 const { revision, objectId, diffTrees } = require("../comparison.mjs");
 const { localGitEnv } = require("./git-env.cjs");
+const { scanImpact } = require("../impact.mjs");
 
-async function git(root, args, signal, maxBuffer = 8 * 1024 * 1024) {
+async function git(root, args, signal, maxBuffer = 8 * 1024 * 1024, input) {
   try {
-    const { stdout } = await exec(
+    const task = exec(
       "git",
       ["--no-pager", "--no-replace-objects", "-C", root, ...args],
       {
@@ -19,7 +20,13 @@ async function git(root, args, signal, maxBuffer = 8 * 1024 * 1024) {
         env: localGitEnv(),
       },
     );
-    return stdout;
+    if (input !== undefined && task.child?.stdin) {
+      // A cancelled or unavailable Git process may close the pipe early.
+      // The exit status and complete record checks below handle either case.
+      task.child.stdin.on("error", () => {});
+      task.child.stdin.end(input);
+    }
+    return (await task).stdout;
   } catch (error) {
     signal?.throwIfAborted();
     if (error.code === "ENOENT")
@@ -189,20 +196,28 @@ async function lineStats(root, changes, base, head, signal) {
   for (const file of changes) Object.assign(file, stats.get(file.path));
   return true;
 }
-async function compareGit(root, from, to, signal) {
+async function compareGit(
+  root,
+  from,
+  to,
+  signal,
+  { lineStats: includeLines = true } = {},
+) {
   const [base, head] = await Promise.all([
     treeAt(root, from, signal),
     treeAt(root, to, signal),
   ]);
   const result = diffTrees(base, head);
   try {
-    result.lineStats = await lineStats(
-      root,
-      result.files.filter((f) => f.status !== "unchanged"),
-      base.sha,
-      head.sha,
-      signal,
-    );
+    result.lineStats =
+      includeLines &&
+      (await lineStats(
+        root,
+        result.files.filter((f) => f.status !== "unchanged"),
+        base.sha,
+        head.sha,
+        signal,
+      ));
   } catch {
     signal?.throwIfAborted();
     result.lineStats = false;
@@ -237,4 +252,61 @@ async function readBlob(root, entry, signal) {
     throw Error("Only UTF-8 snapshots can be displayed.");
   }
 }
-module.exports = { refs, compareGit, readBlob, reportGit, parseChanges };
+
+// The browser cannot submit paths or object IDs for this scan. Only the
+// already accepted pair of committed trees supplies file names and IDs.
+async function gitImpact(root, blobs, signal) {
+  const regular = (e) => /^100(644|755)$/.test(e?.mode);
+  const files = Array.from(blobs, ([path, { base, head }]) => ({
+    path,
+    before: base?.size ?? null,
+    after: head?.size ?? null,
+    baseRegular: regular(base),
+    headRegular: regular(head),
+    status:
+      base && head && base.mode === head.mode && base.sha === head.sha
+        ? "unchanged"
+        : "changed",
+  }));
+  return scanImpact(
+    files,
+    async (batch) => {
+      const ids = batch.map(({ path, side }) =>
+        objectId(blobs.get(path)[side].sha),
+      );
+      const raw = await git(
+        root,
+        ["cat-file", "--batch"],
+        signal,
+        5 * 1024 * 1024,
+        ids.join("\n") + "\n",
+      );
+      let at = 0;
+      const invalid = "Incomplete Git object data. Reopen the comparison.";
+      const result = batch.map(({ size }, i) => {
+        const end = raw.indexOf(10, at);
+        if (
+          end < at ||
+          end - at > 100 ||
+          raw.toString("ascii", at, end) !== ids[i] + " blob " + size ||
+          raw[end + size + 1] !== 10
+        )
+          throw Error(invalid);
+        const data = raw.subarray(end + 1, end + 1 + size);
+        at = end + size + 2;
+        return data;
+      });
+      if (at !== raw.length) throw Error(invalid);
+      return result;
+    },
+    signal,
+  );
+}
+module.exports = {
+  refs,
+  compareGit,
+  readBlob,
+  reportGit,
+  parseChanges,
+  gitImpact,
+};
