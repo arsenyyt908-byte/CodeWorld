@@ -173,4 +173,4 @@ async function scan(root, signal, scope = "", page = 1, tracePath) {
     historyAvailable: !!changes,
   };
 }
-module.exports = { scan, inside };
+module.exports = { scan, inside, workspaceIndex };

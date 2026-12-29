@@ -4,6 +4,7 @@ import {
   balanceRatio,
   fetchPull,
   pullSpec,
+  pullUrl,
   lineReview,
   reviewProgress,
   serializeReview,
@@ -231,4 +232,10 @@ test("local line review ignores unchanged files, shares no private URLs and keep
   const params = new URLSearchParams();
   serializeReview(city, "logo.png", params);
   assert.equal(params.toString(), "");
+});
+test("review source opens the exact GitHub pull request", () => {
+  assert.equal(
+    pullUrl({ name: "demo/repo", review: { number: 27 } }),
+    "https://github.com/demo/repo/pull/27",
+  );
 });

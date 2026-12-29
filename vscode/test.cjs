@@ -373,6 +373,59 @@ const fs = require("node:fs"),
     console.log(
       "PASS editor trace command, open any hop, restore route on refresh and handle removed imports",
     );
+    const coverage = {
+      local: true,
+      name: "Test coverage",
+      coverage: {
+        lines: 4,
+        hit: 1,
+        empty: 0,
+        merged: 0,
+        branches: { total: 2, hit: 1, empty: 1 },
+      },
+      files: [
+        {
+          path: "main.ts",
+          hit: 1,
+          lines: 3,
+          gaps: [4, 4, 10, 10],
+          branches: { total: 2, hit: 1, gaps: [1, 1] },
+          inWorkspace: true,
+        },
+        { path: "other.js", hit: 0, lines: 1, gaps: [1, 1] },
+      ],
+    };
+    await p.evaluate(
+      (city) => postMessage({ type: "city", city }, "*"),
+      coverage,
+    );
+    await p.waitForSelector("#coveragePercent:has-text('25%')");
+    assert(await p.isHidden("#machine"));
+    assert(await p.isHidden("#heat"));
+    assert(await p.isHidden("#share"));
+    await p.click("#coverageNext");
+    await p.click(".covRange button:last-child");
+    await p.click(".covSource");
+    assert.deepEqual(await p.evaluate(() => out.at(-1)), {
+      type: "coverageLine",
+      path: "main.ts",
+      line: 10,
+    });
+    await p.click("#coverageBranches");
+    await p.click(".covSource");
+    assert.deepEqual(await p.evaluate(() => out.at(-1)), {
+      type: "coverageLine",
+      path: "main.ts",
+      line: 1,
+      branch: true,
+    });
+    await p.click("#coverageLines");
+    await p.click("#coverageNext");
+    assert(await p.isHidden(".covSource"));
+    assert.match(await p.innerText("#detail"), /No exact workspace match/);
+    await p.click("#refresh");
+    assert.equal(await p.evaluate(() => out.at(-1).type), "refresh");
+    console.log("PASS editor coverage, selected range and unmatched source");
     assert.deepEqual(errors, []);
     console.log(
       "PASS workspace scan, offline webview, heatmap, Lua navigation, refresh, line review, folder explorer, scoped paths and error recovery",

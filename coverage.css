@@ -1,0 +1,460 @@
+#tools #coverageTools[hidden],
+#coverageOverview[hidden],
+.coverageMode :is(#theme, #languages, #compareGit, #machine, #heat, #imports) {
+  display: none !important;
+}
+#coverageTools button {
+  flex: auto;
+  color: var(--mint);
+}
+#coverageOverview {
+  pointer-events: auto;
+  font-variant-numeric: tabular-nums;
+  width: min(328px, 91vw);
+  text-shadow: none;
+  background: linear-gradient(125deg, #102946f5, #0a152ff5);
+  border: 1px solid #729cd75e;
+  border-radius: 16px;
+  padding: 14px 16px 15px;
+  box-shadow: 0 8px 24px #050c2255;
+}
+#coverageHeadline {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#coveragePercent {
+  font-size: 29px;
+  font-weight: 750;
+  letter-spacing: -0.9px;
+  color: var(--mint);
+}
+#coverageRatio {
+  font-size: 13px;
+  color: #dbeafa;
+}
+#coverageMeter {
+  height: 6px;
+  overflow: hidden;
+  background: #ff9076;
+  border-radius: 3px;
+  margin: 8px 0 14px;
+}
+#coverageMeter div {
+  height: 100%;
+  background: #68f4d6;
+}
+#coverageActions {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+#coverageActions button,
+#detail .covSource,
+#detail .covReturn {
+  flex: auto;
+  padding: 8px 10px;
+  font-size: 13px;
+  white-space: normal;
+  margin: 0;
+}
+#showCoverage,
+#detail .covSource {
+  background: #123e47;
+  color: #85ffe9;
+  border-color: #62efd480;
+}
+.coverageMode aside {
+  max-width: min(350px, 94vw);
+  gap: 6px;
+}
+.coverageMode aside h1 {
+  font-size: clamp(20px, 2.1vw, 30px);
+  line-height: 1.13;
+  margin: 0 0 3px;
+  max-width: 100%;
+}
+.coverageMode #legend {
+  grid-template-columns: repeat(2, auto);
+  gap: 7px 18px;
+  margin: 6px 0;
+  font-size: 13px;
+}
+.coverageMode #legend span:before {
+  margin-right: 6px;
+}
+.coverageMode #stats {
+  color: #d7e6ff;
+  font-size: 13px;
+  margin-bottom: 3px;
+}
+.coverageMode:has(#detail:not([hidden])) aside #legend {
+  display: none;
+}
+.coverageMode #detail:not([hidden]) {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  line-height: 1.38;
+  width: min(328px, 91vw);
+  max-width: none;
+  padding: 15px;
+  white-space: normal;
+}
+#detail .covFile {
+  font:
+    600 13px/1.4 Consolas,
+    monospace;
+  width: 100%;
+  padding-right: 26px;
+  overflow-wrap: anywhere;
+  unicode-bidi: plaintext;
+}
+.covFileStats {
+  font-size: 13px;
+  color: var(--muted);
+}
+.covRange {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 30px;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  padding: 6px;
+  border-radius: 10px;
+  background: #271f32;
+  color: #ffcb9e;
+  border: 1px solid #f7ac7559;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+#detail .covRange button {
+  padding: 3px;
+  font-size: 18px;
+  line-height: 1.25;
+  margin: 0;
+}
+#detail .covRange button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+#detail .covSource {
+  display: inline-block;
+  text-align: center;
+}
+#coverageDialog {
+  width: min(660px, 94vw);
+  max-height: 90dvh;
+  border: 1px solid #6684b273;
+  background: linear-gradient(139deg, #142c50, #081327 65%);
+  box-shadow: 0 28px 85px #020717af;
+  padding: 24px;
+  color: #ebf5ff;
+  scrollbar-color: #44628b transparent;
+}
+#coverageDialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#coverageDialog small {
+  padding-right: 38px;
+  color: var(--mint);
+}
+#coverageDialog h2 {
+  font-size: 25px;
+  line-height: 1.12;
+  letter-spacing: -0.6px;
+  margin: 0;
+  position: static;
+}
+#coverageDialog p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #c3d6ef;
+  margin: 0;
+}
+#coverageFilters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 7px;
+  margin: 5px 0;
+}
+#coverageFilters > * {
+  width: 100%;
+  min-width: 0;
+  font:
+    13px "Segoe UI",
+    sans-serif;
+  padding: 9px;
+  background-color: #09182c;
+}
+#coverageCount {
+  font-size: 13px;
+  color: #a3c6f5;
+  line-height: 1.5;
+}
+#coverageRows {
+  overflow-y: auto;
+  min-height: 66px;
+  max-height: 47vh;
+  padding: 3px;
+  scrollbar-color: #44628b transparent;
+  scroll-padding: 4px;
+}
+#coverageRows .coverageRow {
+  display: grid;
+  position: relative;
+  gap: 5px 16px;
+  width: 100%;
+  text-align: left;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 12px 15px 13px;
+  align-items: center;
+  background: #142b46b3;
+  border: 1px solid transparent;
+  margin-bottom: 6px;
+}
+#coverageRows .coverageRow:after {
+  content: "";
+  height: 2px;
+  position: absolute;
+  bottom: 1px;
+  left: 15px;
+  width: calc(100% - 30px);
+  background: linear-gradient(
+    to right,
+    var(--tone) var(--rate),
+    #8198c32b var(--rate)
+  );
+}
+#coverageRows .coverageRow:hover {
+  border-color: var(--tone);
+  background: #1a3453;
+}
+#coverageRows .coverageRow strong {
+  font-size: 16px;
+  letter-spacing: -0.3px;
+  text-align: right;
+  color: var(--tone);
+}
+.covName {
+  overflow-wrap: anywhere;
+  font:
+    600 14px/1.35 Consolas,
+    monospace;
+  unicode-bidi: plaintext;
+}
+.covGaps,
+.covCount {
+  font-size: 12px;
+  color: #b2c6df;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.covCount {
+  text-align: right;
+}
+#coverageMore {
+  padding: 8px;
+  font-size: 13px;
+}
+@media (max-height: 750px), (max-width: 900px) {
+  .coverageMode aside {
+    gap: 4px;
+  }
+  .coverageMode #legend {
+    display: none;
+  }
+  .coverageMode #coverageOverview {
+    padding: 10px 12px;
+    border-radius: 12px;
+  }
+  #coveragePercent {
+    font-size: 21px;
+  }
+  #coverageMeter {
+    height: 4px;
+    margin: 6px 0 8px;
+  }
+  #coverageActions button,
+  #detail .covSource,
+  #detail .covReturn {
+    padding: 6px;
+    font-size: 12px;
+  }
+  .coverageMode #detail:not([hidden]) {
+    gap: 6px;
+    padding: 10px;
+  }
+  .coverageMode:has(#detail:not([hidden]))
+    aside
+    :is(#tag, #stats, #coverageMeter, #coverageHeadline) {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  #coverageDialog {
+    padding: 16px;
+  }
+  #coverageDialog h2 {
+    font-size: 21px;
+  }
+  #coverageFilters {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    margin: 0;
+  }
+  #coverageFilters #coverageFilter {
+    grid-column: span 2;
+  }
+  #coverageFilters > * {
+    font-size: 12px;
+    padding: 8px 5px;
+  }
+  #coverageRows .coverageRow {
+    gap: 5px 10px;
+    padding: 8px 10px 10px;
+  }
+  .covName {
+    font-size: 13px;
+  }
+  .coverageMode #stats {
+    font-size: 11px;
+  }
+  .coverageMode #coverageHeadline {
+    line-height: 1.1;
+  }
+}
+@media (max-height: 555px) {
+  #coverageDialog {
+    gap: 6px;
+    padding: 13px;
+  }
+  #coverageDialog h2 {
+    font-size: 18px;
+    max-width: 85%;
+  }
+  #coverageDialog :is(p, small) {
+    display: none;
+  }
+  .coverageMode aside {
+    top: 95px;
+    max-height: calc(100dvh - 154px);
+    max-width: min(42vw, 340px);
+    overflow: auto;
+    pointer-events: auto;
+    scrollbar-width: thin;
+  }
+  .coverageMode aside :is(#tag, #stats) {
+    display: none;
+  }
+  .coverageMode aside h1 {
+    font-size: 17px;
+  }
+  .coverageMode #coverageOverview,
+  .coverageMode #detail:not([hidden]) {
+    max-width: 100%;
+    padding: 7px;
+  }
+  #coverageRatio {
+    font-size: 11px;
+  }
+  #coverageActions button {
+    font-size: 11px;
+    padding: 5px;
+  }
+}
+@media (max-width: 980px) and (min-width: 901px) {
+  header form {
+    flex: auto;
+  }
+  header form #url {
+    width: 160px;
+  }
+  header button,
+  header a {
+    padding-inline: 6px;
+  }
+  #save span {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .coverageMode:not(.flying) #rail {
+    bottom: 60px;
+  }
+}
+@media (max-height: 555px) and (max-width: 700px) {
+  body.coverageMode:not(.isCity):not(.loaded) aside {
+    top: 135px;
+    max-height: calc(100dvh - 193px);
+  }
+  .coverageMode:not(.flying) #rail {
+    bottom: 51px;
+    max-width: 49vw;
+  }
+  .coverageMode #detail:not([hidden]) {
+    max-width: 49vw;
+    max-height: calc(100dvh - 196px);
+  }
+  .coverageMode:not(.loaded):not(.isCity) #coveragePercent {
+    font-size: 18px;
+  }
+}
+@media (max-height: 352px) and (max-width: 700px) and (orientation: landscape) {
+  body:not(.coverageMode):not(.isCity):not(.loaded)
+    aside:has(#scopeNav:not([hidden])) {
+    max-height: calc(100dvh - 233px);
+    overflow: auto;
+    pointer-events: auto;
+    scrollbar-width: thin;
+  }
+}
+#coverageSwitch:not([hidden]) {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 7px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #070f25;
+}
+#coverageSwitch button {
+  flex: auto;
+  padding: 6px 4px;
+  border: 0;
+  background: none;
+  border-radius: 7px;
+  font-size: 12px;
+  color: #a8bfdc;
+  white-space: normal;
+}
+#coverageSwitch button[aria-pressed="true"] {
+  background: #264568;
+  color: #effcff;
+  box-shadow: 0 3px 6px #02091260;
+}
+#coverageSwitch button:hover {
+  color: var(--mint);
+}
+@media (max-height: 555px), (max-width: 480px) {
+  #coverageSwitch button {
+    font-size: 11px;
+    padding: 5px 2px;
+  }
+  #coverageActions button {
+    font-size: 11px;
+    padding: 6px;
+  }
+  #coverageSwitch:not([hidden]) {
+    margin-bottom: 4px;
+  }
+}
+@media (max-height: 400px) and (orientation: landscape) {
+  .coverageMode:has(#detail:not([hidden])) aside h1 {
+    display: none;
+  }
+}

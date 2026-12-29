@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   repository,
+  profile,
+  groupBy,
   parseTree,
   indexFolder,
   api,
@@ -193,4 +195,120 @@ test("Time Machine preserves paths, sizes and zero-byte files across snapshots",
   assert.equal(demo.frames.length, 12);
   assert.equal(demo.frames[0].sizes.size, 7);
   assert.equal(demo.frames.at(-1).sizes.size, 216);
+});
+test("profiles follow pagination without duplicates, private or malformed repositories", async (t) => {
+  const signal = new AbortController().signal;
+  const batch = Array.from({ length: 100 }, (_, i) => ({
+    name: "lib" + i,
+    language: "Luau",
+    size: 4,
+    stargazers_count: 3,
+    forks_count: 1,
+  }));
+  const requests = [];
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    requests.push(url);
+    assert.equal(options.credentials, "omit");
+    return Response.json(
+      requests.length === 1
+        ? batch
+        : [
+            batch[4],
+            null,
+            {},
+            { private: true, name: "internal" },
+            { name: "bad/repo" },
+            { name: ".." },
+            { name: "other", size: -2, language: null },
+          ],
+    );
+  });
+  assert.equal(await profile("owner/name", signal), null);
+  assert.equal(requests.length, 0);
+  const city = await profile(
+    " https://github.com/alex-3/?tab=repositories ",
+    signal,
+  );
+  assert.equal(city.name, "@alex-3");
+  assert.equal(city.files.length, 101);
+  assert(!city.partial);
+  assert.equal(requests.length, 2);
+  assert(requests[1].endsWith("page=2"));
+  assert.equal(city.files[0].size, 4096);
+  assert.equal(city.files[0].stars, 3);
+  assert.deepEqual(city.files.at(-1), {
+    path: "other",
+    size: 0,
+    language: "Unclassified",
+    stars: 0,
+    forks: 0,
+  });
+  const grouped = groupBy(city.files, (f) => f.language);
+  assert.equal(grouped.size, 2);
+  assert.equal(grouped.get("Luau").length, 100);
+  assert.equal(grouped.get("Unclassified")[0].path, "other");
+});
+test("profile cap, empty results, HTTP errors and unavailable network keep actionable messages", async (t) => {
+  const signal = new AbortController().signal;
+  let requests = 0,
+    reply = () =>
+      Response.json(
+        Array.from({ length: 100 }, (_, i) => ({
+          name: "x" + (i + 100 * requests),
+        })),
+      );
+  t.mock.method(globalThis, "fetch", async () => {
+    requests++;
+    return reply();
+  });
+  const large = await profile("@big", signal);
+  assert(large.partial);
+  assert.equal(large.files.length, 3500);
+  assert.equal(requests, 35);
+  for (const [status, re] of [
+    [404, /profile not found/],
+    [403, /denied/],
+    [429, /rate limit/],
+    [409, /no commits/],
+    [500, /HTTP 500/],
+  ]) {
+    reply = () => new Response("", { status });
+    await assert.rejects(profile("john", signal), re);
+  }
+  reply = () => new Response("", { status: 404 });
+  await assert.rejects(api("x/y", "commits", signal), /revision not found/);
+  reply = () => Response.json([]);
+  await assert.rejects(profile("john", signal), /No public/);
+  reply = () => Response.json({ bad: true });
+  await assert.rejects(profile("john", signal), /Unexpected/);
+  reply = () => {
+    throw new TypeError("offline");
+  };
+  await assert.rejects(profile("john", signal), /open a local folder/);
+});
+test("ignore invalid or oversized tree paths even when descending through a folder", () => {
+  const file = (path) => ({ type: "blob", path, size: 0 });
+  const tree = {
+    sha: "a".repeat(40),
+    tree: [file("../x"), file("z".repeat(4094)), file("ok.py")],
+  };
+  const city = parseTree(tree, "src");
+  assert.deepEqual(
+    city.files.map((f) => f.path),
+    ["src/ok.py"],
+  );
+  assert.equal(city.skipped, 2);
+  assert.throws(
+    () => parseTree({ ...tree, sha: "a".repeat(45) }),
+    /Unexpected/,
+  );
+});
+test("Lua names can refer to a sibling or parent but cannot escape the loaded project", () => {
+  const paths = new Map([
+    ["src/b/init.lua", 1],
+    ["src/other.lua", 2],
+  ]);
+  assert.equal(resolveImport(paths, "src/b/start.lua", "../other"), 2);
+  assert.equal(resolveImport(paths, "src/start.lua", "b"), 1);
+  assert.equal(resolveImport(paths, "src/start.lua", "../../other"), undefined);
 });

@@ -9,9 +9,17 @@ const manifest = {
   version,
   publisher: "arsenyyt908-byte",
   description:
-    "Replay local Git history in 3D. Open a file at a past commit, compare revisions and trace imports to related tests.",
+    "Explore code as a 3D city. Review missed lines in LCOV, replay Git history, compare revisions and trace imports to related tests.",
   categories: ["Visualization", "Other"],
-  keywords: ["code city", "git diff", "git", "visualization", "luau"],
+  keywords: [
+    "code city",
+    "git diff",
+    "git",
+    "visualization",
+    "luau",
+    "lcov",
+    "coverage",
+  ],
   homepage: "https://arsenyyt908-byte.github.io/CodeWorld/",
   bugs: { url: "https://github.com/arsenyyt908-byte/CodeWorld/issues" },
   galleryBanner: { color: "#0d1730", theme: "dark" },
@@ -42,6 +50,10 @@ const manifest = {
       {
         command: "codeworld.traceImports",
         title: "CodeWorld: Trace Imports",
+      },
+      {
+        command: "codeworld.coverage",
+        title: "CodeWorld: Open Test Coverage",
       },
       {
         command: "codeworld.timeMachine",

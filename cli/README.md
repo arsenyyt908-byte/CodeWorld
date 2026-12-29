@@ -1,18 +1,50 @@
 # CodeWorld CLI
 
-Compare two local commits or replay a project's history in one interactive HTML file. The recipient needs a browser. The printable table also works with JavaScript disabled.
+Explore an LCOV report, compare two local commits or replay a project's history in one interactive HTML file. The recipient needs a browser. The printable table also works with JavaScript disabled.
 
 [**Open a real report**](https://arsenyyt908-byte.github.io/CodeWorld/review.html) · [**Download the standalone CLI**](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld-CLI.cjs) · [CodeWorld](../README.md)
 
 ## Get started
 
-Use Git and Node.js 22 or newer in a trusted checkout. Save `CodeWorld-CLI.cjs` anywhere on your machine and run it with Node. The distributed file includes its own viewer and requires no npm install.
+Use Node.js 22 or newer. Git reports also require Git and a trusted checkout. Save `CodeWorld-CLI.cjs` anywhere on your machine and run it with Node. The distributed file includes its own viewer and requires no npm install.
 
 ```sh
 node CodeWorld-CLI.cjs --repo ./my-project --base main --head HEAD -o review.html
 ```
 
 **Table view** lets you filter by path, change type or review progress. Sort the list by changed lines, additions, deletions or filename. Choose a filename to fly straight to it. Mark the file viewed and return to the table to see how much is left. Reloading clears those marks. Printing includes the complete table.
+
+## Explore test coverage
+
+Use an existing [LCOV tracefile](https://man.archlinux.org/man/geninfo.1) from your test runner. Coverage mode needs Node.js 22 or newer and the downloaded CLI. You can run it outside a Git repository. It reads the report locally and never executes your project.
+
+```sh
+node CodeWorld-CLI.cjs --coverage lcov.info -o report.html
+node CodeWorld-CLI.cjs --coverage coverage/coverage.lcov --redact -o team.html
+```
+
+[Open the printable 16-file example](https://arsenyyt908-byte.github.io/CodeWorld/coverage.html) or [inspect two missed branches on line 113](https://arsenyyt908-byte.github.io/CodeWorld/#coverage=codeworld&metric=branches&file=folders.mjs&line=113).
+
+**Lines** counts each measured source line once. **Branches** counts the outcomes recorded by the test runner and appears when the report has branch records. A line can run while a branch on it stays untested. The city and the printable table show files in the report. Gray means there is no measurement for that metric. A file absent from the report cannot be counted.
+
+Choose a file to step through missed ranges. In branch mode the range shows the number of missed outcomes for that line. **Table view** provides a printable alternative, including when JavaScript or WebGL is unavailable.
+
+- Supply UTF-8 LCOV, up to 16 MiB, 3,500 files and 500,000 combined `DA` and `BRDA` rows. Include `SF` source paths and `DA` line measurements. Summary totals alone cannot locate gaps.
+- Use relative or absolute paths without parent segments (`..`). Repeated records for the same file merge. Any hit counts once, even if several tests ran that line or branch. Use one checkout and a consistent instrumenter so branch identifiers agree.
+- The exported file contains labels, totals, missed ranges and branch counts. It omits source text and test names. Use `--redact` to replace path names before sharing. Line numbers, counts and district groupings remain visible.
+- Only `--out` and `--redact` can accompany `--coverage`. The default destination is `codeworld-coverage.html`. Choose a new filename for each export.
+
+### Reproduce the example
+
+From the current source tree, run `npm run test:coverage` to write `dist/lcov.info` for the root module tests. Drop that file onto CodeWorld. This run covers the modules loaded by those tests. Browser, CLI and extension tests run separately.
+
+The bundled demo preserves the earlier gaps so anyone can repeat the comparison. In a separate checkout of the `v2.6.0` tag, use Node.js 22.22.0, run `npm ci`, then run the following [Node test coverage](https://nodejs.org/download/docs/v22.14.0/api/test.html#collecting-code-coverage) command.
+
+```sh
+node --experimental-test-coverage --test-coverage-exclude="**/*.test.mjs" --test --test-reporter=lcov --test-reporter-destination=base.info data.test.mjs v2.test.mjs review.test.mjs folders.test.mjs trace.test.mjs archive.test.mjs source.test.mjs impact.test.mjs history.test.mjs
+```
+
+Back in the current source tree, run `node scripts/coverage-demo.cjs /path/to/base.info` to rebuild the pinned fixture. Node versions and coverage providers can instrument branches differently.
 
 ## Replay local history
 
@@ -46,7 +78,8 @@ This optional check reads committed scripts from both snapshots, up to 64 MiB co
 | `[folder]` or `--repo` | Current directory | Limit the diff to this Git directory, including its descendants |
 | `--base` | `HEAD~1` | Older branch, tag or commit |
 | `--head` | `HEAD` | Newer branch, tag or commit |
-| `--out`, `-o` | `codeworld-review.html` or `codeworld-history.html` | New file relative to the current directory. Existing files are never overwritten |
+| `--out`, `-o` | `codeworld-review.html`, `codeworld-history.html` or `codeworld-coverage.html` | New file relative to the current directory. Existing files are never overwritten |
+| `--coverage <file>` | Off | Export measured lines and branches from LCOV. Accepts only output and redaction options |
 | `--timeline` | Off | Export Git history. Incompatible with `--base` and `--impact` |
 | `--steps` | 12 | Timeline only. Maximum number of snapshots, from 2 to 32 |
 | `--impact` | Off | Include unchanged dependents in the report, or only totals when redacted |
@@ -61,7 +94,9 @@ node CodeWorld-CLI.cjs ./my-project/src --base v1.0 --head v1.1 --redact -o team
 
 ## What leaves your checkout?
 
-The command writes one file. It does not check out branches, upload your data, read uncommitted edits into the report or start a server. Git computes the line counts locally. Opening the report makes no external requests. Its viewer uses a restrictive Content Security Policy.
+For LCOV files, see [Explore test coverage](#explore-test-coverage) for exactly what the exported report contains.
+
+For Git analysis, the command writes one file. It does not check out branches, upload your data, read uncommitted edits into the report or start a server. Git computes the line counts locally. Opening the report makes no external requests. Its viewer uses a restrictive Content Security Policy.
 
 **Check the report before sharing.** By default it contains the folder name, changed relative paths, revision IDs and line statistics. With `--impact` the report also includes matching unchanged paths. Redaction keeps the counts, status of each file and top-level grouping, so a recognizable shape may remain. Neither version embeds your source, author names, remote URLs, commit messages or patches. Keep reports out of version control unless you intend to publish them.
 

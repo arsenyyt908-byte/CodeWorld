@@ -102,7 +102,7 @@ export async function publicSnapshot(name, input, signal) {
   );
   if (!Array.isArray(rows) || !rows.length)
     throw Error("Revision not found. Check both branch names.");
-  const sha = objectId(rows[0].sha);
+  const sha = objectId(rows[0]?.sha);
   const treeId = objectId(rows[0].commit?.tree?.sha);
   const result = await api(
     name,
@@ -127,5 +127,5 @@ export async function branchNames(input, signal) {
   const name = repository(input);
   const rows = await api(name, "branches?per_page=100", signal);
   if (!Array.isArray(rows)) throw Error("Unable to list branches.");
-  return rows.map((r) => r.name).filter((n) => typeof n === "string" && n);
+  return rows.map((r) => r?.name).filter((n) => typeof n === "string" && n);
 }

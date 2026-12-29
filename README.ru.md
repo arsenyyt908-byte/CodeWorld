@@ -2,21 +2,31 @@
 
 **Посмотри на код своего проекта с высоты.** Каждый файл становится башней, а каталоги верхнего уровня образуют районы. Цвет показывает тип файла.
 
-**[Открыть демо](https://arsenyyt908-byte.github.io/CodeWorld/)** · **[Установить в VS Code](https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city)** · [Скачать HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html) · [Каталог языков](LANGUAGES.md) · [English](README.md)
+**[Открыть демо](https://arsenyyt908-byte.github.io/CodeWorld/)** · **[Скачать VSIX 2.7.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.7.0/CodeWorld-2.7.0.vsix)** · [Скачать HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html) · [Каталог языков](LANGUAGES.md) · [English](README.md)
 
 [Обзор за 35 секунд](https://youtu.be/50AgW774-EE) · [Расширение для VS Code за 29 секунд](https://youtube.com/shorts/DXFt10dlDAg) · [Утилита для Git](cli/README.md)
 
 [![Город CodeWorld растёт с 13 до 112 файлов за 21 снимок Git. Нажми, чтобы открыть интерактивную историю.](docs/history.webp)](https://arsenyyt908-byte.github.io/CodeWorld/history.html)
 
+## Зачем проверять ветки, если строка уже выполнилась?
+
+[**Открой строку 113 в городе**](https://arsenyyt908-byte.github.io/CodeWorld/#coverage=codeworld&metric=branches&file=folders.mjs&line=113) · [Посмотри отчёт целиком](https://arsenyyt908-byte.github.io/CodeWorld/coverage.html) · [Тест, который мы добавили](https://github.com/arsenyyt908-byte/CodeWorld/blob/v2.7.0/folders.test.mjs#L222)
+
+В модульных тестах CodeWorld 2.6 выполнились 2 289 из 2 427 строк. До строки 113 в `folders.mjs` тест дошёл один раз с параметром `HEAD`. При этом он пропустил и проверку формата коммита, и обработку ошибки. Переключись с **Lines** на **Branches**, чтобы увидеть два пропуска. В версии 2.7 мы проверяем и корректный, и ошибочный идентификатор. На этой строке пропусков больше нет.
+
+- **В браузере** перетащи файл `lcov.info` или `.lcov` на город. Высота каждой башни зависит от числа измеренных строк в файле. Цвет показывает долю выполненных строк или веток. Обработка идёт на твоём устройстве.
+- **В VS Code** нажми **F1 → CodeWorld: Open Test Coverage** и выбери отчёт. Кнопка **Open missed line** откроет файл в редакторе, если путь точно совпал с файлом проекта.
+- **В терминале** выполни `node CodeWorld-CLI.cjs --coverage lcov.info -o report.html`. [Как скрыть имена файлов и распечатать отчёт](cli/README.md#explore-test-coverage).
+
 ## Какой файл изменился, хотя размер остался прежним?
 
-[**Посмотреть историю CodeWorld до версии 2.5**](https://arsenyyt908-byte.github.io/CodeWorld/history.html) · [Найти правку без изменения размера](https://arsenyyt908-byte.github.io/CodeWorld/history.html#step=21&changes=same) · [Пример на Express](https://arsenyyt908-byte.github.io/CodeWorld/#replay=express&step=12&changes=same) · [Скачать MP4](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.6.0/CodeWorld-2.6.0-Timeline.mp4)
+[**Посмотреть историю CodeWorld до версии 2.5**](https://arsenyyt908-byte.github.io/CodeWorld/history.html) · [Найти правку без изменения размера](https://arsenyyt908-byte.github.io/CodeWorld/history.html#step=21&changes=same) · [Пример на Express](https://arsenyyt908-byte.github.io/CodeWorld/#replay=express&step=12&changes=same) · [Пример за 20 секунд](https://youtube.com/shorts/w1VJ2cS8FjQ) · [Скачать MP4](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.6.0/CodeWorld-2.6.0-Timeline.mp4)
 
 На последнем снимке в этом примере 112 файлов. Один из них изменился, но сохранил прежний размер. Открой **Changes → Same size** и выбери `package-lock.json`. Нажми на столбик в карточке файла, чтобы перейти к другому коммиту. Пробел на графике означает, что файла ещё или уже не было. Кнопка **Snapshots** открывает таблицу для печати.
 
-**В VS Code** установи [расширение 2.6.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.6.0/CodeWorld-2.6.0.vsix) и запусти **CodeWorld: Git Time Machine** в доверенном локальном репозитории. Выбери башню и нажми **Open snapshot**, чтобы прочитать файл из коммита. Чтобы посмотреть историю одной папки, открой её в городе и нажми **Time Machine**.
+**В VS Code** установи [расширение 2.7.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.7.0/CodeWorld-2.7.0.vsix) и запусти **CodeWorld: Git Time Machine** в доверенном локальном репозитории. Выбери башню и нажми **Open snapshot**, чтобы прочитать файл из коммита. Чтобы посмотреть историю одной папки, открой её в городе и нажми **Time Machine**.
 
-**В терминале** скачай [утилиту CodeWorld](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.6.0/CodeWorld-CLI.cjs). Понадобятся Git и Node.js 22 или новее. Из папки проекта выполни команду.
+**В терминале** скачай [утилиту CodeWorld](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.7.0/CodeWorld-CLI.cjs). Понадобятся Git и Node.js 22 или новее. Из папки проекта выполни команду.
 
 ```sh
 node CodeWorld-CLI.cjs --timeline --steps 20 -o history.html
@@ -32,7 +42,7 @@ node CodeWorld-CLI.cjs --timeline --steps 20 -o history.html
 
 Между CodeWorld 2.3 и 2.4 изменились 30 файлов. Ещё 20 остались без правок, но зависят от изменённых модулей. Например, в цепочке `review.test.mjs → review.mjs → data.mjs` изменился только последний файл.
 
-1. Сравни два ZIP в браузере или два локальных коммита в [расширении для VS Code](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.6.0/CodeWorld-2.6.0.vsix). Нажми **Check impact**.
+1. Сравни два ZIP в браузере или два локальных коммита в [расширении для VS Code](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.7.0/CodeWorld-2.7.0.vsix). Нажми **Check impact**.
 2. Выбери одну правку или оставь все. **Base only** покажет связи до правки, **Head only** — после неё. **Both snapshots** проверит обе версии по отдельности.
 3. Отфильтруй результаты по пути, прямым или косвенным связям либо именам тестов. Выбери строку, чтобы увидеть один из кратчайших путей. Кнопка **← Impact list** вернёт к списку с теми же фильтрами. **Copy checklist** копирует пути и число переходов в формате Markdown, до 200 записей или 64 000 символов.
 
@@ -117,7 +127,7 @@ node CodeWorld-CLI.cjs --base HEAD~1 --head HEAD --out review.html
 
 Сравнение учитывает идентификаторы объектов Git и режимы файлов. Видны даже правки без изменения размера. Переименование считается удалением старого пути и добавлением нового. Для сравнения нужны два полных дерева с общим числом уникальных путей до 3 500.
 
-**[Скачай расширение 2.6.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.6.0/CodeWorld-2.6.0.vsix)** для сравнения локальных веток. Выбери изменённую башню и нажми **Open diff in VS Code**. Редактор покажет две версии рядом в режиме чтения. Файлы в рабочей папке останутся на месте.
+**[Скачай расширение 2.7.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.7.0/CodeWorld-2.7.0.vsix)** для сравнения локальных веток. Выбери изменённую башню и нажми **Open diff in VS Code**. Редактор покажет две версии рядом в режиме чтения. Файлы в рабочей папке останутся на месте.
 
 ## CodeWorld в VS Code
 
@@ -136,7 +146,7 @@ node CodeWorld-CLI.cjs --base HEAD~1 --head HEAD --out review.html
 code --install-extension arsenyyt908-byte.codeworld-city
 ```
 
-Для ручной установки [скачай VSIX 2.6.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.6.0/CodeWorld-2.6.0.vsix), нажми **F1** и выбери **Extensions: Install from VSIX…**.
+Для ручной установки [скачай VSIX 2.7.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.7.0/CodeWorld-2.7.0.vsix), нажми **F1** и выбери **Extensions: Install from VSIX…**.
 
 </details>
 

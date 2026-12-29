@@ -212,6 +212,82 @@ test("Trace Imports starts at the active or selected file and opens only indexed
   assert.equal(git("status", "--porcelain=v1"), prior);
   assert.equal(fs.readFileSync(file("main.ts").fsPath, "utf8"), "uncommitted");
   host.dispose();
+  const coverage = command.get("codeworld.coverage");
+  api.window.showOpenDialog = async () => undefined;
+  assert.equal(await coverage(), undefined);
+  const traceFile = file("lcov.info");
+  api.window.showOpenDialog = async () => [traceFile];
+  const lineOpens = [];
+  api.Range = class {
+    constructor(line) {
+      this.line = line;
+    }
+  };
+  api.workspace.openTextDocument = async (uri) => ({ ...uri, lineCount: 8 });
+  api.window.showTextDocument = async (doc, op) =>
+    lineOpens.push([doc.fsPath, op.selection.line]);
+  fs.writeFileSync(
+    traceFile.fsPath,
+    [
+      "SF:main.ts",
+      "DA:1,1",
+      "DA:3,0",
+      "DA:4,0",
+      "DA:12,0",
+      "BRDA:1,0,1,-",
+      "end_of_record",
+      "SF:" + file("lib.ts").fsPath,
+      "DA:2,0",
+      "end_of_record",
+      "SF:/outside/example.ts",
+      "DA:2,0",
+      "end_of_record",
+    ].join("\n"),
+  );
+  const panel = await coverage();
+  await panel.send({ type: "ready" });
+  const msg = panel.messages.at(-1);
+  assert.equal(msg.type, "city");
+  assert.equal(msg.city.coverage.hit, 1);
+  assert.equal(msg.city.files.filter((f) => f.inWorkspace).length, 2);
+  assert(!JSON.stringify(msg).includes("uncommitted"));
+  assert(!JSON.stringify(msg).includes(path.basename(root)));
+  const jump = (path, line) => panel.send({ type: "coverageLine", path, line });
+  await panel.send({ type: "open", path: "main.ts" });
+  await jump("main.ts", 1);
+  await jump("main.ts", 4);
+  await jump("main.ts", "3");
+  await jump("../outside.ts", 2);
+  await jump(msg.city.files.find((f) => !f.inWorkspace).path, 2);
+  assert.deepEqual(lineOpens, []);
+  await jump("main.ts", 3);
+  await jump(msg.city.files.find((f) => f.path.endsWith("lib.ts")).path, 2);
+  assert.deepEqual(lineOpens, [
+    [file("main.ts").fsPath, 2],
+    [file("lib.ts").fsPath, 1],
+  ]);
+  await panel.send({
+    type: "coverageLine",
+    path: "main.ts",
+    line: 3,
+    branch: true,
+  });
+  assert.equal(lineOpens.length, 2);
+  await panel.send({
+    type: "coverageLine",
+    path: "main.ts",
+    line: 1,
+    branch: true,
+  });
+  assert.deepEqual(lineOpens.pop(), [file("main.ts").fsPath, 0]);
+  await jump("main.ts", 12);
+  assert.match(alerts.pop(), /no longer exists/);
+  fs.writeFileSync(traceFile.fsPath, "SF:file.js\nDA:1,0\n");
+  await panel.send({ type: "refresh" });
+  assert.equal(panel.messages.at(-1).type, "error");
+  await jump("main.ts", 3);
+  assert.equal(lineOpens.length, 2);
+  panel.dispose();
   const beforeInvalidOpen = hosts.length;
   await trace(file("../outside.ts"));
   await trace({ scheme: "untitled", fsPath: "untitled" });

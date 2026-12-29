@@ -256,3 +256,22 @@ test("cancellation interrupts indexing, decompression and comparison", async () 
     { name: "AbortError" },
   );
 });
+test("without decompression, explain the missing feature and keep stored files usable", async (t) => {
+  const compressed = file([["src/a.js", "const size = 1;", { method: 8 }]]);
+  const stored = file([["src/a.js", "const size = 2;", { method: 0 }]]);
+  const { codeSample } = await import("./folders.mjs");
+  const descriptor = Object.getOwnPropertyDescriptor(
+    globalThis,
+    "DecompressionStream",
+  );
+  t.after(() =>
+    Object.defineProperty(globalThis, "DecompressionStream", descriptor),
+  );
+  Object.defineProperty(globalThis, "DecompressionStream", {
+    configurable: true,
+    value: undefined,
+  });
+  await assert.rejects(codeSample(), /Update your browser/);
+  await assert.rejects(openArchive(compressed, signal), /Update your browser/);
+  assert.equal((await openArchive(stored, signal)).files.length, 1);
+});

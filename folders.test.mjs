@@ -204,3 +204,43 @@ test("truncated public trees recover missing folders via pinned non-recursive tr
   ]);
   await assert.rejects(publicScope(city, "nested", 1, signal), /moved/);
 });
+test("a truncated parent listing cannot silently remove child districts", async (t) => {
+  const sha = "a".repeat(40);
+  t.mock.method(globalThis, "fetch", async () =>
+    Response.json({
+      sha,
+      truncated: true,
+      tree: [{ type: "blob", path: "one.md" }],
+    }),
+  );
+  await assert.rejects(
+    fetchCity("demo/repo", "HEAD", new AbortController().signal),
+    /Incomplete GitHub folder listing/,
+  );
+});
+
+test("a pinned city rejects a malformed commit before fetching and keeps a valid ref", async (t) => {
+  const ref = "a".repeat(40);
+  const fetch = t.mock.method(globalThis, "fetch", async (url) => {
+    assert.equal(
+      url,
+      "https://api.github.com/repos/demo/repo/git/trees/" +
+        ref +
+        "?recursive=1",
+    );
+    return Response.json({
+      sha: "b".repeat(40),
+      tree: [{ type: "blob", path: "app.js", size: 20 }],
+    });
+  });
+  const signal = new AbortController().signal;
+  await assert.rejects(
+    fetchCity("demo/repo", "oops", signal),
+    /Invalid commit ID/,
+  );
+  assert.equal(fetch.mock.callCount(), 0);
+  const city = await fetchCity("demo/repo", ref, signal);
+  assert.equal(city.ref, ref);
+  assert.equal(city.files[0].path, "app.js");
+  assert.equal(fetch.mock.callCount(), 1);
+});

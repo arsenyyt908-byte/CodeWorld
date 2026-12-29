@@ -1,6 +1,13 @@
 const { lineReview } = require("../review.mjs");
 const { MAX_FILES } = require("../data.mjs");
 const { unpackHistory } = require("../history-data.mjs");
+const {
+  byMissed,
+  missed,
+  percent,
+  gapPreview,
+  branchView,
+} = require("../coverage.mjs");
 const { gunzipSync } = require("node:zlib");
 
 // Only serialize the approved report fields. Repo paths are untrusted text.
@@ -219,6 +226,78 @@ function historyTable(city) {
     "</tbody></table></main>"
   );
 }
+function coverageTable(city) {
+  const { coverage: c, files } = city;
+  const rows = files
+    .slice()
+    .sort(byMissed)
+    .map((f) => {
+      const width = f.lines ? Number(((100 * f.hit) / f.lines).toFixed(3)) : 0;
+      return (
+        '<tr><th scope="row">' +
+        escapeText(f.path) +
+        "</th><td>" +
+        escapeText(percent(f)) +
+        (f.lines
+          ? '<div class="lineMeter"><i style="width:' +
+            width +
+            '%"></i><i style="flex:1"></i></div>'
+          : "") +
+        "</td><td>" +
+        fmt(f.hit) +
+        " / " +
+        fmt(f.lines) +
+        "</td><td>" +
+        fmt(missed(f)) +
+        "</td><td>" +
+        escapeText(gapPreview(f, 8)) +
+        (f.branches
+          ? '<span class="branchNote">Branches · ' +
+            escapeText(percent(branchView(f))) +
+            " · " +
+            fmt(f.branches.hit) +
+            " / " +
+            fmt(f.branches.total) +
+            (f.branches.gaps.length
+              ? " · On lines " + escapeText(gapPreview(branchView(f), 8))
+              : "") +
+            "</span>"
+          : "") +
+        "</td></tr>"
+      );
+    });
+  return (
+    '<main id="reportText" class="coverageReport"><div class="reportHead"><strong>◈ CodeWorld</strong><button id="showCity" hidden>Back to city ↗</button></div>' +
+    "<h2>" +
+    escapeText(city.name) +
+    "</h2><p><strong>" +
+    escapeText(percent(c)) +
+    " line coverage</strong> · " +
+    fmt(c.hit) +
+    " of " +
+    fmt(c.lines) +
+    " measured lines hit · <em>" +
+    fmt(missed(c)) +
+    " missed</em> · " +
+    fmt(files.length) +
+    " files" +
+    (city.redacted ? " · File names hidden" : "") +
+    '</p><p id="offlineHelp">This table works offline. Enable JavaScript and WebGL 2 to fly to each file.</p>' +
+    (c.branches
+      ? "<p><strong>" +
+        escapeText(percent(branchView(c))) +
+        " branch coverage</strong> · " +
+        fmt(c.branches.hit) +
+        " / " +
+        fmt(c.branches.total) +
+        " taken. A line can run without exercising all of its branches.</p>"
+      : "") +
+    "<p>Only lines measured by LCOV count. A line hit by any test is covered. Files without line data are excluded from the percentage. The last column shows up to eight missed ranges per file.</p>" +
+    '<table><caption>Line coverage · most missed lines first</caption><thead><tr><th scope="col">File</th><th scope="col">Hit %</th><th scope="col">Hit / total</th><th scope="col">Missed</th><th scope="col">Missed lines</th></tr></thead><tbody>' +
+    rows.join("") +
+    "</tbody></table></main>"
+  );
+}
 function renderReport(
   city,
   html = gunzipSync(Buffer.from(__CODEWORLD_TEMPLATE__, "base64")).toString(
@@ -227,6 +306,11 @@ function renderReport(
   impact,
 ) {
   const data = JSON.stringify(city).replaceAll("<", "\\u003c");
+  if (city.coverage)
+    html = html.replace(
+      "<title>CodeWorld · Offline Git review</title>",
+      "<title>CodeWorld · Test coverage</title>",
+    );
   if (city.timeline)
     html = html.replace(
       "<title>CodeWorld · Offline Git review</title>",
@@ -235,7 +319,11 @@ function renderReport(
   return html.replace(
     "<!--cw-data-->",
     () =>
-      (city.timeline ? historyTable(city) : table(city, impact)) +
+      (city.coverage
+        ? coverageTable(city)
+        : city.timeline
+          ? historyTable(city)
+          : table(city, impact)) +
       '<script type="application/json" id="offline-report">' +
       data +
       "</script>",

@@ -312,6 +312,44 @@ header #actions {
     padding: 7px;
   }
 }
+#reportText .branchNote {
+  display: block;
+  margin-top: 6px;
+  color: #a9cafe;
+  font-size: 0.94em;
+}
+#reportText.coverageReport table {
+  table-layout: fixed;
+}
+#reportText.coverageReport th:first-child {
+  width: 30%;
+}
+#reportText.coverageReport td {
+  overflow-wrap: anywhere;
+}
+#reportText.coverageReport td:last-child,
+#reportText.coverageReport thead th:last-child {
+  width: 26%;
+  text-align: left;
+  padding-left: 14px;
+}
+@media (max-width: 600px) {
+  #reportText.coverageReport {
+    padding-inline: 10px;
+  }
+  #reportText.coverageReport th:first-child {
+    width: 31%;
+  }
+  #reportText.coverageReport td,
+  #reportText.coverageReport th {
+    padding-inline: 2px;
+  }
+  #reportText.coverageReport td:last-child,
+  #reportText.coverageReport thead th:last-child {
+    padding-left: 6px;
+    width: 23%;
+  }
+}
 @media print {
   #reportImpact {
     background: white;

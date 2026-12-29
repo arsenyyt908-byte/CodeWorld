@@ -9,17 +9,22 @@ const {
 } = require("../vscode/git.js");
 const { MAX_STEPS } = require("../history-data.mjs");
 const { impactModel } = require("../impact.mjs");
+const { readCoverage } = require("../coverage-node.cjs");
+const { percent, missed, branchView } = require("../coverage.mjs");
 const { version } = require("../package.json");
 const { reportData, renderReport } = require("./report.cjs");
 
 const help = [
   "CodeWorld CLI " +
     version +
-    " · Review changes or replay local Git history in an offline 3D city.",
+    " · Check line coverage, review changes or replay local Git history in an offline 3D city.",
   "",
   "  node CodeWorld-CLI.cjs [folder] [--base HEAD~1] [--head HEAD] [--out review.html]",
   "  node CodeWorld-CLI.cjs [folder] --timeline [--head HEAD] [--steps 12] [-o history.html]",
   "",
+  "  node CodeWorld-CLI.cjs --coverage lcov.info [-o coverage.html] [--redact]",
+  "",
+  "  --coverage     Read a local LCOV file without Git (default output: codeworld-coverage.html)",
   "  --repo <dir>   Repository or subdirectory (default: current folder)",
   "  --base <ref>   Older branch, tag or commit (default: HEAD~1)",
   "  --head <ref>   Newer branch, tag or commit (default: HEAD)",
@@ -33,7 +38,7 @@ const help = [
   "  --version, -v  Print the version",
   "  --help, -h     Print help",
   "",
-  "Uses the Git executable and local commits only. No checkout or upload.",
+  "Git modes use local commits only. No checkout or upload.",
   "Reports include file paths and commit IDs by default. Review before sharing.",
 ].join("\n");
 async function main() {
@@ -43,7 +48,8 @@ async function main() {
     options: {
       repo: { type: "string" },
       base: { type: "string" },
-      head: { type: "string", default: "HEAD" },
+      head: { type: "string" },
+      coverage: { type: "string" },
       out: { type: "string", short: "o" },
       redact: { type: "boolean" },
       impact: { type: "boolean" },
@@ -55,6 +61,54 @@ async function main() {
   });
   if (values.help) return console.log(help);
   if (values.version) return console.log(version);
+  if (values.coverage !== undefined) {
+    if (
+      !values.coverage ||
+      positionals.length ||
+      ["repo", "base", "head", "timeline", "steps", "impact"].some(
+        (key) => values[key] !== undefined,
+      )
+    )
+      throw Error("Use --coverage <lcov.info> with --redact and --out only.");
+    const out = values.out ?? "codeworld-coverage.html";
+    const target = path.resolve(out);
+    if (path.extname(target).toLowerCase() !== ".html")
+      throw Error("--out must be a new .html file.");
+    const city = await readCoverage(values.coverage, { redact: values.redact });
+    save(target, out, renderReport(city));
+    console.log(
+      percent(city.coverage) +
+        " line coverage · " +
+        city.coverage.hit +
+        "/" +
+        city.coverage.lines +
+        " hit · " +
+        missed(city.coverage) +
+        " missed · " +
+        city.files.length +
+        " files",
+    );
+    if (city.coverage.branches) {
+      const b = branchView(city.coverage);
+      console.log(
+        percent(b) +
+          " branch coverage · " +
+          b.hit +
+          "/" +
+          b.lines +
+          " taken · " +
+          missed(b) +
+          " missed",
+      );
+    }
+    console.log(
+      city.redacted
+        ? "File names hidden. Counts, line numbers and district grouping retained."
+        : "Includes source paths and missed line numbers. Use --redact to hide names.",
+    );
+    return;
+  }
+  values.head ??= "HEAD";
   if (values.timeline && (values.impact || values.base !== undefined))
     throw Error(
       "Use --timeline with --head and --steps, without --base or --impact.",

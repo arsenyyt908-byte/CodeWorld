@@ -4,7 +4,15 @@ import sample from "./zip-demo.json" with { type: "json" };
 
 const $ = (s) => document.querySelector(s);
 
-export function setupArchives({ run, note, stop, current, load, pickPath }) {
+export function setupArchives({
+  run,
+  note,
+  stop,
+  current,
+  load,
+  pickPath,
+  openCoverage,
+}) {
   const input = $("#zipFiles"),
     other = $("#otherZip"),
     zone = $("#dropZone"),
@@ -33,6 +41,8 @@ export function setupArchives({ run, note, stop, current, load, pickPath }) {
   }
   function choose(files) {
     if (!files.length) return;
+    if (files.length === 1 && /\.(?:info|lcov)$/i.test(files[0].name))
+      return openCoverage(files[0]);
     stop();
     if (
       files.length > 2 ||

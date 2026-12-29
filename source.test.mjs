@@ -100,3 +100,18 @@ test("local reader supports UTF-8 and declines binary, invalid encodings and can
   ac.abort();
   await assert.rejects(read("ok.py"), { name: "AbortError" });
 });
+test("large reordered blocks keep stable common anchors and preserve both inputs", () => {
+  const lines = Array.from(
+    { length: 1500 },
+    (_, i) => "let item" + i + " = " + i + ";\n",
+  );
+  const block = lines.slice(300, 1300);
+  const swapped = [
+    ...block,
+    ...lines.slice(0, 300),
+    ...lines.slice(1300).reverse(),
+  ];
+  const diff = check(lines.join(""), swapped.join(""));
+  assert(diff.rows.filter((r) => r.kind === 0).length >= block.length);
+  assert.equal(diff.added, diff.removed);
+});

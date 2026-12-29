@@ -22,7 +22,7 @@ export function repository(value) {
 export function parseTree(tree, prefix = "") {
   if (
     !Array.isArray(tree?.tree) ||
-    !/^[0-9a-f]{40,64}$/i.test(tree.sha) ||
+    !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i.test(tree.sha) ||
     (prefix && !projectPath(prefix))
   )
     throw Error("Unexpected repository data.");
@@ -30,7 +30,10 @@ export function parseTree(tree, prefix = "") {
   let skipped = 0;
   for (const entry of tree.tree) {
     if (entry?.type !== "blob") continue;
-    if (!projectPath(entry.path)) {
+    if (
+      !projectPath(entry.path) ||
+      (prefix && prefix.length + entry.path.length + 1 > 4096)
+    ) {
       skipped++;
       continue;
     }
@@ -107,6 +110,8 @@ export async function profile(input, signal) {
   if (!/^[a-z0-9][a-z0-9-]{0,38}$/i.test(login)) return null;
   const files = [],
     seen = new Set();
+  const count = (value) =>
+    Number.isSafeInteger(value) && value >= 0 ? value : 0;
   let partial = false;
   for (let page = 1; page <= 35; page++) {
     const rows = await request(
@@ -116,17 +121,26 @@ export async function profile(input, signal) {
         page,
       signal,
     );
-    if (!Array.isArray(rows)) throw Error("Unexpected GitHub profile data.");
+    if (!Array.isArray(rows) || rows.length > 100)
+      throw Error("Unexpected GitHub profile data.");
     for (const row of rows) {
-      if (row.private || !/^[\w.-]+$/.test(row.name) || seen.has(row.name))
+      if (
+        !row ||
+        row.private ||
+        typeof row.name !== "string" ||
+        !/^[\w.-]+$/.test(row.name) ||
+        /^\.+$/.test(row.name) ||
+        seen.has(row.name)
+      )
         continue;
       seen.add(row.name);
       files.push({
         path: row.name,
-        language: row.language || "Unclassified",
-        size: row.size * 1024,
-        stars: row.stargazers_count,
-        forks: row.forks_count,
+        language:
+          (typeof row.language === "string" && row.language) || "Unclassified",
+        size: count(row.size) * 1024,
+        stars: count(row.stargazers_count),
+        forks: count(row.forks_count),
       });
     }
     if (rows.length < 100) break;

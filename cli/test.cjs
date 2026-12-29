@@ -516,3 +516,106 @@ test("offline report in a browser, text-only fallback, filters, linked city and 
     await browser.close();
   }
 });
+test("LCOV works outside a repository, renders an offline table and never embeds the input or source prefix", async (t) => {
+  const { work, run } = fixture(t);
+  const name = "secret-lcov-x420";
+  fs.writeFileSync(
+    path.join(work, "run.info"),
+    "TN:secret-test-tag-99\nSF:C:\\Users\\machine-7474\\src\\" +
+      name +
+      "<&>.ts\nDA:1,1\nDA:2,0,secret-checksum-67\nDA:4,0\nBRDA:1,0,secret-branch-67,-\nBRDA:1,0,2,1\nend_of_record\nSF:C:\\Users\\machine-7474\\tests\\run.js\nDA:1,1\nend_of_record\n",
+  );
+  const cmd = ["--coverage", "run.info"];
+  assert.match(run("--help").stdout, /--coverage/);
+  const result = run(...cmd);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /50% line coverage/);
+  assert.match(result.stdout, /50% branch coverage/);
+  const file = path.join(work, "codeworld-coverage.html");
+  const { html, city } = unpack(file);
+  assert.ok(html.includes("CodeWorld · Test coverage"));
+  assert.doesNotMatch(
+    html,
+    /secret-test-tag-99|machine-7474|secret-branch-67|secret-checksum-67|CodeWorld 2\.6 · Module tests/,
+  );
+  assert(html.includes(name + "&lt;&amp;&gt;.ts"));
+  assert.deepEqual(city.files[0].gaps, [2, 2, 4, 4]);
+  assert.notEqual(run(...cmd).status, 0);
+  assert.equal(fs.readFileSync(file, "utf8"), html);
+  assert.equal(run(...cmd, "--redact", "-o", "hidden.html").status, 0);
+  const hidden = unpack(path.join(work, "hidden.html"));
+  assert(!hidden.html.includes(name));
+  assert(hidden.city.redacted);
+  assert.equal(hidden.city.files[0].path, "District 01/File 0001");
+  assert.deepEqual(hidden.city.coverage, city.coverage);
+  for (const options of [
+    ["--base", "a"],
+    ["--head", "HEAD"],
+    ["--timeline"],
+    ["--impact"],
+    ["--steps", "2"],
+    ["--repo", "."],
+    ["."],
+    ["-o", "invalid.txt"],
+  ]) {
+    const problem = run(...cmd, ...options);
+    assert.notEqual(problem.status, 0);
+    assert.match(problem.stderr, /--coverage|--out/);
+  }
+  for (const [i, text] of [
+    "bad",
+    "SF:a\nDA:1,0\n",
+    "SF:/x\nDA:2,-1\nend_of_record",
+  ].entries()) {
+    fs.writeFileSync(path.join(work, "invalid.info"), text);
+    assert.notEqual(
+      run("--coverage", "invalid.info", "-o", i + ".html").status,
+      0,
+    );
+    assert(!fs.existsSync(path.join(work, i + ".html")));
+  }
+  const browser = await chromium.launch({
+    channel: process.env.BROWSER_CHANNEL || "chrome",
+  });
+  try {
+    for (const javaScriptEnabled of [true, false]) {
+      const p = await browser.newPage({
+        javaScriptEnabled,
+        viewport: { width: 360, height: 695 },
+      });
+      p.setDefaultTimeout(4500);
+      const errors = [];
+      p.on("request", (r) => {
+        if (/^https?:/.test(r.url())) errors.push(r.url());
+      });
+      p.on("pageerror", (e) => errors.push(e.message));
+      await p.goto(pathToFileURL(file).href);
+      if (javaScriptEnabled) {
+        assert.equal(await p.innerText("#coveragePercent"), "50%");
+        assert(await p.isHidden("#coverageTools"));
+        await p.click("#showTable");
+      }
+      assert.equal(await p.locator("#reportText tbody tr").count(), 2);
+      assert.match(await p.innerText("#reportText"), /50% line coverage/);
+      assert.match(await p.innerText("#reportText"), /50% branch coverage/);
+      assert.match(await p.innerText("#reportText"), /2, 4/);
+      assert(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth + 1,
+        ),
+      );
+      if (javaScriptEnabled) {
+        await p.click("#reportText tbody tr:first-child button");
+        assert.equal(await p.innerText(".covFile"), city.files[0].path);
+        assert(await p.isHidden(".covSource"));
+        await p.click(".covRange button:last-child");
+        assert.match(await p.innerText(".covRange"), /Line 4/);
+        await p.emulateMedia({ media: "print" });
+        assert(await p.isVisible("#reportText"));
+      }
+      assert.deepEqual(errors, []);
+    }
+  } finally {
+    await browser.close();
+  }
+});

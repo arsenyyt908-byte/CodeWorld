@@ -1,3 +1,23 @@
+# CodeWorld 2.7.0 Stable
+
+[**See two missed branches on line 113**](https://arsenyyt908-byte.github.io/CodeWorld/#coverage=codeworld&metric=branches&file=folders.mjs&line=113) · [Browse the printable report](https://arsenyyt908-byte.github.io/CodeWorld/coverage.html) · [Download the VS Code extension](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.7.0/CodeWorld-2.7.0.vsix) · [На русском](https://github.com/arsenyyt908-byte/CodeWorld/blob/v2.7.0/README.ru.md)
+
+The module tests for CodeWorld 2.6 ran line 113 of `folders.mjs` once. They passed `HEAD`, so the rest of the condition never ran. Switch to **Branches** to see the two gaps. [The new test](https://github.com/arsenyyt908-byte/CodeWorld/blob/v2.7.0/folders.test.mjs#L222) passes a malformed commit ID, verifies rejection before any network request and checks a valid ID. The new run records no missed branches on that line.
+
+### Try it with your own report
+
+- **In the browser**, drop an LCOV file on CodeWorld. A tower's height shows measured lines. Switch between line and branch coverage without losing your place. Rank files by misses or by coverage and step through each gap.
+- **In VS Code**, install the attached VSIX and run **CodeWorld: Open Test Coverage** in a trusted local workspace. Select a gap to open the matching source. Refresh after running your tests.
+- **In a terminal**, run `node CodeWorld-CLI.cjs --coverage lcov.info -o report.html` with Node.js 22 or newer. The standalone report includes a printable table. Add `--redact` to replace path names. Counts, line numbers and district groupings remain visible.
+
+The sample is pinned to the earlier run of 16 measured files. It shows 2,289 of 2,427 lines and 987 of 1,067 branches hit. Only files reported by the test runner count. Local reports stay on your device.
+
+### Also in this release
+
+- More defensive handling of incomplete GitHub profile entries and revisions.
+- Regression tests for truncated folder listings, archive errors and source previews.
+- `npm run test:coverage` writes a fresh module report to `dist/lcov.info`. [Reproduction steps and format limits](https://github.com/arsenyyt908-byte/CodeWorld/blob/v2.7.0/cli/README.md#explore-test-coverage).
+
 # CodeWorld 2.6.0 Stable
 
 [**Replay the first 21 CodeWorld commits**](https://arsenyyt908-byte.github.io/CodeWorld/history.html) · [Find an equal-size edit](https://arsenyyt908-byte.github.io/CodeWorld/history.html#step=21&changes=same) · [Download the VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.6.0/CodeWorld-2.6.0.vsix) · [Watch the 14.5-second MP4](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.6.0/CodeWorld-2.6.0-Timeline.mp4)

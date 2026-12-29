@@ -9,6 +9,8 @@ import {
 import { setupFolders } from "./folders-ui.mjs";
 import { setupArchives } from "./archive-ui.mjs";
 import { setupSource } from "./source-ui.mjs";
+import { setupCoverage } from "./coverage-ui.mjs";
+import { band, coverageBands, percent } from "./coverage.mjs";
 import { setupImpact } from "./impact-ui.mjs";
 import { streets } from "./living.mjs";
 import { setupReportView } from "./cli/view.mjs";
@@ -398,6 +400,7 @@ function build() {
         : "#" + palette[k < 0 ? 5 : k],
     );
     if (activeCity.review) f.color = reviewColor(f);
+    if (activeCity.coverage) f.color.set(coverageBands[band(f)][1]);
     colors.push(...f.color);
     heights.push(f.h);
     matrix.makeScale(1.19, f.h, 1.19).setPosition(f.x, f.h / 2, f.z);
@@ -442,7 +445,10 @@ function build() {
   grid.material.opacity = 0.27;
   scene.add(grid);
   graph =
-    !movie && !activeCity.comparison && (local || activeCity.demo)
+    !movie &&
+    !activeCity.comparison &&
+    !activeCity.coverage &&
+    (local || activeCity.demo)
       ? importGraph(
           activeCity.files,
           items,
@@ -546,7 +552,8 @@ function build() {
         !!activeCity.scope ||
         !!activeCity.sampleTag ||
         activeCity.page > 1;
-    if (editor && local && !activeCity.comparison) $("#machine").hidden = false;
+    if (editor && local && !activeCity.comparison && !activeCity.coverage)
+      $("#machine").hidden = false;
   }
   folders.update(movie ? null : activeCity);
   if (activeCity.index && !movie) {
@@ -563,6 +570,7 @@ function build() {
       String(!!activeCity.folderColors && !heat),
     );
   }
+  coverage.update(activeCity);
   center();
 }
 function fitOnResize() {
@@ -591,7 +599,7 @@ function fitOnResize() {
     );
   }
   if (
-    activeCity?.index &&
+    (activeCity?.index || activeCity?.coverage) &&
     !movie &&
     innerWidth <= 900 &&
     !route &&
@@ -603,7 +611,10 @@ function fitOnResize() {
     const top = landscape
       ? $("header").getBoundingClientRect().bottom
       : rect.bottom;
-    const bottom = $("footer").getBoundingClientRect().top;
+    const bottom =
+      activeCity?.coverage && !landscape && !$("#detail").hidden
+        ? $("#rail").getBoundingClientRect().top
+        : $("footer").getBoundingClientRect().top;
     const w = innerWidth - left,
       h = Math.max(100, bottom - top);
     room = { x: (w / innerWidth) * 0.93, y: (h / innerHeight) * 0.91 };
@@ -706,7 +717,8 @@ function load(city, initialMovie) {
   if (toolsDialog.open) toolsDialog.close();
   if ($("#catalog").open) $("#catalog").close();
   if ($("#cardDialog").open) $("#cardDialog").close();
-  $("#card").hidden = $("#share").hidden = !!city.local;
+  $("#card").hidden = !!city.local;
+  $("#share").hidden = !!city.local && !city.coverageExample;
   $("#copyurl").hidden = true;
   if (city.local || city.demo) $("#url").value = "";
   else if (city.sampleTag) $("#url").value = city.name;
@@ -763,7 +775,11 @@ function inspect(e) {
   tip.hidden = hover < 0;
   if (hover >= 0) {
     tip.textContent =
-      items[hover].path + " · " + (items[hover].status || kind(items[hover]));
+      items[hover].path +
+      " · " +
+      (activeCity.coverage
+        ? percent(coverage.metric(items[hover]))
+        : items[hover].status || kind(items[hover]));
     tip.style.left =
       Math.max(0, Math.min(innerWidth - 310, e.clientX + 15)) + "px";
     tip.style.top = Math.min(innerHeight - 60, e.clientY + 15) + "px";
@@ -787,7 +803,7 @@ canvas.onclick = (e) => {
   if (trace.active) trace.pick(items[hit(e)]);
   else selectTower(items[hit(e)]);
 };
-function selectTower(f) {
+function selectTower(f, coverageLine) {
   stopTour();
   if (
     activeCity.comparison &&
@@ -799,21 +815,28 @@ function selectTower(f) {
   marker.visible = !!f;
   selectedFile = f?.path || null;
   mesh.material.uniforms.focusIndex.value =
-    activeCity.index && !movie && f ? items.indexOf(f) : -1;
+    (activeCity.index || activeCity.coverage) && !movie && f
+      ? items.indexOf(f)
+      : -1;
   if (f) marker.position.set(f.x, f.h + 0.08, f.z);
   invalidate();
   p.hidden = !f;
   if (activeCity.review && innerWidth <= 700) fitOnResize();
-  if (!f) return;
+  if (!f) {
+    if (activeCity.coverage) fitOnResize();
+    return;
+  }
   if (movie && !capture) playing(false);
-  p.textContent =
-    f.path +
-    "\n" +
-    kind(f) +
-    " · " +
-    f.size.toLocaleString() +
-    " bytes" +
-    (local && !movie ? " · " + f.lines + " lines" : "");
+  if (activeCity.coverage) coverage.decorate(p, f, coverageLine);
+  else
+    p.textContent =
+      f.path +
+      "\n" +
+      kind(f) +
+      " · " +
+      f.size.toLocaleString() +
+      " bytes" +
+      (local && !movie ? " · " + f.lines + " lines" : "");
   if (activeCity.index && !movie) {
     const path = document.createElement("span");
     path.className = "filePath";
@@ -870,7 +893,7 @@ function selectTower(f) {
     p.append(open);
   }
   if (activeCity.comparison) revisions.decorate(p, f);
-  else if (local && !movie) {
+  else if (local && !movie && !activeCity.coverage) {
     if (editor) {
       const open = document.createElement("button");
       open.textContent = "Open in VS Code";
@@ -936,6 +959,7 @@ function selectTower(f) {
   dismiss.onclick = () => selectTower(null);
   p.append(dismiss);
   p.scrollTop = 0;
+  if (activeCity.coverage) fitOnResize();
   atOverview = false;
   focusGoal = new T.Vector3(f.x, f.h * 0.5, f.z);
   zoomGoal = Math.min(ctrl.getDistance(), Math.max(6, f.h * 2.1));
@@ -949,7 +973,7 @@ $("#colorBy").onclick = () => {
   if (prior) pickPath(prior);
 };
 $("#theme").onchange = () => {
-  if (activeCity.comparison) return;
+  if (activeCity.comparison || activeCity.coverage) return;
   const palette = palettes[$("#theme").selectedIndex];
   const hue = mesh.geometry.getAttribute("hue");
   items.forEach((f, i) => {
@@ -1369,9 +1393,34 @@ function showExample() {
 }
 const folders = setupFolders({ editor, navigate, showExample });
 const viewSource = !editor && !reportNode ? setupSource(run) : null;
+const coverage = setupCoverage({
+  recolor() {
+    if (!activeCity.coverage) return;
+    const attr = mesh.geometry.getAttribute("hue");
+    items.forEach((file, i) => {
+      file.color.set(coverageBands[band(coverage.metric(file))][1]);
+      attr.setXYZ(i, ...file.color);
+    });
+    attr.needsUpdate = true;
+    living.recolor();
+    if (selectedFile) pickPath(selectedFile);
+    else if (atOverview) center();
+    invalidate();
+  },
+  run,
+  stop,
+  select: selectTower,
+  editor,
+  report: !!reportNode,
+  load: (city) => {
+    versions.hidden = true;
+    load(city);
+  },
+});
 const archives =
   !editor && !reportNode
     ? setupArchives({
+        openCoverage: coverage.open,
         run,
         note,
         stop,
@@ -2251,7 +2300,7 @@ function compare(inputs, apply) {
 }
 
 function applyEditorView() {
-  if (activeCity.comparison) return;
+  if (activeCity.comparison || activeCity.coverage) return;
   $("#heat").disabled = !activeCity.historyAvailable;
   if (!activeCity.historyAvailable) heat = false;
   $("#heat").setAttribute("aria-pressed", String(heat));
@@ -2471,7 +2520,8 @@ if (editor) {
 if (reportNode) {
   const report = JSON.parse(reportNode.textContent);
   document.body.classList.add("isCity");
-  if (report.timeline) {
+  if (report.coverage) load(report);
+  else if (report.timeline) {
     const clip = localMovie(report.timeline);
     report.files = clip.files;
     load(report, clip);
@@ -2633,6 +2683,11 @@ $("#cardCopy").onclick = async () => {
 function cityURL() {
   const url = new URL("https://arsenyyt908-byte.github.io/CodeWorld/");
   const params = new URLSearchParams();
+  if (activeCity.coverageExample) {
+    coverage.serialize(params, selectedFile);
+    url.hash = params.toString();
+    return url;
+  }
   if (activeCity.review) {
     serializeReview(activeCity, revisions.review.activePath(), params);
     if (revisions.review.balance) params.set("color", "balance");
@@ -2675,7 +2730,7 @@ function cityURL() {
   return url;
 }
 share.onclick = async () => {
-  if (local || movie) return;
+  if ((local && !activeCity.coverageExample) || movie) return;
   const url = cityURL();
   copyUrl.hidden = true;
   const current = activeCity;
@@ -2695,6 +2750,10 @@ share.onclick = async () => {
 function openLink() {
   if (editor || reportNode) return;
   const params = new URLSearchParams(location.hash.slice(1));
+  if (params.get("coverage") === "codeworld") {
+    coverage.example(params);
+    return;
+  }
   if (params.get("replay") === "express") {
     run("Opening Git history…", async (signal) => {
       const city = demoCity(),

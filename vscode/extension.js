@@ -2,6 +2,7 @@ const vscode = require("vscode");
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const { randomBytes } = require("node:crypto");
+const { attachCoverage } = require("./coverage.js");
 const { scan, inside } = require("./scan.js");
 const {
   refs,
@@ -72,6 +73,21 @@ exports.activate = (context) => {
   register("codeworld.open", () => openCity());
   register("codeworld.openFolder", (uri) => openCity(uri));
   register("codeworld.timeMachine", () => openCity(undefined, false, true));
+  register("codeworld.coverage", async () => {
+    const [report] =
+      (await vscode.window.showOpenDialog({
+        title: "Open LCOV test coverage",
+        openLabel: "Open coverage",
+        canSelectMany: false,
+        canSelectFiles: true,
+        canSelectFolders: false,
+        filters: { "LCOV reports": ["info", "lcov"] },
+      })) || [];
+    if (!report) return;
+    if (report.scheme !== "file")
+      return vscode.window.showWarningMessage("Choose a local LCOV file.");
+    return openCity(undefined, false, false, report.fsPath);
+  });
   register("codeworld.traceImports", (uri) => {
     const file = uri || vscode.window.activeTextEditor?.document.uri;
     if (file?.scheme !== "file" || !vscode.workspace.getWorkspaceFolder(file))
@@ -80,7 +96,12 @@ exports.activate = (context) => {
       );
     return openCity(file, true);
   });
-  async function openCity(selection, tracing = false, playHistory = false) {
+  async function openCity(
+    selection,
+    tracing = false,
+    playHistory = false,
+    coverageFile,
+  ) {
     const roots = vscode.workspace.workspaceFolders;
     if (!roots?.length)
       return vscode.window.showInformationMessage("Open a folder first.");
@@ -118,7 +139,7 @@ exports.activate = (context) => {
     }
     const panel = vscode.window.createWebviewPanel(
       "codeworld",
-      "CodeWorld · " + folder.name,
+      (coverageFile ? "Coverage · " : "CodeWorld · ") + folder.name,
       vscode.ViewColumn.Active,
       {
         enableScripts: true,
@@ -132,6 +153,11 @@ exports.activate = (context) => {
       "utf8",
     );
     const nonce = randomBytes(20).toString("hex");
+    if (coverageFile) {
+      attachCoverage(panel, root, coverageFile);
+      view.html = template.replaceAll("__CW_NONCE__", nonce);
+      return panel;
+    }
     let allowed = new Set(),
       snapshots = null,
       pending = null,

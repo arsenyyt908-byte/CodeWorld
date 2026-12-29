@@ -1,7 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { PerspectiveCamera, Vector3 } from "three";
-import { revision, diffTrees } from "./comparison.mjs";
+import { drawRecordingFrame } from "./recording.mjs";
+import {
+  revision,
+  diffTrees,
+  comparePublic,
+  branchNames,
+} from "./comparison.mjs";
 import { flightModel, guidedFlight } from "./flight.mjs";
 import sample from "./comparison-demo.json" with { type: "json" };
 import history from "./timeline.json" with { type: "json" };
@@ -184,5 +190,110 @@ test("guided camera clears the aisle and banks only above the skyline", () => {
     );
     if (i) assert(p.distanceTo(old) < 0.4);
     old.copy(p);
+  }
+});
+test("public comparison pins both revisions, encodes nested branches and rejects missing refs", async (t) => {
+  const calls = [],
+    signal = new AbortController().signal;
+  let override = null;
+  t.mock.method(globalThis, "fetch", async (url) => {
+    calls.push(url);
+    if (override) return Response.json(override);
+    const pick = new URL(url);
+    if (pick.pathname.endsWith("branches"))
+      return Response.json([
+        { name: "main" },
+        null,
+        { name: "feature/one" },
+        { name: "" },
+      ]);
+    if (pick.pathname.endsWith("commits")) {
+      const main = pick.searchParams.get("sha") === "main";
+      return Response.json([
+        {
+          sha: id(main ? "a" : "b"),
+          commit: { tree: { sha: id(main ? "c" : "d") } },
+        },
+      ]);
+    }
+    const old = pick.pathname.endsWith(id("c"));
+    return Response.json({
+      tree: [file("same.ts", "a"), file("changed.ts", old ? "c" : "d")],
+    });
+  });
+  assert.deepEqual(await branchNames("x/y", signal), ["main", "feature/one"]);
+  const city = await comparePublic(
+    "https://github.com/x/y",
+    "main",
+    "feature/one",
+    signal,
+  );
+  assert.equal(city.comparison.counts.modified, 1);
+  assert.equal(city.comparison.counts.unchanged, 1);
+  assert.equal(city.comparison.base.sha, id("a"));
+  assert.equal(city.comparison.head.sha, id("b"));
+  assert.equal(calls.filter((x) => x.includes("/git/trees/")).length, 2);
+  assert(calls.some((x) => x.includes("feature%2Fone")));
+  override = [];
+  await assert.rejects(
+    comparePublic("x/y", "main", "none", signal),
+    /not found/,
+  );
+  override = {};
+  await assert.rejects(branchNames("x/y", signal), /list branches/);
+  override = [null];
+  await assert.rejects(
+    comparePublic("x/y", "main", "next", signal),
+    /object ID/,
+  );
+});
+test("sideways boost stops on the wall and does not accumulate strafe velocity", () => {
+  const model = flightModel([{ x: 2, z: 0, h: 4 }]),
+    camera = new PerspectiveCamera();
+  camera.position.y = 0.7;
+  for (let i = 0; i < 40; i++)
+    model.update(camera, new Set(["ShiftLeft", "KeyD"]), 180, 0.05);
+  assert(camera.position.x < 1.32 && camera.position.x > 1.16);
+  const pos = camera.position.x;
+  assert.equal(model.update(camera, new Set(), 180, 0.05), 0);
+  assert.equal(camera.position.x, pos);
+});
+test("recording draws a bounded name, measured date and exact progress for both orientations", () => {
+  for (const [w, h] of [
+    [1080, 1920],
+    [1920, 1080],
+    [1280, 720],
+  ]) {
+    const frames = [
+      { date: "Snapshot 1", files: [{}] },
+      { date: "2026-10-01", files: Array(2300) },
+    ];
+    for (const index of [0, 1]) {
+      const texts = [],
+        rects = [],
+        canvas = {};
+      const ctx = {
+        measureText: (t) => ({ width: (t.length * 12 * w) / 1280 }),
+        drawImage: (...args) => assert.deepEqual(args, [canvas, 0, 0, w, h]),
+        fillText: (...args) => texts.push(args),
+        fillRect: (...args) => rects.push(args),
+      };
+      const title = "repo".repeat(120);
+      drawRecordingFrame({ ctx, w, h }, canvas, title, {
+        frames,
+        index,
+        pos: index,
+      });
+      assert.equal(texts[0][0], "CodeWorld");
+      assert.equal(texts[1][0], title);
+      const [stamp, x, y] = texts[2];
+      assert(stamp.includes(index ? "2,300 files" : "1 file"));
+      assert(stamp.includes(frames[index].date));
+      assert(x >= 0 && x + ctx.measureText(stamp).width <= w);
+      assert(texts[1][3] > 0);
+      if (w > h) assert(texts[1][1] + texts[1][3] <= x);
+      else assert(y > texts[1][2]);
+      assert.equal(rects.at(-1)[2], index * w);
+    }
   }
 });

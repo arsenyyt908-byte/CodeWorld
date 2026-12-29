@@ -8,9 +8,19 @@ Explore your codebase as a 3D city. Select a tower to open its source, trace imp
 2. Press **F1** and run **CodeWorld: Open City**. Choose a folder if the workspace has several.
 3. Press **/**, type part of a path and hit **Enter** to fly to that file. Choose **Open in VS Code** to edit it.
 
-![A local CodeWorld workspace with import links and the Git heat map](https://raw.githubusercontent.com/arsenyyt908-byte/CodeWorld/v2.6.0/docs/vscode.png)
+![A local CodeWorld workspace with import links and the Git heat map](https://raw.githubusercontent.com/arsenyyt908-byte/CodeWorld/v2.7.0/docs/vscode.png)
 
 **Git heat** colors towers by how many of the last 50 local Git commits touched each path. **Imports** and **Imported by** link common relative dependencies in JavaScript, TypeScript, Lua and Luau. Try **Find & City → Guided flight** to see a district at street level.
+
+## Find an untested path
+
+1. Generate an LCOV report for the checkout you have open. Press **F1 → CodeWorld: Open Test Coverage** in a trusted local workspace and choose the `.info` or `.lcov` file.
+2. Choose **Lines** or, if the report includes branch records, **Branches**. Tower height always represents measured lines. Review missed ranges by file or jump through the list with **Next file**.
+3. Select a tower and choose **Open missed line** to open the start of a gap beside the city. After rerunning tests, choose **Refresh** to reread the report.
+
+The report stays local. Navigation requires an exact project-relative or absolute path in the selected workspace. Unmatched files still show coverage. Regenerate the report if your source has moved. The extension does not run project tests.
+
+[See two missed branches in the browser example](https://arsenyyt908-byte.github.io/CodeWorld/#coverage=codeworld&metric=branches&file=folders.mjs&line=113)
 
 ## Replay a local Git history
 
@@ -22,13 +32,13 @@ Press **F1** and run **CodeWorld: Git Time Machine**. To limit the history to a 
 2. Select a tower and click a bar in its size chart to visit that version. Choose **Open snapshot** to read the committed file beside the city. This works for regular UTF-8 files smaller than 500 KB.
 3. Press **Close** to return to the workspace. Use **Refresh** to pick up saved edits made during replay. Git history stays local. CodeWorld never checks out a branch.
 
-Use the [standalone CLI](https://github.com/arsenyyt908-byte/CodeWorld/blob/v2.6.0/cli/README.md#replay-local-history) to export a printable replay or a video in your browser.
+Use the [standalone CLI](https://github.com/arsenyyt908-byte/CodeWorld/blob/v2.7.0/cli/README.md#replay-local-history) to export a printable replay or a video in your browser.
 
 ## Trace imports
 
 Right-click a saved file in the editor or Explorer and choose **CodeWorld: Trace Imports**. From the command palette the command uses your active file. CodeWorld opens the page containing that file.
 
-[![Five numbered towers show the shortest import path through Express](https://raw.githubusercontent.com/arsenyyt908-byte/CodeWorld/v2.6.0/docs/imports.jpg)](https://arsenyyt908-byte.github.io/CodeWorld/#trace=lib/utils.js&via=examples/hello-world/index.js)
+[![Five numbered towers show the shortest import path through Express](https://raw.githubusercontent.com/arsenyyt908-byte/CodeWorld/v2.7.0/docs/imports.jpg)](https://arsenyyt908-byte.github.io/CodeWorld/#trace=lib/utils.js&via=examples/hello-world/index.js)
 
 **Used by** lists direct and indirect dependents. **Imports** follows dependencies. Search either list and press **Enter** to see a shortest path in import order. Click a step and choose **Open in VS Code**. **Trace from here** starts another search. **Show cycle** reveals a shortest loop through the starting file, when present. Saving refreshes the graph. **Esc** goes back to the results, then closes the trace.
 
@@ -55,7 +65,7 @@ Right-click a directory in the VS Code Explorer and choose **CodeWorld: Explore 
 
 Choose **Compare** and enter two local branches, tags or commit IDs. Start with `HEAD~1` and `HEAD` to see the last commit against its first parent. Switch between **Base**, **Both** and **Head**. Green indicates new files, red indicates removals, orange indicates edits and blue-gray indicates unchanged files.
 
-![Compare two versions of CodeWorld and open the diff for app.js](https://raw.githubusercontent.com/arsenyyt908-byte/CodeWorld/v2.6.0/docs/git-diff.png)
+![Compare two versions of CodeWorld and open the diff for app.js](https://raw.githubusercontent.com/arsenyyt908-byte/CodeWorld/v2.7.0/docs/git-diff.png)
 
 Click **Modified** to browse edits. Select a file and choose **Open diff in VS Code** to view read-only snapshots side by side. Added and removed files open individually. Git object IDs and modes catch equal-size edits. Renames appear as removal plus addition. **Exit compare** returns to the saved working files.
 
@@ -73,7 +83,7 @@ The extension reads committed Git blobs on demand, up to 64 MiB of scripts, with
 
 After a comparison, choose **Review by lines**. Unchanged paths disappear. The tallest towers have the most lines added and removed. Switch to **Line balance** for a teal-to-coral view of additions and deletions. **Next file** starts with the largest change. Click **Mark viewed** to dim a tower, then open the next file or filter by **Not viewed**. Marks reset when you leave this local review.
 
-![Reviewing the changes between CodeWorld 1.7 and 2.0, with app.js selected](https://raw.githubusercontent.com/arsenyyt908-byte/CodeWorld/v2.6.0/docs/editor-review.png)
+![Reviewing the changes between CodeWorld 1.7 and 2.0, with app.js selected](https://raw.githubusercontent.com/arsenyyt908-byte/CodeWorld/v2.7.0/docs/editor-review.png)
 
 **Open diff in VS Code** reads both snapshots directly from Git. **Back to compare** restores the full city. If the combined size of changed files on both sides exceeds 64 MiB, or Git cannot supply complete counts, the regular comparison remains available. The **Review by lines** button appears only when there are committed changes with line statistics.
 

@@ -746,6 +746,7 @@
     /*source-ui*/
     /*impact-ui*/
     /*history-ui*/
+    /*coverage-ui*/
   </style>
   <header>
     <b><i>◈</i> CodeWorld<span id="version">v__VERSION__ STABLE</span></b>
@@ -761,8 +762,8 @@
     <div id="actions">
       <button id="folder">Open folder</button>
       <input type="file" id="files" webkitdirectory hidden />
-      <button id="archive" aria-label="Open ZIP or compare two ZIPs" title="Open a ZIP locally or choose two to compare"><span>Open </span>ZIP</button>
-      <input type="file" id="zipFiles" multiple accept=".zip,application/zip,application/x-zip-compressed" hidden />
+      <button id="archive" aria-label="Open ZIP or LCOV, or compare two ZIPs" title="Open an LCOV report, one ZIP or two ZIPs to compare">ZIP / LCOV</button>
+      <input type="file" id="zipFiles" multiple accept=".zip,.info,.lcov,application/zip,application/x-zip-compressed" hidden />
       <input type="file" id="otherZip" accept=".zip,application/zip,application/x-zip-compressed" hidden />
       <button id="save"><span>Export </span>PNG ↓</button>
       <button id="card">City Card</button>
@@ -800,8 +801,8 @@
     >
   </header>
   <div id="dropZone" hidden>
-    <strong>Drop a ZIP to explore</strong>
-    <span>Drop two to compare versions</span>
+    <strong>Drop a ZIP or LCOV report</strong>
+    <span>Drop two ZIPs to compare versions</span>
     <small>LOCAL ONLY &nbsp; / &nbsp; NO UPLOAD</small>
   </div>
   <aside>
@@ -854,6 +855,21 @@
     </nav>
     <div id="limits"></div>
     <div id="battleStats"></div>
+    <div id="coverageOverview" hidden>
+      <div id="coverageSwitch" role="group" aria-label="Coverage metric" hidden>
+        <button id="coverageLines" aria-pressed="true">Lines</button>
+        <button id="coverageBranches" aria-pressed="false">Branches</button>
+      </div>
+      <div id="coverageHeadline">
+        <strong id="coveragePercent"></strong>
+        <span id="coverageRatio"></span>
+      </div>
+      <div id="coverageMeter" aria-hidden="true"><div></div></div>
+      <div id="coverageActions">
+        <button id="showCoverage">Review lines</button>
+        <button id="coverageNext">Next file ↓</button>
+      </div>
+    </div>
     <div id="legend"></div>
     <section id="comparison" aria-label="Comparison results" hidden>
       <div id="refLabels"></div>
@@ -1031,6 +1047,29 @@
     ><select id="versions" hidden aria-label="Commit"></select
     ><span id="keys">Drag to orbit · Scroll to zoom · Click a tower</span>
   </footer>
+  <dialog id="coverageDialog" aria-labelledby="coverageTitle" aria-describedby="coverageHint">
+    <button class="dismiss" id="closeCoverage" aria-label="Close coverage list">×</button>
+    <small>LCOV / LINE COVERAGE</small>
+    <h2 id="coverageTitle">Review lines</h2>
+    <p id="coverageHint"></p>
+    <div id="coverageFilters">
+      <input id="coverageFilter" type="search" placeholder="Find a file…" aria-label="Search coverage by path" />
+      <select id="coverageView" aria-label="Filter coverage">
+        <option value="missed">With misses</option>
+        <option value="all">All files</option>
+        <option value="full">Fully hit</option>
+        <option value="empty">No data</option>
+      </select>
+      <select id="coverageOrder" aria-label="Sort coverage">
+        <option value="count">Most missed lines</option>
+        <option value="rate">Lowest coverage</option>
+        <option value="name">Path A–Z</option>
+      </select>
+    </div>
+    <div id="coverageCount" role="status"></div>
+    <div id="coverageRows"></div>
+    <button id="coverageMore" hidden>Show more files</button>
+  </dialog>
   <dialog id="impactDialog" aria-labelledby="impactTitle" aria-describedby="impactIntro">
     <button id="closeImpact" class="dismiss" aria-label="Close change impact">×</button>
     <small id="impactTitle">CHANGE IMPACT</small>
@@ -1263,6 +1302,11 @@
         id="scoreboard"
         style="white-space: pre-line; line-height: 1.75"
       ></div>
+      <section id="coverageTools" hidden>
+        <button id="tryCoverage">Try test coverage</button>
+        <button id="loadCoverage">Open LCOV</button>
+        <input id="coverageInput" type="file" accept=".info,.lcov" hidden/>
+      </section>
       <h3>City Battle</h3>
       <section>
         <input

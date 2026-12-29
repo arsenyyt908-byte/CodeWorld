@@ -2,21 +2,31 @@
 
 **Explore a codebase as a 3D city.** Every file becomes a tower. Top-level folders form districts. Fly between them, inspect a file or compare the skyline across commits.
 
-**[Launch the demo](https://arsenyyt908-byte.github.io/CodeWorld/)** · **[Install for VS Code](https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city)** · [Download the standalone HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html) · [Language catalog](LANGUAGES.md) · [Release notes](CHANGELOG.md) · [Русский](README.ru.md)
+**[Launch the demo](https://arsenyyt908-byte.github.io/CodeWorld/)** · **[VS Code 2.7.0 extension](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.7.0/CodeWorld-2.7.0.vsix)** · [Download the standalone HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html) · [Language catalog](LANGUAGES.md) · [Release notes](CHANGELOG.md) · [Русский](README.ru.md)
 
 [Watch the 35-second walkthrough](https://youtu.be/50AgW774-EE) · [VS Code in 29 seconds](https://youtube.com/shorts/DXFt10dlDAg) · [Offline Git reports](cli/README.md)
 
 [![CodeWorld grows from 13 to 112 files over 21 Git snapshots. Open the interactive timeline.](docs/history.webp)](https://arsenyyt908-byte.github.io/CodeWorld/history.html)
 
+## How can a line run and still hide a missing test?
+
+[**Inspect line 113 in the city**](https://arsenyyt908-byte.github.io/CodeWorld/#coverage=codeworld&metric=branches&file=folders.mjs&line=113) · [Open the printable report](https://arsenyyt908-byte.github.io/CodeWorld/coverage.html) · [Read the test we added](https://github.com/arsenyyt908-byte/CodeWorld/blob/v2.7.0/folders.test.mjs#L222)
+
+The CodeWorld 2.6 module tests ran 2,289 of 2,427 measured lines. They reached line 113 of `folders.mjs` once, with `HEAD`. Switch from **Lines** to **Branches** to see what they skipped. The commit ID check never ran and neither did its error path. In 2.7 we exercise both a valid and a malformed ID. The same line now has zero missed branches.
+
+- **Browser** — Drop `lcov.info` or a `.lcov` file on the city. Each tower represents one file. Height tracks measured lines and color shows the fraction of lines or branches hit. Your report stays on your device.
+- **VS Code** — Press **F1 → CodeWorld: Open Test Coverage** and choose a report. **Open missed line** jumps to a matching workspace file.
+- **Terminal** — Run `node CodeWorld-CLI.cjs --coverage lcov.info -o report.html`. [Print or redact a report](cli/README.md#explore-test-coverage).
+
 ## Which file changed without growing?
 
-[**Replay CodeWorld’s first 21 snapshots**](https://arsenyyt908-byte.github.io/CodeWorld/history.html) · [Find the equal-size edit](https://arsenyyt908-byte.github.io/CodeWorld/history.html#step=21&changes=same) · [Try it in Express](https://arsenyyt908-byte.github.io/CodeWorld/#replay=express&step=12&changes=same) · [Watch the MP4](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.6.0/CodeWorld-2.6.0-Timeline.mp4)
+[**Replay CodeWorld’s first 21 snapshots**](https://arsenyyt908-byte.github.io/CodeWorld/history.html) · [Find the equal-size edit](https://arsenyyt908-byte.github.io/CodeWorld/history.html#step=21&changes=same) · [Try it in Express](https://arsenyyt908-byte.github.io/CodeWorld/#replay=express&step=12&changes=same) · [20-second demo in Russian](https://youtube.com/shorts/w1VJ2cS8FjQ) · [Watch the MP4](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.6.0/CodeWorld-2.6.0-Timeline.mp4)
 
 The last snapshot in this demo has 112 files. One changed without gaining or losing a byte. Open **Changes → Same size** and select `package-lock.json`. Click a bar in the file’s size chart to jump to an earlier commit. A gap means the file was absent. **Snapshots** opens the printable table.
 
-**In VS Code**, install the [2.6.0 extension](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.6.0/CodeWorld-2.6.0.vsix) and run **CodeWorld: Git Time Machine** in a trusted local repository. Pick a tower and choose **Open snapshot** to read its committed contents. You can also focus a folder in the city and press **Time Machine** to replay just that folder.
+**In VS Code**, install the [2.7.0 extension](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.7.0/CodeWorld-2.7.0.vsix) and run **CodeWorld: Git Time Machine** in a trusted local repository. Pick a tower and choose **Open snapshot** to read its committed contents. You can also focus a folder in the city and press **Time Machine** to replay just that folder.
 
-**From a terminal**, download the [standalone CLI](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.6.0/CodeWorld-CLI.cjs) and run this inside your project with Git and Node.js 22 or newer.
+**From a terminal**, download the [standalone CLI](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.7.0/CodeWorld-CLI.cjs) and run this inside your project with Git and Node.js 22 or newer.
 
 ```sh
 node CodeWorld-CLI.cjs --timeline --steps 20 -o history.html
@@ -32,7 +42,7 @@ Open the one-file report in a browser. The history comes from local commits. You
 
 The diff between CodeWorld 2.3 and 2.4 lists 30 changed files. Another 20 unchanged files import something that changed. The example traces `review.test.mjs → review.mjs → data.mjs`. Only the last file changed.
 
-1. Compare two ZIPs in the browser or two local commits in [CodeWorld for VS Code](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.6.0/CodeWorld-2.6.0.vsix). Choose **Check impact**.
+1. Compare two ZIPs in the browser or two local commits in [CodeWorld for VS Code](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.7.0/CodeWorld-2.7.0.vsix). Choose **Check impact**.
 2. Pick one changed file or leave all changes selected. Choose **Base only** for old imports, **Head only** for the new snapshot or **Both snapshots** to check both independently.
 3. Filter by path, direct or indirect imports, or test names. Select a result to see a shortest path. **← Impact list** keeps your filters. **Copy checklist** copies matching file names and distances as Markdown, up to 200 rows or 64,000 characters.
 
@@ -118,7 +128,7 @@ Open **Compare** in the browser, enter a public GitHub repository and pick two b
 
 Compare checks Git object IDs and modes, so it catches equal-size edits. It compares two snapshots directly. A rename appears as one removal and one addition. Incomplete trees and pairs with more than 3,500 distinct file paths are rejected. The browser reads GitHub metadata and links to the source at each revision.
 
-**[Download the 2.6.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.6.0/CodeWorld-2.6.0.vsix)** to compare commits in a local repository. Select a modified tower and choose **Open diff in VS Code**. Both snapshots are read-only and your working tree stays untouched.
+**[Download the 2.7.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.7.0/CodeWorld-2.7.0.vsix)** to compare commits in a local repository. Select a modified tower and choose **Open diff in VS Code**. Both snapshots are read-only and your working tree stays untouched.
 
 ## CodeWorld in VS Code
 
@@ -137,7 +147,7 @@ Turn on **Git heat** to see which files changed most often over the last 50 loca
 code --install-extension arsenyyt908-byte.codeworld-city
 ```
 
-For manual installation, [download the 2.6.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.6.0/CodeWorld-2.6.0.vsix), press **F1** and run **Extensions: Install from VSIX…**.
+For manual installation, [download the 2.7.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.7.0/CodeWorld-2.7.0.vsix), press **F1** and run **Extensions: Install from VSIX…**.
 
 </details>
 
