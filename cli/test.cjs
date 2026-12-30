@@ -619,3 +619,33 @@ test("LCOV works outside a repository, renders an offline table and never embeds
     await browser.close();
   }
 });
+
+test("Git impact traverses Go packages with no module name or source in the report", (t) => {
+  const { dir, run, work, git } = fixture(t);
+  const example = require("../imports-demo.json").find((e) => e.id === "go");
+  for (const [name, source] of Object.entries(example.files)) {
+    const file = path.join(dir, name);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, source);
+  }
+  git("add", ".");
+  git("commit", "-qm", "local Go project");
+  fs.appendFileSync(path.join(dir, example.end), "const Dark = 207315\n");
+  git("add", ".");
+  git("commit", "-qm", "update palette");
+  const check = run(dir, "--impact", "-o", "go-review.html");
+  assert.equal(check.status, 0, check.stderr);
+  assert.match(check.stdout, /1 direct \/ 1 indirect/);
+  const { html } = unpack(path.join(work, "go-review.html"));
+  assert(html.includes(example.start));
+  assert(html.includes("internal/grid/grid.go"));
+  for (const secret of [
+    "example.org/atlas",
+    "const Dark = 207315",
+    "#ffc364",
+    "example.org/atlas/internal/grid",
+    "Score Counter.luau",
+  ]) {
+    assert(!html.includes(secret), secret);
+  }
+});

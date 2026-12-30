@@ -80,3 +80,32 @@ test("Trace Imports opens the selected file's page without reading earlier pages
   );
   assert.deepEqual(city.files[0].deps, ["./zz"]);
 });
+
+test("packaged workspace scanner preserves module boundaries and Luau child names", async (t) => {
+  const { importGraph, traceFrom } = await import("../trace.mjs");
+  const fixtures = require("../imports-demo.json");
+  const tmp = fs.realpathSync(os.tmpdir());
+  const dir = fs.mkdtempSync(path.join(tmp, "cw-imports-"));
+  t.after(() => {
+    assert.equal(path.dirname(fs.realpathSync(dir)), tmp);
+    assert.match(path.basename(dir), /^cw-imports-/);
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
+  });
+  for (const target of ["go", "luau", "kotlin", "rust", "csharp", "godot"]) {
+    const sample = fixtures.find((e) => e.id === target);
+    const project = path.join(dir, target);
+    for (const [relative, text] of Object.entries(sample.files)) {
+      const file = path.join(project, relative);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, text);
+    }
+    const city = await scan(project, new AbortController().signal);
+    const graph = importGraph(city.files);
+    assert.equal(
+      traceFrom(graph, sample.start, "imports").route(sample.end).length,
+      target === "luau" ? 4 : 3,
+      target,
+    );
+    assert(!JSON.stringify(city.files).includes("#ffc364"));
+  }
+});

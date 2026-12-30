@@ -23,6 +23,7 @@ test("Trace Imports starts at the active or selected file and opens only indexed
   const hosts = [],
     command = new Map(),
     opened = [],
+    destinations = [],
     alerts = [];
   const sub = { dispose() {} };
   let provider;
@@ -48,12 +49,19 @@ test("Trace Imports starts at the active or selected file and opens only indexed
       },
       onDidCloseTextDocument: () => sub,
       onDidSaveTextDocument: () => sub,
-      openTextDocument: async (uri) => uri,
+      openTextDocument: async (uri) => ({
+        ...uri,
+        lineCount: 3,
+        getText: () => "// unsaved header\n\nimport './lib.js'",
+        lineAt: (index) => ({ range: { index } }),
+      }),
     },
     window: {
       activeTextEditor: { document: { uri: file("main.ts") } },
-      showTextDocument: async (doc) =>
-        opened.push(doc.fsPath ?? provider.provideTextDocumentContent(doc)),
+      showTextDocument: async (doc, options) => {
+        destinations.push(options);
+        opened.push(doc.fsPath ?? provider.provideTextDocumentContent(doc));
+      },
       showInformationMessage: (s) => alerts.push(s),
       showWarningMessage: (s) => alerts.push(s),
       createWebviewPanel(_type, _title, _col, options) {
@@ -113,7 +121,17 @@ test("Trace Imports starts at the active or selected file and opens only indexed
     assert.equal(msg.city.name, path.basename(root));
     assert(!JSON.stringify(msg).includes(JSON.stringify(root).slice(1, -1)));
     await panel.send({ type: "open", path: "../no.ts" });
-    await panel.send({ type: "open", path: expected });
+    await panel.send({
+      type: "open",
+      path: expected,
+      importTarget: expected === "main.ts" ? "lib.ts" : "../no.ts",
+    });
+    assert.deepEqual(
+      destinations.at(-1),
+      expected === "main.ts"
+        ? { viewColumn: api.ViewColumn.Beside, selection: { index: 2 } }
+        : api.ViewColumn.Beside,
+    );
     assert.equal(opened.at(-1), file(expected).fsPath);
     await panel.send({ type: "refresh" });
     assert.equal(panel.messages.at(-1).trace, false);

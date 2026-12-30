@@ -3,10 +3,9 @@
 import { byPath, MAX_FILES } from "./scope.mjs";
 import { localSource, MAX_SOURCE_BYTES } from "./data.mjs";
 import {
-  sourceImports,
-  resolveImport,
+  sourceDependencies,
+  createImportResolver,
   scansImports,
-  SPEC_LIMIT,
 } from "./imports.mjs";
 import { importGraph } from "./trace.mjs";
 
@@ -92,7 +91,8 @@ export async function scanImpact(
           if (!(e instanceof TypeError)) throw e;
         }
       }
-      const specs = text === undefined ? undefined : sourceImports(path, text);
+      const specs =
+        text === undefined ? undefined : sourceDependencies(path, text);
       for (const which of both ? sides : [side]) {
         const snapshot = data[which];
         if (!specs) {
@@ -100,19 +100,28 @@ export async function scanImpact(
           continue;
         }
         snapshot.scanned++;
-        if (specs.length >= SPEC_LIMIT) snapshot.capped++;
-        const targets = new Set();
-        for (const spec of specs) {
-          const id = resolveImport(paths[which], path, spec)?.id;
-          if (id !== undefined && id !== i) targets.add(id);
-        }
-        if (targets.size) snapshot.links.push([i, ...targets]);
+        Object.assign(paths[which].get(path), specs);
       }
     }
     progress(end, requests.length);
     start = end;
   }
   signal.throwIfAborted();
+  // Package declarations can appear later in the scan. Index each revision
+  // independently so renaming a module cannot leak into the other side.
+  for (const side of sides) {
+    const resolve = createImportResolver(paths[side]);
+    for (const file of paths[side].values()) {
+      if (!file.deps?.length) continue;
+      const { targets, capped } = resolve(file);
+      if (capped) data[side].capped++;
+      if (targets.size)
+        data[side].links.push([
+          file.id,
+          ...Array.from(targets, (target) => target.id),
+        ]);
+    }
+  }
   return data;
 }
 

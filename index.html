@@ -946,7 +946,10 @@
       <button id="traceUsers">Used by</button>
       <button id="traceDeps">Imports</button>
     </div>
-    <div id="traceSummary" role="status"></div>
+    <div id="traceSummaryRow">
+      <div id="traceSummary" role="status"></div>
+      <select id="traceLanguage" aria-label="Switch import example" title="Try another language" hidden></select>
+    </div>
     <div id="traceActions">
       <button id="traceBack">← Results</button>
       <button id="traceCycle">Show cycle</button>
@@ -1353,6 +1356,12 @@
     <button id="closeLanguages" aria-label="Close">×</button>
     <h2 id="titleLanguages">Languages & formats</h2>
     <div id="projectTypes"></div>
+    <div id="importChoices" hidden>
+      <label for="importLanguage">Trace imports</label>
+      <select id="importLanguage" aria-label="Try an import example">
+        <option value="" disabled selected>Try an example…</option>
+      </select>
+    </div>
     <input
       id="search"
       type="search"

@@ -1,9 +1,9 @@
 {
   "name": "codeworld",
-  "version": "2.7.0",
+  "version": "2.8.0",
   "description": "Explore local code and public GitHub repositories as a 3D city",
   "scripts": {
-    "test": "node build.cjs && node --test data.test.mjs v2.test.mjs review.test.mjs folders.test.mjs trace.test.mjs archive.test.mjs source.test.mjs impact.test.mjs history.test.mjs coverage.test.mjs && node test.cjs && node comparison.test.cjs && node review.test.cjs && node folders.test.cjs && node trace.test.cjs && node archive.test.cjs && node impact.test.cjs && node coverage.test.cjs",
+    "test": "node build.cjs && node --test data.test.mjs v2.test.mjs review.test.mjs folders.test.mjs trace.test.mjs archive.test.mjs source.test.mjs impact.test.mjs history.test.mjs coverage.test.mjs module-imports.test.mjs && node test.cjs && node comparison.test.cjs && node review.test.cjs && node folders.test.cjs && node trace.test.cjs && node archive.test.cjs && node impact.test.cjs && node coverage.test.cjs && node import-examples.test.cjs",
     "test:coverage": "node scripts/test-coverage.cjs",
     "build": "node build.cjs",
     "cli": "node build.cjs && node cli/build.cjs",

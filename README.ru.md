@@ -2,11 +2,19 @@
 
 **Посмотри на код своего проекта с высоты.** Каждый файл становится башней, а каталоги верхнего уровня образуют районы. Цвет показывает тип файла.
 
-**[Открыть демо](https://arsenyyt908-byte.github.io/CodeWorld/)** · **[Скачать VSIX 2.7.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.7.0/CodeWorld-2.7.0.vsix)** · [Скачать HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html) · [Каталог языков](LANGUAGES.md) · [English](README.md)
+**[Открыть демо](https://arsenyyt908-byte.github.io/CodeWorld/)** · **[Скачать VSIX 2.8.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.8.0/CodeWorld-2.8.0.vsix)** · [Скачать HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html) · [Каталог языков](LANGUAGES.md) · [English](README.md)
 
 [Обзор за 35 секунд](https://youtu.be/50AgW774-EE) · [Расширение для VS Code за 29 секунд](https://youtube.com/shorts/DXFt10dlDAg) · [Утилита для Git](cli/README.md)
 
 [![Город CodeWorld растёт с 13 до 112 файлов за 21 снимок Git. Нажми, чтобы открыть интерактивную историю.](docs/history.webp)](https://arsenyyt908-byte.github.io/CodeWorld/history.html)
+
+## Какая строка связывает два файла?
+
+[**Luau**](https://arsenyyt908-byte.github.io/CodeWorld/#imports=luau) · [Lua](https://arsenyyt908-byte.github.io/CodeWorld/#imports=lua) · [C++](https://arsenyyt908-byte.github.io/CodeWorld/#imports=cpp) · [Go](https://arsenyyt908-byte.github.io/CodeWorld/#imports=go) · [Rust](https://arsenyyt908-byte.github.io/CodeWorld/#imports=rust) · [C#](https://arsenyyt908-byte.github.io/CodeWorld/#imports=csharp) · [GDScript](https://arsenyyt908-byte.github.io/CodeWorld/#imports=godot) · [Все 21 пример](IMPORTS.md)
+
+Открой пример на Luau и нажми **View source**. Подсветится строка, которая загружает `Hud`. Закрой окно, выбери второй шаг и снова открой исходник. Увидишь, как скрипт подключает `Score Counter.luau`. Следующий шаг покажет, откуда берётся цвет счётчика.
+
+Другие примеры можно выбрать в **Languages → Trace imports**. Для своего проекта открой папку или ZIP, выбери башню и нажми **Trace imports**. В расширении кнопка **Open in VS Code** выделит нужную строку в редакторе. Все примеры работают и в [офлайн-версии](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html).
 
 ## Зачем проверять ветки, если строка уже выполнилась?
 
@@ -24,9 +32,9 @@
 
 На последнем снимке в этом примере 112 файлов. Один из них изменился, но сохранил прежний размер. Открой **Changes → Same size** и выбери `package-lock.json`. Нажми на столбик в карточке файла, чтобы перейти к другому коммиту. Пробел на графике означает, что файла ещё или уже не было. Кнопка **Snapshots** открывает таблицу для печати.
 
-**В VS Code** установи [расширение 2.7.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.7.0/CodeWorld-2.7.0.vsix) и запусти **CodeWorld: Git Time Machine** в доверенном локальном репозитории. Выбери башню и нажми **Open snapshot**, чтобы прочитать файл из коммита. Чтобы посмотреть историю одной папки, открой её в городе и нажми **Time Machine**.
+**В VS Code** установи [расширение 2.8.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.8.0/CodeWorld-2.8.0.vsix) и запусти **CodeWorld: Git Time Machine** в доверенном локальном репозитории. Выбери башню и нажми **Open snapshot**, чтобы прочитать файл из коммита. Чтобы посмотреть историю одной папки, открой её в городе и нажми **Time Machine**.
 
-**В терминале** скачай [утилиту CodeWorld](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.7.0/CodeWorld-CLI.cjs). Понадобятся Git и Node.js 22 или новее. Из папки проекта выполни команду.
+**В терминале** скачай [утилиту CodeWorld](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.8.0/CodeWorld-CLI.cjs). Понадобятся Git и Node.js 22 или новее. Из папки проекта выполни команду.
 
 ```sh
 node CodeWorld-CLI.cjs --timeline --steps 20 -o history.html
@@ -42,11 +50,11 @@ node CodeWorld-CLI.cjs --timeline --steps 20 -o history.html
 
 Между CodeWorld 2.3 и 2.4 изменились 30 файлов. Ещё 20 остались без правок, но зависят от изменённых модулей. Например, в цепочке `review.test.mjs → review.mjs → data.mjs` изменился только последний файл.
 
-1. Сравни два ZIP в браузере или два локальных коммита в [расширении для VS Code](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.7.0/CodeWorld-2.7.0.vsix). Нажми **Check impact**.
+1. Сравни два ZIP в браузере или два локальных коммита в [расширении для VS Code](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.8.0/CodeWorld-2.8.0.vsix). Нажми **Check impact**.
 2. Выбери одну правку или оставь все. **Base only** покажет связи до правки, **Head only** — после неё. **Both snapshots** проверит обе версии по отдельности.
 3. Отфильтруй результаты по пути, прямым или косвенным связям либо именам тестов. Выбери строку, чтобы увидеть один из кратчайших путей. Кнопка **← Impact list** вернёт к списку с теми же фильтрами. **Copy checklist** копирует пути и число переходов в формате Markdown, до 200 записей или 64 000 символов.
 
-Анализ запускается по кнопке и работает локально. Если есть несколько путей одинаковой длины, предпочтение получает новая версия. Поиск учитывает статические импорты JS, TS, Python, C/C++, Lua и Luau. Тесты определяются по именам файлов и папок. Это список для проверки, он не предсказывает сбои и может пропустить динамические импорты. Лимиты анализа — 64 МиБ подходящих скриптов и 3 500 разных путей. В обычном сравнении публичных репозиториев GitHub доступны только метаданные. Для встроенного примера связи вычислены заранее.
+Анализ запускается по кнопке и работает локально. Если есть несколько путей одинаковой длины, предпочтение получает новая версия. [Анализатор](IMPORTS.md) проверяет статические импорты отдельно для каждой версии и учитывает переименование пакетов. Тесты определяются по именам файлов и папок. Это список для проверки, он не предсказывает сбои и может пропустить динамические импорты. Лимиты анализа — 64 МиБ подходящих скриптов и 3 500 разных путей. В обычном сравнении публичных репозиториев GitHub доступны только метаданные. Для встроенного примера связи вычислены заранее.
 
 ## Как сравнить два ZIP без распаковки
 
@@ -127,7 +135,7 @@ node CodeWorld-CLI.cjs --base HEAD~1 --head HEAD --out review.html
 
 Сравнение учитывает идентификаторы объектов Git и режимы файлов. Видны даже правки без изменения размера. Переименование считается удалением старого пути и добавлением нового. Для сравнения нужны два полных дерева с общим числом уникальных путей до 3 500.
 
-**[Скачай расширение 2.7.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.7.0/CodeWorld-2.7.0.vsix)** для сравнения локальных веток. Выбери изменённую башню и нажми **Open diff in VS Code**. Редактор покажет две версии рядом в режиме чтения. Файлы в рабочей папке останутся на месте.
+**[Скачай расширение 2.8.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.8.0/CodeWorld-2.8.0.vsix)** для сравнения локальных веток. Выбери изменённую башню и нажми **Open diff in VS Code**. Редактор покажет две версии рядом в режиме чтения. Файлы в рабочей папке останутся на месте.
 
 ## CodeWorld в VS Code
 
@@ -146,7 +154,7 @@ node CodeWorld-CLI.cjs --base HEAD~1 --head HEAD --out review.html
 code --install-extension arsenyyt908-byte.codeworld-city
 ```
 
-Для ручной установки [скачай VSIX 2.7.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.7.0/CodeWorld-2.7.0.vsix), нажми **F1** и выбери **Extensions: Install from VSIX…**.
+Для ручной установки [скачай VSIX 2.8.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.8.0/CodeWorld-2.8.0.vsix), нажми **F1** и выбери **Extensions: Install from VSIX…**.
 
 </details>
 
@@ -200,13 +208,13 @@ code --install-extension arsenyyt908-byte.codeworld-city
 
 ## Как читать карту
 
-При выборе **Open folder** или **Open ZIP** файлы обрабатываются в вашем браузере. Высота башен зависит от числа строк. Золотые дуги показывают часть связей между локальными модулями JavaScript, TypeScript, Python, C, C++, Lua и Luau. Сложные и динамические импорты могут быть пропущены.
+При выборе **Open folder** или **Open ZIP** файлы обрабатываются в вашем браузере. Высота башен зависит от числа строк. Золотые дуги соединяют локальные модули. В [справочнике](IMPORTS.md) есть примеры для 21 языка и формата. Анализатор может пропустить динамические импорты и нестандартные пути сборки.
 
 Для публичных репозиториев приложение запрашивает дерево файлов напрямую у GitHub. Высота зависит от размера файла в байтах. **History** позволяет выбрать один из последних 20 коммитов. **Live** проверяет обновления каждые две минуты, пока вкладка видна.
 
 ## Ограничения
 
-На странице отображается до 3 500 файлов и до 430 дуг. При поиске используются все найденные связи между видимыми файлами. Сканер учитывает до 128 разных импортов на файл. Локальный режим пропускает файлы размером от 500 000 байт и некоторые каталоги сборки. Язык определяется по имени и расширению. У GitHub есть ограничения на число запросов. Для запуска необходим WebGL 2.
+На странице отображается до 3 500 файлов и до 430 дуг. При поиске используются все найденные связи между видимыми файлами. Сканер учитывает до 128 разных импортов и до 128 связанных с ними файлов для каждого исходника. Локальный режим пропускает файлы размером от 500 000 байт и некоторые каталоги сборки. Язык определяется по имени и расширению. У GitHub есть ограничения на число запросов. Для запуска необходим WebGL 2.
 
 ## Разработка
 

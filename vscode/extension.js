@@ -4,6 +4,8 @@ const path = require("node:path");
 const { randomBytes } = require("node:crypto");
 const { attachCoverage } = require("./coverage.js");
 const { scan, inside } = require("./scan.js");
+const { importLine } = require("../imports.mjs");
+const { MAX_SOURCE_BYTES } = require("../data.mjs");
 const {
   refs,
   compareGit,
@@ -158,7 +160,7 @@ exports.activate = (context) => {
       view.html = template.replaceAll("__CW_NONCE__", nonce);
       return panel;
     }
-    let allowed = new Set(),
+    let allowed = new Map(),
       snapshots = null,
       pending = null,
       comparing = false,
@@ -195,7 +197,9 @@ exports.activate = (context) => {
       try {
         const city = await scan(root, controller.signal, scope, page, trace);
         if (disposed || id !== version) return;
-        allowed = new Set(city.files.map((f) => f.path));
+        allowed = new Map(
+          city.files.map(({ path, namespace }) => [path, { path, namespace }]),
+        );
         snapshots = null;
         currentScope = city.scope;
         currentPage = city.page;
@@ -451,12 +455,29 @@ exports.activate = (context) => {
       if (m?.type !== "open" || historyTask?.accepted || !allowed.has(m.path))
         return;
       try {
+        const id = version;
         const file = await fs.realpath(path.join(root, m.path));
         if (!inside(root, file)) return;
         const doc = await vscode.workspace.openTextDocument(
           vscode.Uri.file(file),
         );
-        await vscode.window.showTextDocument(doc, vscode.ViewColumn.Beside);
+        if (disposed || id !== version) return;
+        // Use the open buffer so that a pending edit cannot send the cursor
+        // to a stale location. Only resolve targets already in this city.
+        let options = vscode.ViewColumn.Beside;
+        if (allowed.has(m.importTarget) && doc.lineCount <= MAX_SOURCE_BYTES) {
+          const text = doc.getText();
+          const line =
+            text.length < MAX_SOURCE_BYTES
+              ? importLine(allowed, m.path, m.importTarget, text)
+              : undefined;
+          if (line && line <= doc.lineCount)
+            options = {
+              viewColumn: vscode.ViewColumn.Beside,
+              selection: doc.lineAt(line - 1).range,
+            };
+        }
+        await vscode.window.showTextDocument(doc, options);
       } catch {
         vscode.window.showWarningMessage(
           "File unavailable. Refresh CodeWorld and try again.",

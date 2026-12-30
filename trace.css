@@ -524,3 +524,63 @@ body.tracing footer {
     font-size: 11px;
   }
 }
+
+#traceSummaryRow,
+#importChoices {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#traceSummaryRow #traceLanguage,
+#importChoices select {
+  width: auto;
+  max-width: 100%;
+  padding: 6px 9px;
+  font-size: 13px;
+  color: #92f5de;
+  border: 1px solid #72ddc050;
+  background: #102f3a;
+  border-radius: 9px;
+  cursor: pointer;
+}
+#importChoices {
+  padding: 9px 12px;
+  background: #0c2635;
+  border: 1px solid #36877860;
+  border-radius: 12px;
+  color: #97f4df;
+  margin: 12px 0;
+}
+#list .tryImport {
+  margin: 3px 0 2px 8px;
+  padding: 3px 7px;
+  color: #96ffe1;
+  font-size: 11px;
+  background: #122f41;
+  border-color: #56cdb455;
+}
+#list .tryImport:hover,
+#list .tryImport:focus-visible {
+  color: #061922;
+  background: #8df9de;
+}
+#traceFocus:has(#traceEdit:not([hidden])) button {
+  padding-inline: 7px;
+  font-size: 12px;
+}
+@media (max-width: 380px), (orientation: landscape) and (max-height: 500px) {
+  #traceSummaryRow:has(select:not([hidden])) #traceSummary {
+    font-size: 12px;
+  }
+  #traceSummaryRow #traceLanguage {
+    padding: 5px 6px;
+    font-size: 12px;
+    max-width: 45%;
+  }
+  #traceFocus:has(#traceEdit:not([hidden])) button {
+    font-size: 11px;
+    padding-inline: 5px;
+  }
+}

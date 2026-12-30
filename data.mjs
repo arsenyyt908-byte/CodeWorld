@@ -1,5 +1,5 @@
 import { language } from "./language.mjs";
-import { sourceImports } from "./imports.mjs";
+import { sourceDependencies } from "./imports.mjs";
 export { resolveImport } from "./imports.mjs";
 import { projectPath, publicPage, byPath, folderPage } from "./scope.mjs";
 export { MAX_FILES } from "./scope.mjs";
@@ -173,7 +173,7 @@ export function readSource(path, size, text) {
         lines++;
     if (/[\r\n]$/.test(text)) lines--;
   }
-  return { path, size, lines, deps: sourceImports(path, text) };
+  return { path, size, lines, ...sourceDependencies(path, text) };
 }
 
 export async function indexFolder(files, signal, progress) {

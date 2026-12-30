@@ -1,4 +1,5 @@
 import { sourceRows, sourceText } from "./source.mjs";
+import { importLine } from "./imports.mjs";
 
 const $ = (s) => document.querySelector(s);
 const num = (n) => n.toLocaleString("en");
@@ -10,13 +11,13 @@ export function setupSource(run) {
     wrap = $("#wrapLines"),
     prev = $("#prevEdit"),
     next = $("#nextEdit");
-  let model, page, change;
+  let model, page, change, importIndex;
   const field = (tag, value) => {
     const el = document.createElement(tag);
     el.textContent = value;
     return el;
   };
-  function paint(target = -1) {
+  function paint(target = importIndex) {
     const start = page * pageSize,
       end = Math.min(start + pageSize, model.rows.length);
     const fragment = document.createDocumentFragment();
@@ -112,7 +113,7 @@ export function setupSource(run) {
     box.replaceChildren();
     $("#sourcePath").textContent = $("#sourceSummary").textContent = "";
   };
-  return (city, path) => {
+  return (city, path, target) => {
     const diff = city.archiveDiff;
     run("Reading local source…", async (signal) => {
       const [before, after] = await Promise.all([
@@ -123,10 +124,20 @@ export function setupSource(run) {
       if (before === null && after === null)
         throw Error("File unavailable. Reopen the project.");
       const data = sourceRows(before, after, !!diff);
+      const line =
+        target && !diff && after
+          ? importLine(
+              new Map(city.files.map((f) => [f.path, f])),
+              path,
+              target,
+              after,
+            )
+          : undefined;
       return () => {
         model = data;
         change = -1;
-        page = 0;
+        importIndex = line ? line - 1 : -1;
+        page = line ? Math.floor(importIndex / pageSize) : 0;
         $("#sourcePath").textContent = path;
         $("#sourceSummary").textContent = diff
           ? (before === null
@@ -139,7 +150,8 @@ export function setupSource(run) {
             num(data.added) +
             "  −" +
             num(data.removed)
-          : num(data.rows.length) +
+          : (line ? "Import on line " + num(line) + " · " : "") +
+            num(data.rows.length) +
             (data.rows.length === 1 ? " line" : " lines");
         $("#sourceChanges").hidden = !data.changes.length;
         box.classList.toggle("single", !diff);

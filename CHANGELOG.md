@@ -1,3 +1,18 @@
+# CodeWorld 2.8.0 Stable
+
+[**Trace Luau in your browser**](https://arsenyyt908-byte.github.io/CodeWorld/#imports=luau) · [Try Go](https://arsenyyt908-byte.github.io/CodeWorld/#imports=go) · [Try C#](https://arsenyyt908-byte.github.io/CodeWorld/#imports=csharp) · [All 21 examples](https://github.com/arsenyyt908-byte/CodeWorld/blob/v2.8.0/IMPORTS.md) · [На русском](https://github.com/arsenyyt908-byte/CodeWorld/blob/v2.8.0/README.ru.md)
+
+Why does a launch script depend on a color palette? Open the Luau example and follow four towers from `Launch.client.luau` to `Palette.luau`. Choose a numbered step and press **View source** to see the exact line that loads the next file.
+
+- **21 working examples.** Switch languages directly in the trace panel or through **Languages → Trace imports**. All 73 sample files are included in the standalone HTML. Sharing an example restores its route.
+- **14 more languages and formats.** Local scans now recognize common patterns in Go, Rust, C#, Java, Kotlin, Zig, Dart, GDScript, PHP, Ruby, HTML, CSS, SCSS and Sass. Luau also supports literal bracket names and chained `WaitForChild` and `FindFirstChild` calls.
+- **Jump to an import.** The browser highlights the first matching reference in a local folder or ZIP, even on later pages. In VS Code, **Open in VS Code** selects that line in the current buffer.
+- **Check impact across revisions.** The CLI, VS Code and ZIP comparison resolve imports against each snapshot independently. Go imports link to local package files. The scanner skips ambiguous matches such as duplicate qualified type names.
+
+The scanner reads static references on the current page. Dynamic imports, build options and custom aliases can change the results. The examples use small original projects. Local files stay on your machine.
+
+[Download the standalone HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.8.0/CodeWorld.html) · [Install the VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.8.0/CodeWorld-2.8.0.vsix) · [Get the CLI](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.8.0/CodeWorld-CLI.cjs) · [Full ZIP](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.8.0/CodeWorld-2.8.0-Stable.zip)
+
 # CodeWorld 2.7.0 Stable
 
 [**See two missed branches on line 113**](https://arsenyyt908-byte.github.io/CodeWorld/#coverage=codeworld&metric=branches&file=folders.mjs&line=113) · [Browse the printable report](https://arsenyyt908-byte.github.io/CodeWorld/coverage.html) · [Download the VS Code extension](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.7.0/CodeWorld-2.7.0.vsix) · [На русском](https://github.com/arsenyyt908-byte/CodeWorld/blob/v2.7.0/README.ru.md)

@@ -1,6 +1,6 @@
 # CodeWorld · Language and format catalog
 
-Names shared by several languages can be ambiguous. CodeWorld uses defaults or grouped labels. Dependency links are a separate feature for local JavaScript, TypeScript, Lua and Luau.
+Names shared by several languages can be ambiguous. CodeWorld uses defaults or grouped labels. This catalog identifies a file by name. To follow local dependencies, see [21 interactive import examples and the patterns they cover](IMPORTS.md).
 
 | Language or format | Type | Extensions and filenames |
 |---|---|---|

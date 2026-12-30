@@ -1,0 +1,243 @@
+[
+  {
+    "id": "luau",
+    "label": "Luau",
+    "start": "src/Launch.client.luau",
+    "end": "src/Hud/Palette.luau",
+    "files": {
+      "src/Launch.client.luau": "local Hud = require(script.Parent:WaitForChild(\"Hud\"))\n\nprint(Hud.score(120))\n",
+      "src/Hud/init.luau": "local Counter = require(script[\"Score Counter\"])\n\nreturn { score = Counter.show }\n",
+      "src/Hud/Score Counter.luau": "local Palette = require(script.Parent:FindFirstChild(\"Palette\"))\n\nreturn {\n    show = function(value: number)\n        return Palette.accent .. tostring(value)\n    end,\n}\n",
+      "src/Hud/Palette.luau": "return { accent = \"★ \" }\n",
+      "src/Preview.server.luau": "local Palette = require(script.Parent.Hud.Palette)\nprint(Palette.accent)\n"
+    }
+  },
+  {
+    "id": "lua",
+    "label": "Lua",
+    "start": "main.lua",
+    "end": "terrain/tile/init.lua",
+    "files": {
+      "main.lua": "local map = require \"terrain.map\"\nprint(map.label(4))\n",
+      "terrain/map.lua": "local tile = require(\"terrain.tile\")\nreturn { label = tile.describe }\n",
+      "terrain/tile/init.lua": "return { describe = function(i) return \"Tile \" .. i end }\n"
+    }
+  },
+  {
+    "id": "go",
+    "label": "Go",
+    "start": "cmd/map/main.go",
+    "end": "internal/palette/tint.go",
+    "files": {
+      "cmd/map/main.go": "package main\n\nimport (\n  \"fmt\"\n  \"example.org/atlas/internal/grid\"\n)\n\nfunc main() { fmt.Println(grid.Label()) }\n",
+      "internal/grid/grid.go": "package grid\n\nimport tint \"example.org/atlas/internal/palette\"\n\nfunc Label() string { return tint.Amber }\n",
+      "internal/palette/tint.go": "package palette\n\nconst Amber = \"#ffc364\"\n",
+      "internal/grid/size.go": "package grid\n\nconst Size = 8\n",
+      "internal/grid/size_test.go": "package grid\n\nimport \"testing\"\nfunc TestSize(t *testing.T) {\n  if Size <= 0 { t.Fail() }\n}\n",
+      "go.mod": "module example.org/atlas\n\ngo 1.22\n"
+    }
+  },
+  {
+    "id": "rust",
+    "label": "Rust",
+    "start": "src/lib.rs",
+    "end": "src/terrain/tile.rs",
+    "files": {
+      "src/lib.rs": "pub mod terrain;\npub mod palette;\n",
+      "src/terrain/mod.rs": "pub mod tile;\npub use self::tile::label;\n",
+      "src/terrain/tile.rs": "use crate::palette::AMBER;\n\npub fn label() -> &'static str {\n    AMBER\n}\n",
+      "src/palette.rs": "pub const AMBER: &str = \"#ffc364\";\n"
+    }
+  },
+  {
+    "id": "csharp",
+    "label": "C#",
+    "start": "App/Preview.cs",
+    "end": "Drawing/Palette.cs",
+    "files": {
+      "App/Preview.cs": "using Tiles = Atlas.World.Grid;\n\nnamespace Atlas.App;\npublic class Preview {\n    public string Name => Tiles.Label;\n}\n",
+      "World/Grid.cs": "using static Atlas.Drawing.Palette;\n\nnamespace Atlas.World;\npublic static class Grid {\n    public static string Label => Amber;\n}\n",
+      "Drawing/Palette.cs": "namespace Atlas.Drawing;\npublic static class Palette {\n    public const string Amber = \"#ffc364\";\n}\n"
+    }
+  },
+  {
+    "id": "java",
+    "label": "Java",
+    "start": "src/map/Preview.java",
+    "end": "src/map/core/Palette.java",
+    "files": {
+      "src/map/Preview.java": "package map;\nimport map.ui.Grid;\n\npublic class Preview {\n    public String name() { return Grid.label(); }\n}\n",
+      "src/map/ui/Grid.java": "package map.ui;\nimport static map.core.Palette.AMBER;\n\npublic class Grid {\n    public static String label() { return AMBER; }\n}\n",
+      "src/map/core/Palette.java": "package map.core;\npublic class Palette {\n    public static final String AMBER = \"#ffc364\";\n}\n"
+    }
+  },
+  {
+    "id": "kotlin",
+    "label": "Kotlin",
+    "start": "src/app/Preview.kt",
+    "end": "src/core/Palette.java",
+    "files": {
+      "src/app/Preview.kt": "package atlas.app\nimport atlas.ui.Grid as Board\n\nfun main() { println(Board.label) }\n",
+      "src/ui/Grid.kt": "package atlas.ui\nimport atlas.core.Palette\n\nobject Grid { val label = Palette.AMBER }\n",
+      "src/core/Palette.java": "package atlas.core;\npublic class Palette {\n    public static final String AMBER = \"#ffc364\";\n}\n"
+    }
+  },
+  {
+    "id": "zig",
+    "label": "Zig",
+    "start": "src/main.zig",
+    "end": "src/palette.zig",
+    "files": {
+      "src/main.zig": "const grid = @import(\"map/grid.zig\");\n\npub fn main() void { _ = grid.amber; }\n",
+      "src/map/grid.zig": "const palette = @import(\"../palette.zig\");\npub const amber = palette.amber;\n",
+      "src/palette.zig": "pub const amber = \"#ffc364\";\n"
+    }
+  },
+  {
+    "id": "godot",
+    "label": "GDScript",
+    "start": "world/preview.gd",
+    "end": "ui/palette.gd",
+    "files": {
+      "world/preview.gd": "extends Node\nconst Grid = preload(\"res://world/grid.gd\")\n\nfunc _ready():\n    print(Grid.AMBER)\n",
+      "world/grid.gd": "extends \"res://ui/palette.gd\"\n\nconst SIZE := 12\n",
+      "ui/palette.gd": "extends RefCounted\nconst AMBER := Color(\"#ffc364\")\n",
+      "project.godot": "config_version=5\n\n[application]\nconfig/name=\"Map\"\n"
+    }
+  },
+  {
+    "id": "dart",
+    "label": "Dart",
+    "start": "lib/main.dart",
+    "end": "lib/ui/palette.dart",
+    "files": {
+      "lib/main.dart": "import 'map/grid.dart' as grid;\n\nvoid main() => print(grid.amber);\n",
+      "lib/map/grid.dart": "export '../ui/palette.dart' show amber;\n",
+      "lib/ui/palette.dart": "const amber = '#ffc364';\n"
+    }
+  },
+  {
+    "id": "ruby",
+    "label": "Ruby",
+    "start": "bin/preview.rb",
+    "end": "lib/palette.rb",
+    "files": {
+      "bin/preview.rb": "require_relative \"../lib/grid\"\n\nputs Grid.label\n",
+      "lib/grid.rb": "require_relative(\"palette\")\n\nmodule Grid\n  def self.label = Palette::AMBER\nend\n",
+      "lib/palette.rb": "module Palette\n  AMBER = \"#ffc364\"\nend\n"
+    }
+  },
+  {
+    "id": "php",
+    "label": "PHP",
+    "start": "public/index.php",
+    "end": "lib/palette.php",
+    "files": {
+      "public/index.php": "<?php\nrequire_once __DIR__ . '/../lib/grid.php';\necho label();\n",
+      "lib/grid.php": "<?php\ninclude __DIR__ . '/palette.php';\nfunction label() { return AMBER; }\n",
+      "lib/palette.php": "<?php\nconst AMBER = '#ffc364';\n"
+    }
+  },
+  {
+    "id": "html",
+    "label": "HTML",
+    "start": "index.html",
+    "end": "styles/palette.css",
+    "files": {
+      "index.html": "<!doctype html>\n<link href=\"styles/main.css\" rel=\"stylesheet\">\n<script src=\"scripts/grid.js\" type=\"module\"></script>\n<h1>Map</h1>\n",
+      "styles/main.css": "@import url(\"palette.css\");\n\nh1 { color: var(--amber); }\n",
+      "styles/palette.css": ":root { --amber: #ffc364; }\n",
+      "scripts/grid.js": "import { size } from \"./size.js\";\nconsole.log(size);\n",
+      "scripts/size.js": "export const size = 12;\n"
+    }
+  },
+  {
+    "id": "css",
+    "label": "CSS",
+    "start": "screen.css",
+    "end": "theme/palette.css",
+    "files": {
+      "screen.css": "@import \"ui/grid.css\" screen;\n",
+      "ui/grid.css": "@import url(\"../theme/palette.css\");\n.grid { background: var(--amber); }\n",
+      "theme/palette.css": ":root { --amber: #ffc364; }\n"
+    }
+  },
+  {
+    "id": "scss",
+    "label": "SCSS",
+    "start": "styles/main.scss",
+    "end": "styles/_palette.scss",
+    "files": {
+      "styles/main.scss": "@use \"parts/grid\";\n.map { color: grid.$amber; }\n",
+      "styles/parts/_grid.scss": "@forward \"../palette\";\n",
+      "styles/_palette.scss": "$amber: #ffc364;\n"
+    }
+  },
+  {
+    "id": "sass",
+    "label": "Sass",
+    "start": "styles/main.sass",
+    "end": "styles/_palette.sass",
+    "files": {
+      "styles/main.sass": "@use \"parts/grid\"\n.map\n  color: grid.$amber\n",
+      "styles/parts/_grid.sass": "@forward \"../palette\"\n",
+      "styles/_palette.sass": "$amber: #ffc364\n"
+    }
+  },
+  {
+    "id": "js",
+    "label": "JavaScript",
+    "start": "entry.js",
+    "end": "palette.js",
+    "files": {
+      "entry.js": "import { label } from \"./map/grid.js\";\nconsole.log(label());\n",
+      "map/grid.js": "import { amber } from \"../palette.js\";\nexport const label = () => amber;\n",
+      "palette.js": "export const amber = \"#ffc364\";\n"
+    }
+  },
+  {
+    "id": "ts",
+    "label": "TypeScript",
+    "start": "src/entry.ts",
+    "end": "src/palette.ts",
+    "files": {
+      "src/entry.ts": "import { label } from \"./map/grid.js\";\nconsole.log(label());\n",
+      "src/map/grid.ts": "import { amber } from \"../palette.js\";\nexport const label = (): string => amber;\n",
+      "src/palette.ts": "export const amber: string = \"#ffc364\";\n"
+    }
+  },
+  {
+    "id": "python",
+    "label": "Python",
+    "start": "main.py",
+    "end": "terrain/palette.py",
+    "files": {
+      "main.py": "from terrain import grid\n\nprint(grid.label())\n",
+      "terrain/grid.py": "from .palette import AMBER\n\ndef label():\n    return AMBER\n",
+      "terrain/palette.py": "AMBER = \"#ffc364\"\n",
+      "terrain/__init__.py": "\"\"\"Build a map.\"\"\"\n"
+    }
+  },
+  {
+    "id": "c",
+    "label": "C",
+    "start": "main.c",
+    "end": "terrain/config.h",
+    "files": {
+      "main.c": "#include \"terrain/grid.h\"\n\nint main(void) { return grid_size(); }\n",
+      "terrain/grid.h": "#include \"config.h\"\n\nstatic inline int grid_size(void) { return TILE_SIZE; }\n",
+      "terrain/config.h": "#define TILE_SIZE 8\n"
+    }
+  },
+  {
+    "id": "cpp",
+    "label": "C++",
+    "start": "main.cpp",
+    "end": "terrain/config.hpp",
+    "files": {
+      "main.cpp": "#include \"terrain/grid.hpp\"\n\nint main() { return grid::size(); }\n",
+      "terrain/grid.hpp": "#include \"config.hpp\"\n\nnamespace grid {\n  constexpr int size() { return config::tile_size; }\n}\n",
+      "terrain/config.hpp": "namespace config {\n  constexpr int tile_size = 8;\n}\n"
+    }
+  }
+]

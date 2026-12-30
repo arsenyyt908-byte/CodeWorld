@@ -69,7 +69,7 @@ node CodeWorld-CLI.cjs --base main --head HEAD --impact -o impact.html
 
 Choose **Change impact** in the city or scroll to the impact list in **Table view**. The report lists unchanged files with a static import path to a changed file. Click the changed path to select its tower. Each row includes the snapshot and distance. On equal distances the report prefers the head. With `--redact`, only impact totals are included.
 
-This optional check reads committed scripts from both snapshots, up to 64 MiB combined and 3,500 paths in the union. Unchanged scripts are read once. The scanner skips binaries, non-UTF-8 sources, large scripts, symlinks and common generated directories. It checks static imports in JS, TS, Python, C/C++, Lua and Luau. Test counts are based on file and folder names. A match suggests something to check. The command does not run tests.
+This optional check reads committed scripts from both snapshots, up to 64 MiB combined and 3,500 paths in the union. Unchanged scripts are read once. The scanner skips binaries, non-UTF-8 sources, large scripts, symlinks and common generated directories. It resolves [static imports](../IMPORTS.md) separately for each snapshot. A single Go import can link multiple files in the same package. The scan caps import requests and resolved files at 128 each per source. Test counts are based on file and folder names. A match suggests something to check. The command does not run tests.
 
 ## Options
 

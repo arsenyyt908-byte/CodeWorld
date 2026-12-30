@@ -136,6 +136,13 @@
 .sourceLine[aria-current] {
   box-shadow: inset 3px 0 var(--mint);
 }
+.single .sourceLine[aria-current] {
+  background: #204443;
+  color: #effff7;
+}
+.single .sourceLine[aria-current] span {
+  color: var(--mint);
+}
 .sourceLine small {
   font:
     10px Consolas,

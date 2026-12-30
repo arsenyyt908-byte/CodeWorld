@@ -348,6 +348,7 @@ const fs = require("node:fs"),
     assert.deepEqual(await p.evaluate(() => out.at(-1)), {
       type: "open",
       path: "src/main.ts",
+      importTarget: "src/lib/math.ts",
     });
     await p.click(".traceRow[title='src/lib/math.ts']");
     await p.click("#traceEdit");

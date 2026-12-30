@@ -1,5 +1,11 @@
 // Static hints only. Reading a file never evaluates user code or follows a path on disk.
 import { luaDeps, luaTarget } from "./language.mjs";
+import {
+  moduleKind,
+  moduleImports,
+  moduleIndex,
+  localTargets,
+} from "./module-imports.mjs";
 
 const js = /\.(jsx?|tsx?|[mc][jt]s|svelte|vue)$/i;
 const python = /\.pyi?$/i;
@@ -9,21 +15,44 @@ export const scansImports = (path) =>
   js.test(path) ||
   python.test(path) ||
   cpp.test(path) ||
-  /\.luau?$/i.test(path);
+  /\.luau?$/i.test(path) ||
+  !!moduleKind(path);
+
+export function sourceDependencies(path, text, positions) {
+  const kind = moduleKind(path);
+  return kind
+    ? moduleImports(kind, text, SPEC_LIMIT, positions)
+    : { deps: legacyImports(path, text, positions) };
+}
 
 export function sourceImports(path, text) {
-  if (/\.luau?$/i.test(path)) return luaDeps(text);
+  return sourceDependencies(path, text).deps;
+}
+
+function legacyImports(path, text, positions) {
+  if (/\.luau?$/i.test(path)) return luaDeps(text, positions);
   const found = new Set();
-  function add(spec) {
-    if (spec && spec.length <= 512 && found.size < SPEC_LIMIT) found.add(spec);
+  function add(spec, at) {
+    if (
+      spec &&
+      spec.length <= 512 &&
+      found.size < SPEC_LIMIT &&
+      !found.has(spec)
+    ) {
+      found.add(spec);
+      positions?.set(spec, at);
+    }
   }
+  // Retain character offsets and line endings while masking comments.
+  const mask = (value) => value.replace(/[^\r\n]/g, " ");
   if (js.test(path)) {
     // Consume comments and unrelated literals in the same pass. A computed
     // argument like require("./" + name) does not describe a static edge.
     const tokens =
       /\/\/[^\r\n]*|\/\*[\s\S]*?(?:\*\/|$)|\x60(?:\\[\s\S]|[^\x60\\])*(?:\x60|$)|"(?:(?:\\.)|[^"\\\r\n])*"|'(?:(?:\\.)|[^'\\\r\n])*'|\b(?:from\s*|import\s*(?!\()|(?:require|import)\s*\(\s*(?=['"][^"'\r\n]{1,512}['"]\s*(?:\)|,)))['"](\.{1,2}(?:\/[^'"\r\n]{0,510})?)['"]/g;
     for (const match of text.matchAll(tokens)) {
-      if (match[1]) add(match[1]);
+      if (match[1])
+        add(match[1], match.index + match[0].length - match[1].length - 2);
       if (found.size >= SPEC_LIMIT) break;
     }
   } else if (python.test(path)) {
@@ -33,27 +62,33 @@ export function sourceImports(path, text) {
     const clean = text
       .replace(
         /"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|#[^\r\n]*|"(?:\\.|[^"\\\r\n])*"|'(?:\\.|[^'\\\r\n])*'/g,
-        " ",
+        mask,
       )
-      .replace(/\\\r?\n/g, " ");
+      .replace(/\\\r?\n/g, (s) => " ".repeat(s.length));
     const lines =
       /^[ \t]*(?:from[ \t]+([\w.]+)[ \t]+)?import[ \t]+(?:\(([^)]{1,8192})\)|([^\n\r;]+))/gm;
-    for (const [, base, wrapped, bare] of clean.matchAll(lines)) {
-      for (const name of (wrapped || bare).split(",")) {
+    for (const match of clean.matchAll(lines)) {
+      const [, base, wrapped, bare] = match;
+      const names = wrapped || bare;
+      let offset =
+        match.index + match[0].length - names.length - (wrapped ? 1 : 0);
+      for (const name of names.split(",")) {
+        const at = offset + name.search(/\S/);
+        offset += name.length + 1;
         const item = name.trim().split(/\s+/)[0];
         if (!/^(?:[\w.]+|\*)$/.test(item)) continue;
-        add(base ? base + ":" + item : item);
+        add(base ? base + ":" + item : item, at);
         if (found.size >= SPEC_LIMIT) break;
       }
       if (found.size >= SPEC_LIMIT) break;
     }
   } else if (cpp.test(path)) {
     // Only quoted includes, with no preprocessor expansion or system lookup.
-    const clean = text.replace(/\/\/[^\r\n]*|\/\*[\s\S]*?(?:\*\/|$)/g, " ");
+    const clean = text.replace(/\/\/[^\r\n]*|\/\*[\s\S]*?(?:\*\/|$)/g, mask);
     for (const m of clean.matchAll(
       /^[ \t]*#[ \t]*include[ \t]*"([^"\r\n]{1,512})"/gm,
     )) {
-      add(m[1]);
+      add(m[1], m.index);
       if (found.size >= SPEC_LIMIT) break;
     }
   }
@@ -94,7 +129,74 @@ function pythonTarget(paths, from, spec) {
   }
 }
 
+// A Go import names a package. Its local files share the same import edge
+// budget as all other languages. Consumers build one index per snapshot.
+export function createImportResolver(paths) {
+  let index;
+  return function resolve(file) {
+    const deps = file.deps || [],
+      targets = new Set(),
+      kind = moduleKind(file.path);
+    let capped = deps.length >= SPEC_LIMIT;
+    for (const spec of deps) {
+      const found = kind
+        ? localTargets(
+            (index ??= moduleIndex(paths)),
+            paths,
+            file.path,
+            spec,
+            kind,
+            joined,
+          )
+        : [legacyTarget(paths, file.path, spec)];
+      for (const target of found) {
+        if (!target || target.path === file.path) continue;
+        if (targets.size >= SPEC_LIMIT) {
+          capped = true;
+          break;
+        }
+        targets.add(target);
+      }
+      if (targets.size >= SPEC_LIMIT) {
+        capped = true;
+        break;
+      }
+    }
+    return { targets, capped };
+  };
+}
+
+// Re-scan just the open file. The city, reports and editor webview never
+// need to store source snippets or per-token offsets for the whole project.
+export function importLine(paths, from, to, text) {
+  if (!paths.has(from) || !paths.has(to) || from === to) return;
+  const positions = new Map();
+  const { deps } = sourceDependencies(from, text, positions);
+  const resolve = createImportResolver(paths);
+  const target = paths.get(to);
+  for (const spec of deps) {
+    if (!resolve({ path: from, deps: [spec] }).targets.has(target)) continue;
+    const offset = positions.get(spec);
+    if (Number.isInteger(offset) && offset >= 0 && offset < text.length)
+      return 1 + (text.slice(0, offset).match(/\r\n?|\n/g)?.length || 0);
+  }
+}
+
 export function resolveImport(paths, from, spec) {
+  const kind = moduleKind(from);
+  if (!kind) return legacyTarget(paths, from, spec);
+  const files = localTargets(
+    moduleIndex(paths),
+    paths,
+    from,
+    spec,
+    kind,
+    joined,
+  );
+  return files.length === 1 ? files[0] : undefined;
+}
+
+function legacyTarget(paths, from, spec) {
   if (/\.luau?$/i.test(from)) return luaTarget(paths, from, spec);
   if (python.test(from)) return pythonTarget(paths, from, spec);
   const parent = from.split("/").slice(0, -1);

@@ -8,7 +8,7 @@ const omitSamples = {
     builder.onLoad(
       {
         filter:
-          /[\\/]((zip|comparison|impact|review|vscode|coverage)-demo|timeline|demo|express-imports)\.json$/,
+          /[\\/]((zip|comparison|impact|review|vscode|coverage|imports)-demo|timeline|demo|express-imports)\.json$/,
       },
       ({ path }) => {
         // A single placeholder keeps the renderer ready until the first

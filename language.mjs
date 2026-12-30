@@ -69,15 +69,74 @@ export function language(path) {
   return null;
 }
 
-export function luaDeps(text) {
+// Read only static child names. A dynamic lookup, chained call or incomplete
+// expression must not silently resolve to a shorter parent path.
+const dotChild = /\s*\.\s*([A-Za-z_]\w*)/y;
+const bracketChild = /\s*\[\s*(["'])([^"'\r\n/\\]{1,180})\1\s*\]/y;
+const namedChild =
+  /\s*:\s*(WaitForChild|FindFirstChild)\s*\(\s*(["'])([^"'\r\n/\\]{1,180})\2\s*(,\s*\d+(?:\.\d+)?\s*)?\)/y;
+function literalScript(text, start) {
+  const nodes = [];
+  let offset = start;
+  while (nodes.length < 48 && offset - start < 512) {
+    dotChild.lastIndex = bracketChild.lastIndex = namedChild.lastIndex = offset;
+    const direct = dotChild.exec(text),
+      bracket = direct ? null : bracketChild.exec(text);
+    const call = direct || bracket ? null : namedChild.exec(text);
+    if (!direct && !bracket && !call) break;
+    if (call?.[4] && call[1] !== "WaitForChild") return;
+    const name = direct?.[1] ?? bracket?.[2] ?? call[3];
+    if (
+      name === "." ||
+      name === ".." ||
+      name.includes("\0") ||
+      (call && name === "Parent")
+    )
+      return;
+    nodes.push(name);
+    offset += (direct || bracket || call)[0].length;
+  }
+  if (
+    !nodes.length ||
+    offset - start > 512 ||
+    !/^\s*\)/.test(text.slice(offset, offset + 520))
+  )
+    return;
+  return {
+    offset,
+    spec:
+      "@script:script." +
+      nodes
+        .map((n) => n.replaceAll("%", "%25").replaceAll(".", "%2E"))
+        .join("."),
+  };
+}
+export function luaDeps(text, positions) {
   const deps = new Set();
-  // Skip ordinary strings, long bracket literals and comments before matching require.
+  const record = (spec, at) => {
+    if (deps.has(spec)) return;
+    deps.add(spec);
+    positions?.set(spec, at);
+  };
   const tokens =
-    /--\[(=*)\[[\s\S]*?\]\1\]|--[^\r\n]*|\[(=*)\[[\s\S]*?\]\2\]|"(?:\\.|[^"\\\r\n])*"|'(?:\\.|[^'\\\r\n])*'|\brequire\s*(?:\(\s*)?(?:"([^"\r\n]{1,512})"|'([^'\r\n]{1,512})'|(script(?:\.[A-Za-z_]\w*)+))/g;
-  for (const m of text.matchAll(tokens)) {
-    const spec = m[3] || m[4];
-    if (spec) deps.add(spec);
-    if (m[5]) deps.add("@script:" + m[5]);
+    /--\[(=*)\[[\s\S]*?(?:\]\1\]|$)|--[^\r\n]*|\[(=*)\[[\s\S]*?(?:\]\2\]|$)|"(?:\\.|[^"\\\r\n])*"|'(?:\\.|[^'\\\r\n])*'|\x60(?:\\.|[^\x60\\])*(?:\x60|$)|\brequire\s*(?:(\()\s*)?(?:"([^"\\\r\n]{1,512})"|'([^'\\\r\n]{1,512})'|(script)\b)/g;
+  for (let m; (m = tokens.exec(text)); ) {
+    if ((m[4] || m[5] || m[6]) && /[.:]/.test(text[m.index - 1] || ""))
+      continue;
+    const spec = m[4] || m[5];
+    if (spec) {
+      if (
+        !m[3] ||
+        /^\s*\)/.test(text.slice(tokens.lastIndex, tokens.lastIndex + 520))
+      )
+        record(spec, m.index);
+    } else if (m[6] && m[3]) {
+      const literal = literalScript(text, tokens.lastIndex);
+      if (literal) {
+        tokens.lastIndex = literal.offset;
+        record(literal.spec, m.index);
+      }
+    }
     if (deps.size >= 128) break;
   }
   return [...deps];
@@ -97,7 +156,7 @@ export function luaTarget(paths, from, spec) {
       if (n === "Parent") {
         if (!dir.length) return;
         dir.pop();
-      } else dir.push(n);
+      } else dir.push(n.replaceAll("%2E", ".").replaceAll("%25", "%"));
     }
     return find(dir.join("/"));
   }

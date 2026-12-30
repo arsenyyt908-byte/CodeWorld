@@ -2,11 +2,19 @@
 
 **Explore a codebase as a 3D city.** Every file becomes a tower. Top-level folders form districts. Fly between them, inspect a file or compare the skyline across commits.
 
-**[Launch the demo](https://arsenyyt908-byte.github.io/CodeWorld/)** · **[VS Code 2.7.0 extension](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.7.0/CodeWorld-2.7.0.vsix)** · [Download the standalone HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html) · [Language catalog](LANGUAGES.md) · [Release notes](CHANGELOG.md) · [Русский](README.ru.md)
+**[Launch the demo](https://arsenyyt908-byte.github.io/CodeWorld/)** · **[VS Code 2.8.0 extension](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.8.0/CodeWorld-2.8.0.vsix)** · [Download the standalone HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html) · [Language catalog](LANGUAGES.md) · [Release notes](CHANGELOG.md) · [Русский](README.ru.md)
 
 [Watch the 35-second walkthrough](https://youtu.be/50AgW774-EE) · [VS Code in 29 seconds](https://youtube.com/shorts/DXFt10dlDAg) · [Offline Git reports](cli/README.md)
 
 [![CodeWorld grows from 13 to 112 files over 21 Git snapshots. Open the interactive timeline.](docs/history.webp)](https://arsenyyt908-byte.github.io/CodeWorld/history.html)
+
+## Which line connects two files?
+
+[**Luau**](https://arsenyyt908-byte.github.io/CodeWorld/#imports=luau) · [Lua](https://arsenyyt908-byte.github.io/CodeWorld/#imports=lua) · [C++](https://arsenyyt908-byte.github.io/CodeWorld/#imports=cpp) · [Go](https://arsenyyt908-byte.github.io/CodeWorld/#imports=go) · [Rust](https://arsenyyt908-byte.github.io/CodeWorld/#imports=rust) · [C#](https://arsenyyt908-byte.github.io/CodeWorld/#imports=csharp) · [GDScript](https://arsenyyt908-byte.github.io/CodeWorld/#imports=godot) · [All 21 examples](IMPORTS.md)
+
+Open the Luau example and press **View source**. The highlighted line loads `Hud`. Close the reader, choose step 2 and open the source again to see how the script reaches `Score Counter.luau`. Follow the next step to find the palette behind the score.
+
+Choose **Languages → Trace imports** to switch examples. For your own project, open a folder or ZIP, select a tower and choose **Trace imports**. **Open in VS Code** selects the matching line in the editor. The examples also work in the [offline HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html).
 
 ## How can a line run and still hide a missing test?
 
@@ -24,9 +32,9 @@ The CodeWorld 2.6 module tests ran 2,289 of 2,427 measured lines. They reached l
 
 The last snapshot in this demo has 112 files. One changed without gaining or losing a byte. Open **Changes → Same size** and select `package-lock.json`. Click a bar in the file’s size chart to jump to an earlier commit. A gap means the file was absent. **Snapshots** opens the printable table.
 
-**In VS Code**, install the [2.7.0 extension](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.7.0/CodeWorld-2.7.0.vsix) and run **CodeWorld: Git Time Machine** in a trusted local repository. Pick a tower and choose **Open snapshot** to read its committed contents. You can also focus a folder in the city and press **Time Machine** to replay just that folder.
+**In VS Code**, install the [2.8.0 extension](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.8.0/CodeWorld-2.8.0.vsix) and run **CodeWorld: Git Time Machine** in a trusted local repository. Pick a tower and choose **Open snapshot** to read its committed contents. You can also focus a folder in the city and press **Time Machine** to replay just that folder.
 
-**From a terminal**, download the [standalone CLI](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.7.0/CodeWorld-CLI.cjs) and run this inside your project with Git and Node.js 22 or newer.
+**From a terminal**, download the [standalone CLI](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.8.0/CodeWorld-CLI.cjs) and run this inside your project with Git and Node.js 22 or newer.
 
 ```sh
 node CodeWorld-CLI.cjs --timeline --steps 20 -o history.html
@@ -42,11 +50,11 @@ Open the one-file report in a browser. The history comes from local commits. You
 
 The diff between CodeWorld 2.3 and 2.4 lists 30 changed files. Another 20 unchanged files import something that changed. The example traces `review.test.mjs → review.mjs → data.mjs`. Only the last file changed.
 
-1. Compare two ZIPs in the browser or two local commits in [CodeWorld for VS Code](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.7.0/CodeWorld-2.7.0.vsix). Choose **Check impact**.
+1. Compare two ZIPs in the browser or two local commits in [CodeWorld for VS Code](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.8.0/CodeWorld-2.8.0.vsix). Choose **Check impact**.
 2. Pick one changed file or leave all changes selected. Choose **Base only** for old imports, **Head only** for the new snapshot or **Both snapshots** to check both independently.
 3. Filter by path, direct or indirect imports, or test names. Select a result to see a shortest path. **← Impact list** keeps your filters. **Copy checklist** copies matching file names and distances as Markdown, up to 200 rows or 64,000 characters.
 
-Scanning is local and starts when requested. Each unchanged file appears once, with the shortest match and preference for the head when distances tie. The scanner checks static imports in JS, TS, Python, C/C++, Lua and Luau. Test labels come from file and directory names. Use the list to decide what to review. It cannot predict test failures or detect every runtime dependency. The extra scan accepts up to 64 MiB of eligible scripts and 3,500 distinct paths. Regular public GitHub comparisons contain metadata only. The offline example includes a precomputed graph.
+Scanning is local and starts when requested. Each unchanged file appears once, with the shortest match and preference for the head when distances tie. The [scanner](IMPORTS.md) checks static imports and resolves each version separately, including package names that changed between commits. Test labels come from file and directory names. Use the list to decide what to review. It cannot predict test failures or detect every runtime dependency. The extra scan accepts up to 64 MiB of eligible scripts and 3,500 distinct paths. Regular public GitHub comparisons contain metadata only. The offline example includes a precomputed graph.
 
 ## Compare two ZIPs without extracting them
 
@@ -82,7 +90,7 @@ Seven files in this Express snapshot import `lib/utils.js` directly. Another 114
 
 In VS Code, right-click a saved file in the editor or Explorer and choose **CodeWorld: Trace Imports**. You can open any step beside the map. Saving a file refreshes the route.
 
-Tracing uses static matches between visible files on the current page. The Express demo includes a frozen import map. A normal GitHub tree contains only metadata. To trace your own repository, open its local folder or ZIP. [Supported syntax and limits](vscode/README.md#trace-imports)
+Tracing uses static matches between visible files on the current page. The Express demo includes a frozen import map. A normal GitHub tree contains only metadata. To trace your own repository, open its local folder or ZIP. [Supported syntax and limits](IMPORTS.md)
 
 ## Find one file in VS Code’s 8,299
 
@@ -128,7 +136,7 @@ Open **Compare** in the browser, enter a public GitHub repository and pick two b
 
 Compare checks Git object IDs and modes, so it catches equal-size edits. It compares two snapshots directly. A rename appears as one removal and one addition. Incomplete trees and pairs with more than 3,500 distinct file paths are rejected. The browser reads GitHub metadata and links to the source at each revision.
 
-**[Download the 2.7.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.7.0/CodeWorld-2.7.0.vsix)** to compare commits in a local repository. Select a modified tower and choose **Open diff in VS Code**. Both snapshots are read-only and your working tree stays untouched.
+**[Download the 2.8.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.8.0/CodeWorld-2.8.0.vsix)** to compare commits in a local repository. Select a modified tower and choose **Open diff in VS Code**. Both snapshots are read-only and your working tree stays untouched.
 
 ## CodeWorld in VS Code
 
@@ -147,7 +155,7 @@ Turn on **Git heat** to see which files changed most often over the last 50 loca
 code --install-extension arsenyyt908-byte.codeworld-city
 ```
 
-For manual installation, [download the 2.7.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.7.0/CodeWorld-2.7.0.vsix), press **F1** and run **Extensions: Install from VSIX…**.
+For manual installation, [download the 2.8.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.8.0/CodeWorld-2.8.0.vsix), press **F1** and run **Extensions: Install from VSIX…**.
 
 </details>
 
@@ -206,13 +214,13 @@ Select a speed and choose **Export MP4** for a silent video. On supported browse
 |---|---|---|
 | Input | Choose a local folder or ZIP | Paste a repository URL or `owner/repo` |
 | Tower height | Line count | File size in bytes |
-| Extra detail | Import paths for JS, TS, Python, C/C++, Lua and Luau | Recent revisions and Live mode |
+| Extra detail | [Import paths and source lines](IMPORTS.md) | Recent revisions and Live mode |
 | Network | Works offline, files stay on your device | Requests metadata directly from GitHub |
 
 ## Controls and features
 
 * **Languages** shows file counts, filters the city by language and searches the offline catalog by name or extension. Choose All to restore the city. The catalog has 863 language and format entries, including 585 classified as programming languages. Filename and suffix matching is approximate. Shared extensions may use a default or combined label. See [full list](LANGUAGES.md).
-* **Open folder** or **Open ZIP** reads supported text files on your computer. No local file contents are uploaded. Height represents line count. Gold arcs connect local modules. The scanner recognizes common JS/TS imports, Python packages, quoted C/C++ includes and Lua/Luau require patterns. Aliases, computed imports and some syntax are missed.
+* **Open folder** or **Open ZIP** reads supported text files on your computer. No local file contents are uploaded. Height represents line count. Gold arcs connect local modules. The [import guide](IMPORTS.md) covers patterns in 21 languages and formats. Computed imports, custom aliases and build settings can change the result.
 * **Build city** accepts owner/repo or a public GitHub repository URL. GitHub mode uses the tree API and height represents byte size. Colors represent file types. Each top-level directory gets a district.
 * **History** loads up to 20 recent commits. Choose a revision to rebuild the city. **Live** checks the default branch every two minutes while the tab is visible. Public API rate limits apply.
 * Drag to orbit, wheel to zoom, click to inspect. **Fly** captures the pointer. Escape returns to orbit.
@@ -220,7 +228,7 @@ Select a speed and choose **Export MP4** for a silent video. On supported browse
 
 ## Scope
 
-One page displays up to 3,500 files and 430 import arcs. Search covers all detected connections on that page even when only 430 arcs fit. The local scanner examines at most 128 distinct relative specifiers per supported script. Use Cancel to stop indexing or a pending GitHub request. Local mode skips files of 500,000 bytes or more and common dependency and output directories. GitHub trees may be truncated. The offline [Express snapshot](https://github.com/expressjs/express/tree/43fca52d28a422c8be48fd489cbd4f2d6152bab6) contains paths, sizes and 154 local import links. Source links in the timeline follow the selected snapshot. To reproduce the graph, run `node scripts/express-imports.mjs /path/to/express` with a local Express clone containing the pinned commit.
+One page displays up to 3,500 files and 430 import arcs. Search covers all detected connections on that page even when only 430 arcs fit. The local scanner examines up to 128 distinct import requests and 128 targets per supported file. Use Cancel to stop indexing or a pending GitHub request. Local mode skips files of 500,000 bytes or more and common dependency and output directories. GitHub trees may be truncated. The offline [Express snapshot](https://github.com/expressjs/express/tree/43fca52d28a422c8be48fd489cbd4f2d6152bab6) contains paths, sizes and 154 local import links. Source links in the timeline follow the selected snapshot. To reproduce the graph, run `node scripts/express-imports.mjs /path/to/express` with a local Express clone containing the pinned commit.
 
 ## Development
 
@@ -230,7 +238,7 @@ Use Node.js 22. Run `npm ci` followed by `npm run build`. Open `dist/index.html`
 
 `npm test` builds the app, runs the Node data tests and exercises desktop Chrome using controlled network responses. The default suite needs no live API access. Use `npm run test:online` to check Express and its history against GitHub. Set the environment variable `BROWSER_CHANNEL=msedge` to run the same tests in Edge. Both browser suites require the selected browser to be installed. Run `node test.cjs --preview` after a build to refresh the screenshot.
 
-Use `npm run test:cli` to test the self-contained report generator. Run `node comparison.test.cjs --online`, `node review.test.cjs --online` and `node folders.test.cjs --online` after a build for live GitHub comparisons, PR and folder checks. [Rebuild the VS Code snapshot](scripts/vscode-demo.cjs) from its public file tree. The browser and the extension share the snapshot comparison logic in `comparison.mjs`. Navigation lives in `flight.mjs`, the comparison controls in `revisions-ui.mjs`, and the local Git adapter in `vscode/git.js`.
+Use `npm run test:cli` to test the self-contained report generator. Run `node comparison.test.cjs --online`, `node review.test.cjs --online` and `node folders.test.cjs --online` after a build for live GitHub comparisons, PR and folder checks. [Rebuild the VS Code snapshot](https://github.com/arsenyyt908-byte/CodeWorld/blob/v2.8.0/scripts/vscode-demo.cjs) from its public file tree. The browser and the extension share the snapshot comparison logic in `comparison.mjs`. Navigation lives in `flight.mjs`, the comparison controls in `revisions-ui.mjs`, and the local Git adapter in `vscode/git.js`.
 
 Contributions welcome, particularly language-aware dependency parsers, accessible navigation and file-level CI annotations. Include a test fixture or a screenshot for visual changes.
 

@@ -47,6 +47,7 @@ import demo from "./demo.json";
 import expressImports from "./express-imports.json";
 import { importGraph } from "./trace.mjs";
 import { setupTrace } from "./trace-ui.mjs";
+import { setupImportExamples } from "./import-examples.mjs";
 import { highlight, overviewArcs } from "./trace-view.mjs";
 import { traceCard } from "./trace-card.mjs";
 const demoEdges = new Map(expressImports.links);
@@ -468,8 +469,11 @@ function build() {
     : activeCity.profile
       ? "PROFILE CITY  /  PUBLIC REPOS"
       : local
-        ? (activeCity.index?.archive ? "LOCAL ZIP" : "LOCAL") +
-          "  /  LINES OF CODE"
+        ? (activeCity.importExample
+            ? "IMPORT EXAMPLE"
+            : activeCity.index?.archive
+              ? "LOCAL ZIP"
+              : "LOCAL") + "  /  LINES OF CODE"
         : (sample
             ? "DEMO  /  COMMIT "
             : ref === "HEAD"
@@ -718,7 +722,8 @@ function load(city, initialMovie) {
   if ($("#catalog").open) $("#catalog").close();
   if ($("#cardDialog").open) $("#cardDialog").close();
   $("#card").hidden = !!city.local;
-  $("#share").hidden = !!city.local && !city.coverageExample;
+  $("#share").hidden =
+    !!city.local && !city.coverageExample && !city.importExample;
   $("#copyurl").hidden = true;
   if (city.local || city.demo) $("#url").value = "";
   else if (city.sampleTag) $("#url").value = city.name;
@@ -1563,6 +1568,15 @@ function listLanguages() {
     label.title = type;
     suffix.textContent = [...extensions, ...names].join(", ");
     row.append(label, suffix);
+    const id = importExamples?.lookup.get(name);
+    if (id) {
+      const open = document.createElement("button");
+      open.className = "tryImport";
+      open.textContent = "Trace →";
+      open.setAttribute("aria-label", "Try " + name + " imports");
+      open.onclick = () => importExamples.open(id);
+      label.append(open);
+    }
     return row;
   });
   $("#list").replaceChildren(...rows);
@@ -2379,6 +2393,7 @@ function frameTrace(instant) {
 
 const trace = setupTrace({
   editor,
+  viewSource,
   inspect: selectTower,
   draw(tree, path, chosen) {
     stopTour();
@@ -2680,9 +2695,22 @@ $("#cardCopy").onclick = async () => {
     $("#cardStatus").textContent = "Selected for manual copy.";
   }
 };
+const importExamples =
+  !editor && !reportNode
+    ? setupImportExamples({
+        run,
+        load,
+        openRoute: trace.open,
+      })
+    : null;
 function cityURL() {
   const url = new URL("https://arsenyyt908-byte.github.io/CodeWorld/");
   const params = new URLSearchParams();
+  if (activeCity.importExample) {
+    importExamples.link(params, activeCity.importExample, trace.state);
+    url.hash = params.toString();
+    return url;
+  }
   if (activeCity.coverageExample) {
     coverage.serialize(params, selectedFile);
     url.hash = params.toString();
@@ -2730,7 +2758,11 @@ function cityURL() {
   return url;
 }
 share.onclick = async () => {
-  if ((local && !activeCity.coverageExample) || movie) return;
+  if (
+    (local && !activeCity.coverageExample && !activeCity.importExample) ||
+    movie
+  )
+    return;
   const url = cityURL();
   copyUrl.hidden = true;
   const current = activeCity;
@@ -2750,6 +2782,11 @@ share.onclick = async () => {
 function openLink() {
   if (editor || reportNode) return;
   const params = new URLSearchParams(location.hash.slice(1));
+  if (
+    params.has("imports") &&
+    importExamples.open(params.get("imports"), params)
+  )
+    return;
   if (params.get("coverage") === "codeworld") {
     coverage.example(params);
     return;

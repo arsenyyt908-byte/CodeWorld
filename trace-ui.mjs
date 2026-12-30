@@ -19,7 +19,14 @@ function fileLabel(path) {
   return name;
 }
 
-export function setupTrace({ editor, draw, leave, inspect, focus }) {
+export function setupTrace({
+  editor,
+  viewSource,
+  draw,
+  leave,
+  inspect,
+  focus,
+}) {
   const panel = $("#tracePanel"),
     list = $("#traceRows"),
     input = $("#traceFind"),
@@ -63,6 +70,8 @@ export function setupTrace({ editor, draw, leave, inspect, focus }) {
     $("#backImpact").hidden = !side;
     graph = next;
     city = project;
+    $("#traceLanguage").hidden = !city.importExample;
+    if (city.importExample) $("#traceLanguage").value = city.importExample;
     $("#traceOpen").hidden = !!side || !graph || (!graph.edges && !city.local);
   }
 
@@ -102,7 +111,13 @@ export function setupTrace({ editor, draw, leave, inspect, focus }) {
       : end && end !== walk.start
         ? walk.route(end)
         : [];
-    chosen = path.length ? (cyclic ? path[1] : end) : walk.start;
+    chosen = path.length
+      ? cyclic
+        ? path[1]
+        : city.importExample
+          ? path[0]
+          : end
+      : walk.start;
     render();
     draw(walk, path, chosen);
   }
@@ -116,14 +131,15 @@ export function setupTrace({ editor, draw, leave, inspect, focus }) {
 
   function render() {
     const route = path.length > 0 && !picking;
-    $("#traceProject").textContent =
-      city.name +
-      "  /  " +
-      (snapshot
-        ? "IMPACT · " + snapshot.toUpperCase()
-        : city.demo
-          ? "EXPRESS DEMO"
-          : "LOCAL");
+    $("#traceProject").textContent = city.importExample
+      ? city.name
+      : city.name +
+        "  /  " +
+        (snapshot
+          ? "IMPACT · " + snapshot.toUpperCase()
+          : city.demo
+            ? "EXPRESS DEMO"
+            : "LOCAL");
     $("#traceHeadline").textContent = route
       ? (cyclic ? "Import cycle" : "Shortest path") +
         " · " +
@@ -166,13 +182,22 @@ export function setupTrace({ editor, draw, leave, inspect, focus }) {
       !walk.parents.has(example);
     panel.classList.toggle("withPath", route);
     $("#traceFocus").hidden = !route;
-    $("#traceEdit").hidden = !editor;
-    $("#traceEdit").textContent = snapshot
-      ? "Open in comparison"
-      : "Open in VS Code";
+    $("#traceEdit").hidden =
+      !editor && !(viewSource && city.local && city.index && !snapshot);
+    $("#traceEdit").textContent = !editor
+      ? "View source"
+      : snapshot
+        ? "Open in comparison"
+        : "Open in VS Code";
     input.hidden = route;
     input.placeholder = picking ? "Choose a starting file…" : "Filter by path…";
     const tips = ["Visible files only", "static imports"];
+    if (
+      [...graph.nodes.values()].some(
+        (node) => node.imports.length && /\.go$/i.test(node.file.path),
+      )
+    )
+      tips.push("Go links represent packages");
     if (graph.capped) tips.push(count(graph.capped, "file") + " at scan limit");
     if ((route ? path.length - 1 : walk.results.length) > MAX_LINKS)
       tips.push(number(MAX_LINKS) + " arcs shown");
@@ -225,7 +250,7 @@ export function setupTrace({ editor, draw, leave, inspect, focus }) {
       p.textContent = input.value.trim()
         ? "No matches. Try a shorter path."
         : !graph.edges
-          ? "No local imports found on this page. Try a wider folder or clear the language filter. Supported patterns include JS, TS, Python, C/C++, Lua and Luau."
+          ? "No local imports found on this page. Try a wider folder or clear the language filter. Only static links to visible files are shown."
           : "No paths found in this direction. Switch direction or select another file. Static scans can miss imports.";
       list.append(p);
     }
@@ -352,8 +377,19 @@ export function setupTrace({ editor, draw, leave, inspect, focus }) {
   $("#traceExit").onclick = () => close();
   $("#traceInspect").onclick = () => close(chosen);
   $("#traceStart").onclick = () => open(chosen);
-  $("#traceEdit").onclick = () =>
-    editor?.postMessage({ type: snapshot ? "snapshot" : "open", path: chosen });
+  $("#traceEdit").onclick = () => {
+    const step = path.indexOf(chosen);
+    const next =
+      step >= 0 && !picking && !snapshot ? path[step + 1] : undefined;
+    if (editor)
+      editor.postMessage({
+        type: snapshot ? "snapshot" : "open",
+        path: chosen,
+        ...(next ? { importTarget: next } : {}),
+      });
+    else if (city.local && city.index && !snapshot && graph.nodes.has(chosen))
+      viewSource?.(city, chosen, next);
+  };
   back.onclick = escape;
   $("#traceCopy").onclick = async () => {
     const value = path.join("\n  → "),

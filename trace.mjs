@@ -1,10 +1,11 @@
-import { resolveImport, SPEC_LIMIT } from "./imports.mjs";
+import { createImportResolver } from "./imports.mjs";
 import { byPath } from "./scope.mjs";
 
 // Resolve against the whole loaded page, then apply the display filter.
 // Otherwise hiding a .js file could invent an edge to an identically named .ts.
 export function importGraph(files, visible = files, snapshot) {
   const paths = new Map(files.map((f) => [f.path, f]));
+  const resolve = createImportResolver(paths);
   const nodes = new Map(
     visible.map((f) => [f.path, { file: f, imports: [], users: [] }]),
   );
@@ -12,11 +13,13 @@ export function importGraph(files, visible = files, snapshot) {
     capped = 0,
     busiest;
   for (const [path, node] of nodes) {
-    const deps = node.file.deps || [];
-    if (deps.length >= SPEC_LIMIT) capped++;
-    const targets = snapshot
-      ? snapshot.get(path) || []
-      : deps.map((spec) => resolveImport(paths, path, spec)?.path);
+    let targets;
+    if (snapshot) targets = snapshot.get(path) || [];
+    else {
+      const result = resolve(node.file);
+      if (result.capped) capped++;
+      targets = Array.from(result.targets, (f) => f.path);
+    }
     const seen = new Set();
     for (const target of targets) {
       const other = nodes.get(target);
