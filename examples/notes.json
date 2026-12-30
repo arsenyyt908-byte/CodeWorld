@@ -1,0 +1,86 @@
+{
+  "luau": [
+    "A launch script loads the HUD. Follow three require calls to the star that appears beside the score.",
+    "Стартовый скрипт загружает интерфейс. Проследи три вызова require до звезды рядом со счётом."
+  ],
+  "lua": [
+    "A dotted name leads to a folder. Follow terrain.tile to see which init.lua returns the tile description.",
+    "Имя с точкой указывает на папку. Проследи путь terrain.tile до файла init.lua, который возвращает описание плитки."
+  ],
+  "go": [
+    "The grid import points to a package. Two files belong to it, but only grid.go imports the palette on this route.",
+    "Импорт grid указывает на пакет. В нём два основных файла, но только grid.go подключает палитру на этом пути."
+  ],
+  "rust": [
+    "Start at lib.rs. The terrain module leads to mod.rs, which declares tile in its own file.",
+    "Начни с lib.rs. Модуль terrain ведёт к mod.rs, где объявлен модуль tile из отдельного файла."
+  ],
+  "csharp": [
+    "Preview uses the name Tiles for Grid. Follow the alias and then a static import to the Amber constant.",
+    "В Preview класс Grid получил псевдоним Tiles. Пройди по нему и по статическому импорту до константы Amber."
+  ],
+  "java": [
+    "Preview imports the Grid class. Grid imports a single static field from Palette and uses it by name.",
+    "Preview подключает класс Grid. Тот импортирует одно статическое поле из Palette и обращается к нему по имени."
+  ],
+  "kotlin": [
+    "Preview calls Grid by its alias Board. Follow the next import from a Kotlin object into a Java class.",
+    "В Preview объект Grid получил псевдоним Board. Следующий импорт ведёт из объекта Kotlin в класс Java."
+  ],
+  "zig": [
+    "Both files call @import. The first path descends into map and the next goes back up to the palette.",
+    "Оба файла вызывают @import. Первый путь ведёт в папку map, второй поднимается на уровень выше к палитре."
+  ],
+  "godot": [
+    "The scene preloads a script that inherits a palette. Both res:// paths start at the project root.",
+    "Сцена заранее загружает скрипт, который наследует палитру. Оба пути res:// начинаются в корне проекта."
+  ],
+  "dart": [
+    "The entry point uses grid.amber. The grid library re-exports just this name from the palette.",
+    "Точка входа использует grid.amber. Библиотека grid повторно экспортирует из палитры только это имя."
+  ],
+  "ruby": [
+    "Both require_relative calls omit the .rb extension. Each path starts beside the file that makes the call.",
+    "В обоих вызовах require_relative опущено расширение .rb. Каждый путь отсчитывается от папки вызывающего файла."
+  ],
+  "php": [
+    "Each file builds a path from its own __DIR__. Follow the first path out of public and into lib.",
+    "Каждый файл строит путь от своего __DIR__. Первый путь ведёт из папки public в lib."
+  ],
+  "html": [
+    "The page loads a stylesheet and a script. Follow the stylesheet to find the color of the heading.",
+    "Страница подключает стили и скрипт. Проследи путь через таблицу стилей до цвета заголовка."
+  ],
+  "css": [
+    "The first import has a screen condition. Follow the next URL to see where the custom property gets its value.",
+    "Первый импорт содержит условие screen. Перейди по следующему URL к значению переменной цвета."
+  ],
+  "scss": [
+    "The path omits the underscore in _grid.scss. That file forwards a color variable to the main stylesheet.",
+    "В пути опущено подчёркивание из _grid.scss. Этот файл передаёт переменную цвета в основную таблицу стилей."
+  ],
+  "sass": [
+    "Follow grid.$amber through @use and @forward. The indented syntax keeps the same route as the SCSS example.",
+    "Проследи путь grid.$amber через @use и @forward. В синтаксисе с отступами он такой же, как в примере SCSS."
+  ],
+  "js": [
+    "The entry file asks for a label. A second named import supplies the color returned by that function.",
+    "Начальный файл запрашивает функцию label. Второй именованный импорт даёт цвет, который она возвращает."
+  ],
+  "ts": [
+    "The import ends in .js, but the project contains a .ts source. Follow the matching filenames to the typed color value.",
+    "В импорте указано .js, а в проекте лежит исходник .ts. По совпадающим именам можно дойти до цвета с указанным типом."
+  ],
+  "python": [
+    "The first import names the terrain package. The leading dot in the next import keeps the lookup in that package.",
+    "Первый импорт указывает на пакет terrain. Точка в начале следующего импорта оставляет поиск внутри этого пакета."
+  ],
+  "c": [
+    "The first quoted include enters terrain. The header then includes a neighboring file that defines TILE_SIZE.",
+    "Первый путь в кавычках ведёт в папку terrain. Заголовок подключает соседний файл, где задан TILE_SIZE."
+  ],
+  "cpp": [
+    "The size function reads a constant from a second header. Trace both quoted includes to its definition.",
+    "Функция size читает константу из второго заголовка. Два пути в директивах include ведут к её определению."
+  ]
+}

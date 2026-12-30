@@ -50,7 +50,7 @@ import demo from "./demo.json";
 import expressImports from "./express-imports.json";
 import { importGraph } from "./trace.mjs";
 import { setupTrace } from "./trace-ui.mjs";
-import { setupImportExamples } from "./import-examples.mjs";
+import { setupImportExamples, showExampleGuide } from "./import-examples.mjs";
 import { highlight, overviewArcs } from "./trace-view.mjs";
 import { traceCard } from "./trace-card.mjs";
 const demoEdges = new Map(expressImports.links);
@@ -90,6 +90,11 @@ try {
     preserveDrawingBuffer: true,
   });
 } catch (error) {
+  if (!editor && !reportNode)
+    showExampleGuide(
+      $("#fallbackGuide"),
+      new URLSearchParams(location.hash.slice(1)).get("imports"),
+    );
   $("#fallback").hidden = false;
   throw error;
 }
@@ -774,6 +779,8 @@ function load(city, initialMovie) {
           ? "Type " + f.group
           : language(f.path) || "Other files";
   source = city.files;
+  if (!editor && !reportNode)
+    showExampleGuide($("#sourceGuide"), city.importExample);
   $("#languages").textContent = "Languages";
   ref = city.ref || "HEAD";
   local = !!city.local;

@@ -17,6 +17,18 @@ export async function exampleProject(example, signal) {
   return project;
 }
 
+// Forward only a known public example. Never copy paths or repository
+// parameters from the current view into the guide URL.
+export function showExampleGuide(anchor, id) {
+  const name = /^ru(-|$)/i.test(navigator.language)
+    ? "examples.ru.html"
+    : "examples.html";
+  const url = new URL(name, "https://arsenyyt908-byte.github.io/CodeWorld/");
+  if (examples?.some((ex) => ex.id === id)) url.hash = id;
+  anchor.href = url.href;
+  anchor.hidden = false;
+}
+
 const $ = (id) => document.getElementById(id);
 export function setupImportExamples({ run, load, openRoute }) {
   const catalog = $("importLanguage"),

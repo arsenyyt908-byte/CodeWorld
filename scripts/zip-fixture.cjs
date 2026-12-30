@@ -1,4 +1,4 @@
-// Standard little-endian ZIP32 fixtures for Node and Playwright, entirely in memory.
+// In-memory ZIP32 writer shared by the example downloads and test fixtures.
 const { crc32, deflateRawSync } = require("node:zlib");
 
 module.exports = function zip(entries, comment = "") {
@@ -18,6 +18,7 @@ module.exports = function zip(entries, comment = "") {
     local.writeUInt16LE(20, 4);
     local.writeUInt16LE(flags, 6);
     local.writeUInt16LE(method, 8);
+    local.writeUInt16LE(33, 12); // Stable DOS date, 1980-01-01.
     local.writeUInt16LE(name.length, 26);
     central.writeUInt32LE(0x02014b50);
     central.writeUInt16LE(0x314, 4);

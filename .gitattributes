@@ -7,6 +7,8 @@ docs/review.html linguist-generated -whitespace
 docs/history.html linguist-generated -whitespace
 docs/coverage.html linguist-generated -whitespace
 docs/city.html linguist-generated -whitespace
+docs/examples.html linguist-generated -whitespace
+docs/examples.ru.html linguist-generated -whitespace
 coverage-demo.json linguist-generated
 vscode-demo.json linguist-generated
 zip-demo.json linguist-generated

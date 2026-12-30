@@ -4,7 +4,7 @@
 
 **[Launch the demo](https://arsenyyt908-byte.github.io/CodeWorld/)** · **[VS Code 2.9.0 extension](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.9.0/CodeWorld-2.9.0.vsix)** · [Download the standalone HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html) · [Language catalog](LANGUAGES.md) · [Release notes](CHANGELOG.md) · [Русский](README.ru.md)
 
-[Watch the 35-second walkthrough](https://youtu.be/50AgW774-EE) · [VS Code in 29 seconds](https://youtube.com/shorts/DXFt10dlDAg) · [Offline Git reports](cli/README.md)
+[**Explore 21 import examples**](https://arsenyyt908-byte.github.io/CodeWorld/examples.html) · [Watch the 35-second walkthrough](https://youtu.be/50AgW774-EE) · [VS Code in 29 seconds](https://youtube.com/shorts/DXFt10dlDAg) · [Offline Git reports](cli/README.md)
 
 [![Save a three-hop import route as an offline city, hide filenames and open the exported table.](docs/portable.webp)](https://arsenyyt908-byte.github.io/CodeWorld/city.html)
 
@@ -23,6 +23,8 @@ The browser saves only the visible files. Both options exclude source text. **Hi
 In VS Code, run **CodeWorld: Save Offline City** on a trusted folder. From the terminal, run `node CodeWorld-CLI.cjs --city ./my-project -o team.html`. Neither export requires Git. [More options and privacy details](cli/README.md#save-an-offline-city)
 
 ## Which line connects two files?
+
+[Open the Luau source](https://arsenyyt908-byte.github.io/CodeWorld/examples.html#luau-2). Why does `require(script["Score Counter"])` land in a file with a space in its name? Follow the highlighted line to that file, then to the palette. Use **Copy link** to share a step, or **Download ZIP** to edit the project locally. The [21 examples](https://arsenyyt908-byte.github.io/CodeWorld/examples.html) work without WebGL. **Open in 3D** shows the route in CodeWorld.
 
 [**Luau**](https://arsenyyt908-byte.github.io/CodeWorld/#imports=luau) · [Lua](https://arsenyyt908-byte.github.io/CodeWorld/#imports=lua) · [C++](https://arsenyyt908-byte.github.io/CodeWorld/#imports=cpp) · [Go](https://arsenyyt908-byte.github.io/CodeWorld/#imports=go) · [Rust](https://arsenyyt908-byte.github.io/CodeWorld/#imports=rust) · [C#](https://arsenyyt908-byte.github.io/CodeWorld/#imports=csharp) · [GDScript](https://arsenyyt908-byte.github.io/CodeWorld/#imports=godot) · [All 21 examples](IMPORTS.md)
 
@@ -250,7 +252,7 @@ One page displays up to 3,500 files and 430 import arcs. Search covers all detec
 
 Build and test the extension with `npm ci` and `npm run test:extension`. To package, run `npx @vscode/vsce package --no-dependencies` inside `dist/vscode`.
 
-Use Node.js 22. Run `npm ci` followed by `npm run build`. Open `dist/index.html` directly or serve the dist folder with a static web server. Run `npm run pages` to refresh the standalone copy in docs.
+Use Node.js 22. Run `npm ci` followed by `npm run build`. Open `dist/index.html` directly or serve the dist folder with a static web server. Run `npm run pages` to refresh the standalone copy and the English and Russian import guides in docs. To rebuild only the guides, use `npm run examples`. Run `npm run test:examples` to verify the generated pages, code, downloads and navigation.
 
 `npm test` builds the app, runs the Node data tests and exercises desktop Chrome using controlled network responses. The default suite needs no live API access. Use `npm run test:online` to check Express and its history against GitHub. Set the environment variable `BROWSER_CHANNEL=msedge` to run the same tests in Edge. Both browser suites require the selected browser to be installed. Run `node test.cjs --preview` after a build to refresh the screenshot.
 

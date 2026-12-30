@@ -4,7 +4,7 @@
 
 **[Открыть демо](https://arsenyyt908-byte.github.io/CodeWorld/)** · **[Скачать VSIX 2.9.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.9.0/CodeWorld-2.9.0.vsix)** · [Скачать HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html) · [Каталог языков](LANGUAGES.md) · [English](README.md)
 
-[Обзор за 35 секунд](https://youtu.be/50AgW774-EE) · [Расширение для VS Code за 29 секунд](https://youtube.com/shorts/DXFt10dlDAg) · [Утилита для Git](cli/README.md)
+[**Разобрать импорты на 21 примере**](https://arsenyyt908-byte.github.io/CodeWorld/examples.ru.html) · [Обзор за 35 секунд](https://youtu.be/50AgW774-EE) · [Расширение для VS Code за 29 секунд](https://youtube.com/shorts/DXFt10dlDAg) · [Утилита для Git](cli/README.md)
 
 [![Маршрут из четырёх файлов сохраняется в HTML со скрытыми именами. Внутри остаются город, поиск и таблица.](docs/portable.webp)](https://arsenyyt908-byte.github.io/CodeWorld/city.html)
 
@@ -23,6 +23,8 @@
 В VS Code запусти **CodeWorld: Save Offline City** в доверенной папке. Для терминала есть команда `node CodeWorld-CLI.cjs --city ./my-project -o team.html`. В обоих случаях можно обойтись без Git. [Параметры экспорта](cli/README.md#save-an-offline-city)
 
 ## Какая строка связывает два файла?
+
+[Открой второй шаг на Luau](https://arsenyyt908-byte.github.io/CodeWorld/examples.ru.html#luau-2). Куда ведёт `require(script["Score Counter"])`? По выделенной строке перейди к счётчику, а оттуда к палитре. Кнопка **Скопировать ссылку** сохранит адрес шага, а **Скачать ZIP** даст исходники примера. Для [разбора кода](https://arsenyyt908-byte.github.io/CodeWorld/examples.ru.html) WebGL не нужен. Чтобы увидеть весь маршрут в CodeWorld, нажми **Открыть в 3D**.
 
 [**Luau**](https://arsenyyt908-byte.github.io/CodeWorld/#imports=luau) · [Lua](https://arsenyyt908-byte.github.io/CodeWorld/#imports=lua) · [C++](https://arsenyyt908-byte.github.io/CodeWorld/#imports=cpp) · [Go](https://arsenyyt908-byte.github.io/CodeWorld/#imports=go) · [Rust](https://arsenyyt908-byte.github.io/CodeWorld/#imports=rust) · [C#](https://arsenyyt908-byte.github.io/CodeWorld/#imports=csharp) · [GDScript](https://arsenyyt908-byte.github.io/CodeWorld/#imports=godot) · [Все 21 пример](IMPORTS.md)
 
