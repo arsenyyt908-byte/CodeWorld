@@ -2,11 +2,25 @@
 
 **Посмотри на код своего проекта с высоты.** Каждый файл становится башней, а каталоги верхнего уровня образуют районы. Цвет показывает тип файла.
 
-**[Открыть демо](https://arsenyyt908-byte.github.io/CodeWorld/)** · **[Скачать VSIX 2.8.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.8.0/CodeWorld-2.8.0.vsix)** · [Скачать HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html) · [Каталог языков](LANGUAGES.md) · [English](README.md)
+**[Открыть демо](https://arsenyyt908-byte.github.io/CodeWorld/)** · **[Скачать VSIX 2.9.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.9.0/CodeWorld-2.9.0.vsix)** · [Скачать HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html) · [Каталог языков](LANGUAGES.md) · [English](README.md)
 
 [Обзор за 35 секунд](https://youtu.be/50AgW774-EE) · [Расширение для VS Code за 29 секунд](https://youtube.com/shorts/DXFt10dlDAg) · [Утилита для Git](cli/README.md)
 
-[![Город CodeWorld растёт с 13 до 112 файлов за 21 снимок Git. Нажми, чтобы открыть интерактивную историю.](docs/history.webp)](https://arsenyyt908-byte.github.io/CodeWorld/history.html)
+[![Маршрут из четырёх файлов сохраняется в HTML со скрытыми именами. Внутри остаются город, поиск и таблица.](docs/portable.webp)](https://arsenyyt908-byte.github.io/CodeWorld/city.html)
+
+## Как отправить 3D-город одним HTML-файлом
+
+[**Открой город самого CodeWorld**](https://arsenyyt908-byte.github.io/CodeWorld/city.html) · [Попробуй экспорт на Luau](https://arsenyyt908-byte.github.io/CodeWorld/#imports=luau) · [Скачай CLI](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.9.0/CodeWorld-CLI.cjs)
+
+Какой модуль используют чаще всего? Нажми **Table view**. На первой строке окажется `data.mjs`. Его напрямую подключают 20 файлов. Нажми **Trace**, чтобы увидеть ещё 12 файлов, которые зависят от него через другие модули. Для примера мы взяли 81 JavaScript-файл из [CodeWorld 2.8](https://github.com/arsenyyt908-byte/CodeWorld/tree/v2.8.0).
+
+1. Открой папку, ZIP или [встроенный пример](IMPORTS.md). Выбери башню или маршрут и нажми **Save HTML**.
+2. Оставь **Hide names**, чтобы заменить имена номерами, или выбери **Keep paths**, чтобы сохранить относительные пути. Посмотри пример в окне и нажми **Download HTML**.
+3. Открой файл в браузере. Город запомнит выбранную башню или цепочку импортов. В таблице можно искать файлы, находить циклические зависимости и печатать отчёт. Она работает и без WebGL.
+
+В браузере сохраняются только видимые файлы. Исходный код в HTML не попадает. Даже со скрытыми именами остаются размеры файлов, число строк, группы по типам, структура папок и связи. По ним проект иногда можно узнать.
+
+В VS Code запусти **CodeWorld: Save Offline City** в доверенной папке. Для терминала есть команда `node CodeWorld-CLI.cjs --city ./my-project -o team.html`. В обоих случаях можно обойтись без Git. [Параметры экспорта](cli/README.md#save-an-offline-city)
 
 ## Какая строка связывает два файла?
 
@@ -28,13 +42,15 @@
 
 ## Какой файл изменился, хотя размер остался прежним?
 
+[![Город CodeWorld растёт с 13 до 112 файлов за 21 снимок Git. Нажми, чтобы открыть интерактивную историю.](docs/history.webp)](https://arsenyyt908-byte.github.io/CodeWorld/history.html)
+
 [**Посмотреть историю CodeWorld до версии 2.5**](https://arsenyyt908-byte.github.io/CodeWorld/history.html) · [Найти правку без изменения размера](https://arsenyyt908-byte.github.io/CodeWorld/history.html#step=21&changes=same) · [Пример на Express](https://arsenyyt908-byte.github.io/CodeWorld/#replay=express&step=12&changes=same) · [Пример за 20 секунд](https://youtube.com/shorts/w1VJ2cS8FjQ) · [Скачать MP4](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.6.0/CodeWorld-2.6.0-Timeline.mp4)
 
 На последнем снимке в этом примере 112 файлов. Один из них изменился, но сохранил прежний размер. Открой **Changes → Same size** и выбери `package-lock.json`. Нажми на столбик в карточке файла, чтобы перейти к другому коммиту. Пробел на графике означает, что файла ещё или уже не было. Кнопка **Snapshots** открывает таблицу для печати.
 
-**В VS Code** установи [расширение 2.8.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.8.0/CodeWorld-2.8.0.vsix) и запусти **CodeWorld: Git Time Machine** в доверенном локальном репозитории. Выбери башню и нажми **Open snapshot**, чтобы прочитать файл из коммита. Чтобы посмотреть историю одной папки, открой её в городе и нажми **Time Machine**.
+**В VS Code** установи [расширение 2.9.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.9.0/CodeWorld-2.9.0.vsix) и запусти **CodeWorld: Git Time Machine** в доверенном локальном репозитории. Выбери башню и нажми **Open snapshot**, чтобы прочитать файл из коммита. Чтобы посмотреть историю одной папки, открой её в городе и нажми **Time Machine**.
 
-**В терминале** скачай [утилиту CodeWorld](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.8.0/CodeWorld-CLI.cjs). Понадобятся Git и Node.js 22 или новее. Из папки проекта выполни команду.
+**В терминале** скачай [утилиту CodeWorld](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.9.0/CodeWorld-CLI.cjs). Понадобятся Git и Node.js 22 или новее. Из папки проекта выполни команду.
 
 ```sh
 node CodeWorld-CLI.cjs --timeline --steps 20 -o history.html
@@ -50,7 +66,7 @@ node CodeWorld-CLI.cjs --timeline --steps 20 -o history.html
 
 Между CodeWorld 2.3 и 2.4 изменились 30 файлов. Ещё 20 остались без правок, но зависят от изменённых модулей. Например, в цепочке `review.test.mjs → review.mjs → data.mjs` изменился только последний файл.
 
-1. Сравни два ZIP в браузере или два локальных коммита в [расширении для VS Code](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.8.0/CodeWorld-2.8.0.vsix). Нажми **Check impact**.
+1. Сравни два ZIP в браузере или два локальных коммита в [расширении для VS Code](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.9.0/CodeWorld-2.9.0.vsix). Нажми **Check impact**.
 2. Выбери одну правку или оставь все. **Base only** покажет связи до правки, **Head only** — после неё. **Both snapshots** проверит обе версии по отдельности.
 3. Отфильтруй результаты по пути, прямым или косвенным связям либо именам тестов. Выбери строку, чтобы увидеть один из кратчайших путей. Кнопка **← Impact list** вернёт к списку с теми же фильтрами. **Copy checklist** копирует пути и число переходов в формате Markdown, до 200 записей или 64 000 символов.
 
@@ -99,7 +115,7 @@ node CodeWorld-CLI.cjs --timeline --steps 20 -o history.html
 
 1. Нажми **Folders**, затем **Files**. Введи `suggestController.ts` и нажми **Enter**. Откроется нужная страница, и камера приблизится к башне.
 2. Нажми **Focus folder**, чтобы увидеть соседние файлы. По пути над городом можно подняться на уровень выше. Кнопка **Color** переключает раскраску между типами файлов и папками. Пять самых больших папок на экране получают свои цвета, а оставшиеся — общий.
-3. **Share** и **City Card** сохраняют публичную папку, страницу и выбранный файл. В локальных проектах эти кнопки скрыты.
+3. **Share** и **City Card** сохраняют публичную папку, страницу и выбранный файл. В локальных проектах эти кнопки скрыты. Для автономной копии нажми **Save HTML**.
 
 Встроенный пример содержит пути и размеры файлов из [VS Code 1.100.0](https://github.com/microsoft/vscode/tree/19e0f9e681ecb8e5c09d8784acaa601316ca4571) и работает без интернета. В **Build city** можно вставить ссылку на папку GitHub. Если в названии ветки есть косая черта, замени её на `%2F` или используй идентификатор коммита. Ссылка на папку привязана к коммиту. Если [GitHub вернёт неполный список](https://docs.github.com/en/rest/git/trees#get-a-tree), открой нужную папку отдельно. Поиск работает по уже загруженным путям.
 
@@ -135,7 +151,7 @@ node CodeWorld-CLI.cjs --base HEAD~1 --head HEAD --out review.html
 
 Сравнение учитывает идентификаторы объектов Git и режимы файлов. Видны даже правки без изменения размера. Переименование считается удалением старого пути и добавлением нового. Для сравнения нужны два полных дерева с общим числом уникальных путей до 3 500.
 
-**[Скачай расширение 2.8.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.8.0/CodeWorld-2.8.0.vsix)** для сравнения локальных веток. Выбери изменённую башню и нажми **Open diff in VS Code**. Редактор покажет две версии рядом в режиме чтения. Файлы в рабочей папке останутся на месте.
+**[Скачай расширение 2.9.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.9.0/CodeWorld-2.9.0.vsix)** для сравнения локальных веток. Выбери изменённую башню и нажми **Open diff in VS Code**. Редактор покажет две версии рядом в режиме чтения. Файлы в рабочей папке останутся на месте.
 
 ## CodeWorld в VS Code
 
@@ -154,7 +170,7 @@ node CodeWorld-CLI.cjs --base HEAD~1 --head HEAD --out review.html
 code --install-extension arsenyyt908-byte.codeworld-city
 ```
 
-Для ручной установки [скачай VSIX 2.8.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.8.0/CodeWorld-2.8.0.vsix), нажми **F1** и выбери **Extensions: Install from VSIX…**.
+Для ручной установки [скачай VSIX 2.9.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.9.0/CodeWorld-2.9.0.vsix), нажми **F1** и выбери **Extensions: Install from VSIX…**.
 
 </details>
 

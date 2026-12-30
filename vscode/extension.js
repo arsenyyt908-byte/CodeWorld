@@ -2,6 +2,7 @@ const vscode = require("vscode");
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const { randomBytes } = require("node:crypto");
+const { exportCity } = require("./export-city.js");
 const { attachCoverage } = require("./coverage.js");
 const { scan, inside } = require("./scan.js");
 const { importLine } = require("../imports.mjs");
@@ -73,6 +74,7 @@ exports.activate = (context) => {
   const register = (name, fn) =>
     context.subscriptions.push(vscode.commands.registerCommand(name, fn));
   register("codeworld.open", () => openCity());
+  register("codeworld.exportCity", exportCity);
   register("codeworld.openFolder", (uri) => openCity(uri));
   register("codeworld.timeMachine", () => openCity(undefined, false, true));
   register("codeworld.coverage", async () => {

@@ -40,6 +40,12 @@ Choose **Languages → Trace imports** in the web app or standalone HTML. Each e
 - The scanner considers up to 128 distinct import requests and 128 resolved targets per file. It resolves against the loaded page before applying a language filter. Tracing searches all detected links between visible files even when the city draws only 430 arcs. For a missing link, try clearing filters and including the relevant module root.
 - **Share** on a built-in example copies a link to that public example. Local folders and ZIPs have no share link. Copying a path manually can reveal filenames.
 
+## Send a route without sharing the source
+
+Choose **Save HTML** while a route is open in a local folder, ZIP or language example. The file preserves the visible towers and the selected trace. Choose **Hide names** to replace paths and extensions with numbered labels. Counts, sizes, import links and folder grouping remain visible. **Keep paths** includes the original relative paths.
+
+[Open a real export](https://arsenyyt908-byte.github.io/CodeWorld/city.html) · [Export a route from the CLI](cli/README.md#save-an-offline-city)
+
 ## Check a change
 
 Compare two ZIPs, two local Git revisions in VS Code or [two commits with the CLI](cli/README.md). **Check impact** resolves each snapshot separately. A change to a package declaration can redirect a link even when the importing file stayed identical. The results are review hints. They cannot tell you whether your tests will pass.

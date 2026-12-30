@@ -1,8 +1,8 @@
 # CodeWorld CLI
 
-Explore an LCOV report, compare two local commits or replay a project's history in one interactive HTML file. The recipient needs a browser. The printable table also works with JavaScript disabled.
+Turn a local folder, an LCOV report or a Git comparison into a single HTML file. You can also replay a project's history. The recipient needs a browser. The printable table also works with JavaScript disabled.
 
-[**Open a real report**](https://arsenyyt908-byte.github.io/CodeWorld/review.html) · [**Download the standalone CLI**](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld-CLI.cjs) · [CodeWorld](../README.md)
+[**Explore an offline city**](https://arsenyyt908-byte.github.io/CodeWorld/city.html) · [**Open a Git report**](https://arsenyyt908-byte.github.io/CodeWorld/review.html) · [**Download the standalone CLI**](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld-CLI.cjs) · [CodeWorld](../README.md)
 
 ## Get started
 
@@ -13,6 +13,23 @@ node CodeWorld-CLI.cjs --repo ./my-project --base main --head HEAD -o review.htm
 ```
 
 **Table view** lets you filter by path, change type or review progress. Sort the list by changed lines, additions, deletions or filename. Choose a filename to fly straight to it. Mark the file viewed and return to the table to see how much is left. Reloading clears those marks. Printing includes the complete table.
+
+## Save an offline city
+
+Run the standalone CLI with Node.js 22 or newer. This mode reads saved files and works outside Git. The first command hides all file and folder names. The second keeps relative paths and opens a shortest path from the first file to the second.
+
+```sh
+node CodeWorld-CLI.cjs --city ./my-project -o team.html
+node CodeWorld-CLI.cjs --city ./CodeWorld --names --focus app.js --to module-imports.mjs -o map.html
+```
+
+- **Open** the result in a browser. Click a tower to trace its imports. Under **Table view**, sort by **Most used** to find files with many direct importers. Choose **In a cycle** and click **Trace cycle** to see a loop. A loop is a review hint and may be intentional.
+- **Choose a starting point.** Supply `--focus <file>` alone to select a tower. Add `--to <file>` for a route in import order. Both paths are relative to the scanned folder. If the route is unavailable, the command exits without writing a file.
+- **Check before sharing.** The default output replaces paths and extensions with numbered labels. Files of the same type keep a common color group. The viewer retains nesting, line counts, byte sizes, the detected links and any starting selection. A project can still be recognizable from its structure. Use `--names` only if the relative paths are safe to share. Both modes exclude source text, absolute project paths and unresolved module names.
+- **Scope.** The CLI scans supported saved files under the chosen directory, including untracked files. It skips symlinks, common dependency and build directories, files containing NUL bytes and files of 500,000 bytes or more. For more than 3,500 candidate paths, choose a smaller folder. [Import rules](../IMPORTS.md) describe the static scan. The browser also supports exporting one visible page or a filtered view.
+- **Offline viewing.** Search and sort work with JavaScript even without WebGL. The printable table is readable when JavaScript is disabled. Printing includes all rows.
+
+[Explore 81 JavaScript files from CodeWorld 2.8](https://arsenyyt908-byte.github.io/CodeWorld/city.html). This example keeps public relative paths so you can follow the route through `data.mjs` and `imports.mjs`.
 
 ## Explore test coverage
 
@@ -75,7 +92,11 @@ This optional check reads committed scripts from both snapshots, up to 64 MiB co
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `[folder]` or `--repo` | Current directory | Limit the diff to this Git directory, including its descendants |
+| `[folder]` or `--repo` | Current directory | Choose a directory for the local scan or Git report |
+| `--city` | Off | Save one offline city from the working folder. Output defaults to `codeworld-city.html` |
+| `--names` | Off | Include relative paths in city mode only. Cannot be combined with `--redact` |
+| `--focus <path>` | Off | Select this file in city mode |
+| `--to <path>` | Off | Follow imports from the focus file in city mode |
 | `--base` | `HEAD~1` | Older branch, tag or commit |
 | `--head` | `HEAD` | Newer branch, tag or commit |
 | `--out`, `-o` | `codeworld-review.html`, `codeworld-history.html` or `codeworld-coverage.html` | New file relative to the current directory. Existing files are never overwritten |
@@ -83,7 +104,7 @@ This optional check reads committed scripts from both snapshots, up to 64 MiB co
 | `--timeline` | Off | Export Git history. Incompatible with `--base` and `--impact` |
 | `--steps` | 12 | Timeline only. Maximum number of snapshots, from 2 to 32 |
 | `--impact` | Off | Include unchanged dependents in the report, or only totals when redacted |
-| `--redact` | Off | Replace repository and path names with labels, drop file extensions, commit IDs and timeline dates |
+| `--redact` | On for cities, off for Git and LCOV | Replace repository and path names with labels, drop file extensions, commit IDs and timeline dates |
 | `--version`, `--help` | | Print version or usage |
 
 Compare one folder and hide its names before sharing.
@@ -94,7 +115,7 @@ node CodeWorld-CLI.cjs ./my-project/src --base v1.0 --head v1.1 --redact -o team
 
 ## What leaves your checkout?
 
-For LCOV files, see [Explore test coverage](#explore-test-coverage) for exactly what the exported report contains.
+For working folders, see [Save an offline city](#save-an-offline-city) for the default privacy settings. For LCOV files, see [Explore test coverage](#explore-test-coverage) for exactly what the exported report contains.
 
 For Git analysis, the command writes one file. It does not check out branches, upload your data, read uncommitted edits into the report or start a server. Git computes the line counts locally. Opening the report makes no external requests. Its viewer uses a restrictive Content Security Policy.
 
@@ -102,7 +123,7 @@ For Git analysis, the command writes one file. It does not check out branches, u
 
 ## Limits
 
-Only committed changes count. Local renames appear as one deletion and one addition. Submodules are ignored. Git identifies binary files, which have no line totals. The default report accepts up to 3,500 changed paths regardless of how many unchanged files exist. A large diff can hit the Git timeout or output limit. Try a subdirectory. Missing history in a shallow clone can also prevent a comparison. Identical revisions exit successfully without creating a report.
+In Git mode, only committed changes count. Local renames appear as one deletion and one addition. Submodules are ignored. Git identifies binary files, which have no line totals. The default report accepts up to 3,500 changed paths regardless of how many unchanged files exist. A large diff can hit the Git timeout or output limit. Try a subdirectory. Missing history in a shallow clone can also prevent a comparison. Identical revisions exit successfully without creating a report.
 
 ## From source
 

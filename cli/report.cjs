@@ -1,3 +1,4 @@
+const { renderPortable } = require("../portable-html.mjs");
 const { lineReview } = require("../review.mjs");
 const { MAX_FILES } = require("../data.mjs");
 const { unpackHistory } = require("../history-data.mjs");
@@ -305,6 +306,7 @@ function renderReport(
   ),
   impact,
 ) {
+  if (city.portable) return renderPortable(city, html);
   const data = JSON.stringify(city).replaceAll("<", "\\u003c");
   if (city.coverage)
     html = html.replace(

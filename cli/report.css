@@ -394,3 +394,168 @@ header #actions {
     break-inside: avoid;
   }
 }
+#reportText .printLoop {
+  display: none;
+}
+@media print {
+  #reportText .printLoop {
+    display: inline-block;
+  }
+}
+/* Offline import map. The table is real markup for printing and no-script use. */
+#reportText.cityReport p,
+#reportText.cityReport tbody td {
+  color: #c9d9f1;
+}
+#reportText.cityReport h2 {
+  margin: 24px 0 0;
+}
+#reportText.cityReport h2 + p {
+  margin: 4px 0;
+}
+.mapMetrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 22px 0 18px;
+}
+.mapMetrics > div {
+  padding: 16px;
+  border-radius: 12px;
+  background: #10223b;
+  border: 1px solid #41608272;
+}
+.mapMetrics strong,
+.mapMetrics span {
+  display: block;
+}
+.mapMetrics strong {
+  font-size: clamp(19px, 3.2vw, 30px);
+  font-variant-numeric: tabular-nums;
+  color: #85f9dc;
+  line-height: 1.3;
+}
+.mapMetrics span {
+  color: #bed0ee;
+  font-size: 13px;
+}
+.mapMetrics > div:last-child strong {
+  color: #ffd294;
+}
+#reportText.cityReport tr th:first-child {
+  width: 56%;
+}
+#reportText.cityReport table {
+  table-layout: fixed;
+}
+#reportText.cityReport th,
+#reportText.cityReport td {
+  vertical-align: middle;
+}
+#reportText.cityReport #topFile {
+  overflow-wrap: anywhere;
+  margin: 6px 0;
+}
+#reportText.cityReport #topFile bdi {
+  color: white;
+  font:
+    14px Consolas,
+    monospace;
+}
+#reportText.cityReport .mapHelp {
+  font-size: 13px;
+  color: #acc1df;
+  margin: 0 0 12px;
+}
+#reportText.cityReport .cityMeter {
+  width: 100%;
+  height: 3px;
+  background: #253854;
+  border-radius: 3px;
+  margin-top: 5px;
+}
+.cityMeter i {
+  display: block;
+  background: #73e6d4;
+  height: 100%;
+  border-radius: 3px;
+}
+#reportText.cityReport tbody .mapTrace,
+.inLoop {
+  display: inline-block;
+  border: 1px solid #75b0d956;
+  border-radius: 6px;
+  padding: 4px 7px;
+  color: #96eedc;
+  font:
+    12px/1.25 system-ui,
+    sans-serif;
+  margin-left: 9px;
+  white-space: nowrap;
+}
+#reportText.cityReport tbody .mapTrace[aria-label^="Trace cycle"],
+.inLoop {
+  color: #ffcd90;
+  border-color: #dfa55166;
+}
+#reportText.cityReport tbody .mapTrace:hover {
+  background: #1a3551;
+}
+#reportText.cityReport button:focus-visible {
+  outline: 2px solid #78eece;
+  outline-offset: 2px;
+}
+@media (max-width: 640px) {
+  #reportText.cityReport {
+    padding: 16px 10px 38px;
+  }
+  .mapMetrics {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin: 12px 0;
+  }
+  .mapMetrics > div {
+    padding: 9px;
+  }
+  .mapMetrics span {
+    font-size: 12px;
+  }
+  #reportText.cityReport tr th:first-child {
+    width: 45%;
+  }
+  #reportText.cityReport th,
+  #reportText.cityReport td {
+    padding: 10px 3px;
+    overflow-wrap: anywhere;
+  }
+  #reportText.cityReport #reportSearch {
+    flex: 1 0 100%;
+  }
+  #reportText.cityReport #reportControls select {
+    flex: 1 1 42%;
+  }
+  #reportText.cityReport tbody .mapTrace,
+  .inLoop {
+    display: block;
+    margin: 5px 0 0;
+    padding: 5px 9px;
+    max-width: 100%;
+  }
+  #reportText.cityReport .reportHead strong {
+    font-size: 17px;
+  }
+}
+@media print {
+  #reportText.cityReport :is(.mapTrace, .cityMeter) {
+    display: none !important;
+  }
+  .mapMetrics > div {
+    background: white;
+    border: 1px solid #aaa;
+    padding: 6px;
+  }
+  #reportText.cityReport th,
+  #reportText.cityReport td {
+    padding: 4px 2px;
+  }
+}

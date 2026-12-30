@@ -1,3 +1,25 @@
+# CodeWorld 2.9.0 Stable
+
+[**Explore the offline city**](https://arsenyyt908-byte.github.io/CodeWorld/city.html) · [Try the Luau example](https://arsenyyt908-byte.github.io/CodeWorld/#imports=luau) · [Download the VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.9.0/CodeWorld-2.9.0.vsix) · [На русском](https://github.com/arsenyyt908-byte/CodeWorld/blob/v2.9.0/README.ru.md)
+
+Send a teammate an interactive map in one HTML file. It opens on the tower or import route you selected. They can explore folders, trace dependencies and print a table without installing CodeWorld or connecting to the internet.
+
+[![Hide paths, save an import route and explore the result offline](https://raw.githubusercontent.com/arsenyyt908-byte/CodeWorld/v2.9.0/docs/portable.webp)](https://arsenyyt908-byte.github.io/CodeWorld/city.html)
+
+### Try it
+
+- **Browser.** Open a local folder, ZIP or language example. Choose **Save HTML**, check the sample path and press **Download HTML**. Filters and the current page determine which files are included.
+- **VS Code.** Run **CodeWorld: Save Offline City** or right-click a folder in Explorer. The command scans saved files and lets you choose a new destination.
+- **CLI.** Run `node CodeWorld-CLI.cjs --city ./my-project -o team.html`. Add `--focus app.js --to lib/map.js` with two paths from your own project to open on a specific route. Git is optional. [Full CLI guide](https://github.com/arsenyyt908-byte/CodeWorld/blob/v2.9.0/cli/README.md#save-an-offline-city)
+
+### What travels with the file
+
+Names and extensions are hidden by default. **Keep paths** or the CLI flag `--names` includes relative paths. Both modes omit source text and unresolved imports. Sizes, line counts, type groups, folder structure and static links remain visible. Review the result before sharing.
+
+The table ranks files by direct importers. Use **In a cycle** to find loops, or **Trace** to follow indirect links. The [public example](https://arsenyyt908-byte.github.io/CodeWorld/city.html) covers 81 JavaScript files in CodeWorld 2.8. Twenty files import `data.mjs` directly and twelve more reach it indirectly.
+
+The interactive view uses WebGL 2. Search and sorting still work with JavaScript when WebGL is unavailable. The complete table is readable and printable even with scripts disabled.
+
 # CodeWorld 2.8.0 Stable
 
 [**Trace Luau in your browser**](https://arsenyyt908-byte.github.io/CodeWorld/#imports=luau) · [Try Go](https://arsenyyt908-byte.github.io/CodeWorld/#imports=go) · [Try C#](https://arsenyyt908-byte.github.io/CodeWorld/#imports=csharp) · [All 21 examples](https://github.com/arsenyyt908-byte/CodeWorld/blob/v2.8.0/IMPORTS.md) · [На русском](https://github.com/arsenyyt908-byte/CodeWorld/blob/v2.8.0/README.ru.md)

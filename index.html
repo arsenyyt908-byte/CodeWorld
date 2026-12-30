@@ -747,6 +747,7 @@
     /*impact-ui*/
     /*history-ui*/
     /*coverage-ui*/
+    /*portable-ui*/
   </style>
   <header>
     <b><i>◈</i> CodeWorld<span id="version">v__VERSION__ STABLE</span></b>
@@ -766,6 +767,7 @@
       <input type="file" id="zipFiles" multiple accept=".zip,.info,.lcov,application/zip,application/x-zip-compressed" hidden />
       <input type="file" id="otherZip" accept=".zip,application/zip,application/x-zip-compressed" hidden />
       <button id="save"><span>Export </span>PNG ↓</button>
+      <button id="saveCity" aria-label="Save offline HTML city" title="Save this view as an offline HTML city" hidden><span>Save </span>HTML ↓</button>
       <button id="card">City Card</button>
       <button id="share" title="Copy a link to this public city">Share</button>
     </div>
@@ -1326,6 +1328,24 @@
       <small
         >Compare public repositories, stars and forks in two districts.</small
       >
+    </div>
+  </dialog>
+  <dialog id="cityExportDialog" aria-labelledby="exportTitle" aria-describedby="cityExportStats privacyText">
+    <button class="dismiss" id="closeCityExport" aria-label="Close city export">×</button>
+    <small>OFFLINE &nbsp; / &nbsp; HTML</small>
+    <h2 id="exportTitle">Save an interactive city</h2>
+    <p id="cityExportStats"></p>
+    <p>One file with the 3D city and a printable table. Source code stays out. <span id="exportContext"></span></p>
+    <fieldset>
+      <legend>What should other people see?</legend>
+      <label><input id="privateNames" type="radio" name="names" checked />Hide names</label>
+      <label><input id="realNames" type="radio" name="names" />Keep paths</label>
+    </fieldset>
+    <div id="pathCard"><small>EXAMPLE PATH</small><bdi id="pathSample" dir="ltr"></bdi></div>
+    <p id="privacyText" aria-live="polite"></p>
+    <div id="cityExportFooter">
+      <button id="downloadCity">Download HTML ↓</button>
+      <span id="cityExportStatus" role="status"></span>
     </div>
   </dialog>
   <dialog id="cardDialog" aria-labelledby="cardTitle">

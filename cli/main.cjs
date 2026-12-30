@@ -1,6 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { parseArgs } = require("node:util");
+const { scanCity, writeCity } = require("../portable-node.cjs");
 const {
   reportGit,
   compareGit,
@@ -17,13 +18,18 @@ const { reportData, renderReport } = require("./report.cjs");
 const help = [
   "CodeWorld CLI " +
     version +
-    " · Check line coverage, review changes or replay local Git history in an offline 3D city.",
+    " · Save a city, check coverage, review changes or replay Git history offline.",
   "",
+  "  node CodeWorld-CLI.cjs --city [folder] [--names] [--focus path [--to path]] [-o city.html]",
   "  node CodeWorld-CLI.cjs [folder] [--base HEAD~1] [--head HEAD] [--out review.html]",
   "  node CodeWorld-CLI.cjs [folder] --timeline [--head HEAD] [--steps 12] [-o history.html]",
   "",
   "  node CodeWorld-CLI.cjs --coverage lcov.info [-o coverage.html] [--redact]",
   "",
+  "  --city         Export local files and import links without Git (default: codeworld-city.html)",
+  "  --names        Include relative paths in --city. Names are hidden by default",
+  "  --focus <path> Select a file in --city using its project-relative path",
+  "  --to <path>    Start --city on an import path from --focus to this file",
   "  --coverage     Read a local LCOV file without Git (default output: codeworld-coverage.html)",
   "  --repo <dir>   Repository or subdirectory (default: current folder)",
   "  --base <ref>   Older branch, tag or commit (default: HEAD~1)",
@@ -39,13 +45,17 @@ const help = [
   "  --help, -h     Print help",
   "",
   "Git modes use local commits only. No checkout or upload.",
-  "Reports include file paths and commit IDs by default. Review before sharing.",
+  "Git and coverage reports include paths by default. Review before sharing.",
 ].join("\n");
 async function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
     strict: true,
     options: {
+      city: { type: "boolean" },
+      names: { type: "boolean" },
+      focus: { type: "string" },
+      to: { type: "string" },
       repo: { type: "string" },
       base: { type: "string" },
       head: { type: "string" },
@@ -61,6 +71,57 @@ async function main() {
   });
   if (values.help) return console.log(help);
   if (values.version) return console.log(version);
+  if (values.city) {
+    if (
+      positionals.length > 1 ||
+      (positionals.length && values.repo !== undefined) ||
+      ["base", "head", "steps", "timeline", "impact", "coverage"].some(
+        (k) => values[k] !== undefined,
+      )
+    )
+      throw Error(
+        "Use --city with a single folder and no Git or coverage options.",
+      );
+    if (values.names && values.redact)
+      throw Error("Use either --names or --redact.");
+    if (values.to !== undefined && !values.focus)
+      throw Error("--to requires --focus.");
+    const root = values.repo ?? positionals[0] ?? ".";
+    if (!root || !fs.statSync(root, { throwIfNoEntry: false })?.isDirectory())
+      throw Error("Choose an existing folder for --city.");
+    const out = values.out ?? "codeworld-city.html";
+    const target = path.resolve(out);
+    if (path.extname(target).toLowerCase() !== ".html")
+      throw Error("--out must be a new .html file.");
+    const relative = (p) => p?.replaceAll("\\", "/").replace(/^\.\//, "");
+    const { city, count, cyclic, skipped } = await scanCity(root, {
+      names: values.names,
+      focus: relative(values.focus),
+      to: relative(values.to),
+    });
+    await writeCity(target, city);
+    console.log("Created " + JSON.stringify(out));
+    const units = (amount, noun) =>
+      amount + " " + noun + (amount === 1 ? "" : "s");
+    console.log(
+      units(city.files.length, "file") +
+        " · " +
+        units(count, "import link") +
+        " · " +
+        units(cyclic, "file") +
+        " in cycles · " +
+        skipped +
+        " skipped",
+    );
+    console.log(
+      city.redacted
+        ? "Names hidden. Sizes, line counts, folder structure and import links retained."
+        : "Includes relative paths, sizes, line counts, folder structure and import links.",
+    );
+    return;
+  }
+  if (values.names || values.focus !== undefined || values.to !== undefined)
+    throw Error("--names, --focus and --to require --city.");
   if (values.coverage !== undefined) {
     if (
       !values.coverage ||

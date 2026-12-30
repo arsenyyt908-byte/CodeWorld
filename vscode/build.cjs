@@ -9,7 +9,7 @@ const manifest = {
   version,
   publisher: "arsenyyt908-byte",
   description:
-    "Explore code as a 3D city. Review missed lines in LCOV, replay Git history, compare revisions and trace imports to related tests.",
+    "Explore code as a 3D city. Trace imports, export an offline HTML map, review test coverage and replay Git history.",
   categories: ["Visualization", "Other"],
   keywords: [
     "code city",
@@ -44,6 +44,10 @@ const manifest = {
         icon: "$(symbol-structure)",
       },
       {
+        command: "codeworld.exportCity",
+        title: "CodeWorld: Save Offline City",
+      },
+      {
         command: "codeworld.openFolder",
         title: "CodeWorld: Explore Folder in 3D",
       },
@@ -62,6 +66,11 @@ const manifest = {
     ],
     menus: {
       "explorer/context": [
+        {
+          command: "codeworld.exportCity",
+          when: "explorerResourceIsFolder && resourceScheme == file && isWorkspaceTrusted",
+          group: "navigation@92",
+        },
         {
           command: "codeworld.traceImports",
           when: "!explorerResourceIsFolder && resourceScheme == file && isWorkspaceTrusted",
@@ -95,14 +104,18 @@ fs.writeFileSync(dir + "/package.json", JSON.stringify(manifest, null, 2));
 fs.copyFileSync("LICENSE", dir + "/LICENSE");
 fs.copyFileSync("vscode/README.md", dir + "/README.md");
 fs.copyFileSync("vscode/icon.png", dir + "/icon.png");
-esbuild.buildSync({
-  entryPoints: ["vscode/extension.js"],
-  bundle: true,
-  external: ["vscode"],
-  platform: "node",
-  target: "node18",
-  outfile: dir + "/extension.js",
-});
+async function buildHost() {
+  const packed = await require("../cli/template.cjs")(require("../build.cjs"));
+  esbuild.buildSync({
+    entryPoints: ["vscode/extension.js"],
+    bundle: true,
+    define: { __CODEWORLD_TEMPLATE__: JSON.stringify(packed) },
+    external: ["vscode"],
+    platform: "node",
+    target: "node18",
+    outfile: dir + "/extension.js",
+  });
+}
 esbuild.buildSync({
   entryPoints: ["vscode/scan.js"],
   bundle: true,
@@ -137,4 +150,7 @@ header{flex-wrap:wrap} #editorBar button{padding:7px 10px}#rail{max-width:90vw}
   if (!html.includes("<script nonce=")) throw Error("Missing nonce");
   fs.writeFileSync(dir + "/city.html", html);
 }
-buildWebview();
+Promise.all([buildHost(), buildWebview()]).catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

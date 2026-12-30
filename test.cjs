@@ -140,10 +140,11 @@ async function test() {
     for (const width of [320, 390, 561, 701, 901, 1141, 1451, 1280]) {
       await p.setViewportSize({ width, height: 760 });
       assert(await install.isVisible());
+      assert(await p.isHidden("#saveCity"), "Offline export requires a local city");
       assert(
         await p.evaluate(() => {
           const controls = document.querySelectorAll(
-            "header a,header button,#url",
+            "header a,header button:not(#saveCity),#url",
           );
           const top = document
             .querySelector("#tag")

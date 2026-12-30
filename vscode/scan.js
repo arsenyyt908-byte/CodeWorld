@@ -116,7 +116,14 @@ async function workspaceIndex(root, signal) {
   }
   return { entries: entries.sort(byPath), truncated, skipped };
 }
-async function scan(root, signal, scope = "", page = 1, tracePath) {
+async function scan(
+  root,
+  signal,
+  scope = "",
+  page = 1,
+  tracePath,
+  { cityOnly = false } = {},
+) {
   root = await fs.realpath(root);
   signal.throwIfAborted();
   const index = await workspaceIndex(root, signal);
@@ -131,6 +138,10 @@ async function scan(root, signal, scope = "", page = 1, tracePath) {
     page = 1 + Math.floor(i / MAX_FILES);
   }
   const { selection, view } = folderPage(index, scope, page);
+  if (cityOnly && view.partial)
+    throw Error(
+      "The folder exceeds one city page. Choose a smaller folder with at most 3,500 candidate paths.",
+    );
   const files = [];
   let skipped = index.skipped;
   for (let i = 0; i < selection.length; i += 12) {
@@ -160,7 +171,7 @@ async function scan(root, signal, scope = "", page = 1, tracePath) {
     throw Error("Choose a saved text file smaller than 500 KB.");
   // A missing file or invalid scope must not leave a Git process holding
   // the workspace open, especially on Windows.
-  const changes = await history(root, signal);
+  const changes = cityOnly ? null : await history(root, signal);
   signal.throwIfAborted();
   for (const f of files) f.changes = changes?.get(f.path) || 0;
   return {

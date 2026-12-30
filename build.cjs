@@ -38,7 +38,12 @@ const noEncoder = {
 async function build(embedded = false, editor = false) {
   const code = (
     await require("esbuild").build({
-      entryPoints: ["app.js"],
+      entryPoints: [embedded && !editor ? "cli/start.cjs" : "app.js"],
+      define: {
+        __CW_BROWSER_EXPORT__: JSON.stringify(
+          embedded ? "" : await require("./cli/template.cjs")(build),
+        ),
+      },
       bundle: true,
       plugins: [
         ...(embedded ? [omitSamples] : []),
@@ -59,6 +64,7 @@ async function build(embedded = false, editor = false) {
       .replace("/*source-ui*/", () => fs.readFileSync("source.css", "utf8"))
       .replace("/*impact-ui*/", () => fs.readFileSync("impact.css", "utf8"))
       .replace("/*history-ui*/", () => fs.readFileSync("history.css", "utf8"))
+      .replace("/*portable-ui*/", () => fs.readFileSync("portable.css", "utf8"))
       .replace("/*coverage-ui*/", () => fs.readFileSync("coverage.css", "utf8"))
       .replaceAll("__VERSION__", version)
       .replace("/*bundle*/", () => code.replaceAll("</script", "<\\/script")) +

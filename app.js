@@ -14,6 +14,9 @@ import { band, coverageBands, percent } from "./coverage.mjs";
 import { setupImpact } from "./impact-ui.mjs";
 import { streets } from "./living.mjs";
 import { setupReportView } from "./cli/view.mjs";
+import { setupCityTable } from "./portable-view.mjs";
+import { setupCityExport } from "./portable-ui.mjs";
+import { openPortable, portablePage, savedView } from "./portable.mjs";
 import { setupRevisions } from "./revisions-ui.mjs";
 import { comparePublic, statusColors } from "./comparison.mjs";
 import {
@@ -69,6 +72,8 @@ let heat = false,
 const $ = (s) => document.querySelector(s),
   note = (t) => ($("#note").textContent = t);
 const reportNode = $("#offline-report");
+const report = reportNode ? JSON.parse(reportNode.textContent) : null;
+const attachCityTable = report?.portable ? setupCityTable(report) : null;
 let atOverview = true,
   selectedFile = null;
 let dirty = true,
@@ -79,6 +84,7 @@ const invalidate = () => {
 let renderer;
 try {
   renderer = new T.WebGLRenderer({
+    canvas: reportNode ? $("#reportCanvas") : undefined,
     alpha: true,
     antialias: true,
     preserveDrawingBuffer: true,
@@ -453,9 +459,17 @@ function build() {
       ? importGraph(
           activeCity.files,
           items,
-          activeCity.demo ? demoEdges : undefined,
+          activeCity.demo ? demoEdges : activeCity.graphLinks,
         )
       : null;
+  $("#saveCity").hidden = !(
+    __CW_BROWSER_EXPORT__ &&
+    !editor &&
+    !reportNode &&
+    local &&
+    activeCity.index &&
+    graph
+  );
   trace.update(graph, activeCity);
   importLayer = local ? overviewArcs(graph) : null;
   if (importLayer) scene.add(importLayer);
@@ -560,6 +574,21 @@ function build() {
       $("#machine").hidden = false;
   }
   folders.update(movie ? null : activeCity);
+  if (activeCity.portable) {
+    $("#tag").textContent = activeCity.redacted
+      ? "OFFLINE  /  NAMES HIDDEN"
+      : "OFFLINE  /  CITY MAP";
+    const limits = $("#limits");
+    limits.textContent = [
+      limits.textContent,
+      activeCity.portable.subset ? "Selected files only" : "",
+      activeCity.portable.capped
+        ? activeCity.portable.capped + " at scan limit"
+        : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  }
   if (activeCity.index && !movie) {
     if (districtPath && districtPath !== activeCity.scope) {
       const limits = $("#limits");
@@ -716,7 +745,11 @@ function fitDistance(
 }
 function load(city, initialMovie) {
   exitMovie();
-  for (const dialog of [$("#zipDialog"), $("#sourceDialog")])
+  for (const dialog of [
+    $("#zipDialog"),
+    $("#sourceDialog"),
+    $("#cityExportDialog"),
+  ])
     if (dialog.open) dialog.close();
   if (toolsDialog.open) toolsDialog.close();
   if ($("#catalog").open) $("#catalog").close();
@@ -735,7 +768,11 @@ function load(city, initialMovie) {
   impact.update(city);
   repo = city.name;
   if (!city.profile)
-    for (const f of city.files) f.language = language(f.path) || "Other files";
+    for (const f of city.files)
+      f.language =
+        city.portable && city.redacted
+          ? "Type " + f.group
+          : language(f.path) || "Other files";
   source = city.files;
   $("#languages").textContent = "Languages";
   ref = city.ref || "HEAD";
@@ -841,7 +878,9 @@ function selectTower(f, coverageLine) {
       " · " +
       f.size.toLocaleString() +
       " bytes" +
-      (local && !movie ? " · " + f.lines + " lines" : "");
+      (local && !movie
+        ? " · " + f.lines + (f.lines === 1 ? " line" : " lines")
+        : "");
   if (activeCity.index && !movie) {
     const path = document.createElement("span");
     path.className = "filePath";
@@ -858,7 +897,7 @@ function selectTower(f, coverageLine) {
         " · " +
         f.size.toLocaleString() +
         " bytes" +
-        (local ? " · " + f.lines + " lines" : ""),
+        (local ? " · " + f.lines + (f.lines === 1 ? " line" : " lines") : ""),
     );
   }
   if (activeCity.profile) {
@@ -1368,6 +1407,12 @@ function navigate(scope, page = 1, path) {
       $("#languages").textContent = "Languages";
       build();
     } else if (!path) center();
+    pickPath(path);
+    return;
+  }
+  if (prior.portable) {
+    stop();
+    load(portablePage(prior, scope));
     pickPath(path);
     return;
   }
@@ -2532,10 +2577,53 @@ if (editor) {
   });
   editor.postMessage({ type: "ready" });
 }
+if (__CW_BROWSER_EXPORT__ && !editor && !reportNode) {
+  setupCityExport(__CW_BROWSER_EXPORT__, () => {
+    if (!local || !activeCity.index || !graph || movie) return;
+    return {
+      files: activeCity.files,
+      options: {
+        visible: items,
+        theme: $("#theme").selectedIndex,
+        folders: activeCity.folderColors,
+        subset: !!(
+          activeCity.partial ||
+          activeCity.scope ||
+          activeCity.skipped
+        ),
+        focus: graph.nodes.has(selectedFile) ? selectedFile : undefined,
+        route: trace.state,
+      },
+    };
+  });
+}
 if (reportNode) {
-  const report = JSON.parse(reportNode.textContent);
   document.body.classList.add("isCity");
-  if (report.coverage) load(report);
+  if (report.portable) {
+    const city = openPortable(report);
+    $("#theme").selectedIndex = city.portable.theme;
+    load(city);
+    const view = savedView(city);
+    if (view.route) {
+      const { start, direction, end, cycle } = view.route;
+      trace.open(start, direction, end, cycle);
+    } else pickPath(view.focus);
+    function resetCity() {
+      if (trace.active) trace.close();
+      navigate("", 1);
+    }
+    attachCityTable({
+      stop: stopTour,
+      select(path) {
+        resetCity();
+        pickPath(path);
+      },
+      trace(path, cycle) {
+        resetCity();
+        trace.open(path, undefined, undefined, cycle);
+      },
+    });
+  } else if (report.coverage) load(report);
   else if (report.timeline) {
     const clip = localMovie(report.timeline);
     report.files = clip.files;
