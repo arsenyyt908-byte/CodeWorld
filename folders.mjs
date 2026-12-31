@@ -210,20 +210,21 @@ export async function publicScope(city, scope, page, signal) {
 
 export async function folderURLCity(spec, page, signal) {
   const name = repository(spec.name);
-  const ref = await resolveFolderRef(name, spec.ref, signal);
-  return publicScope({ name, ref }, spec.scope, page, signal);
+  const { ref, path } = await pathRevision(name, spec, signal);
+  return publicScope({ name, ref }, path, page, signal);
 }
 
-// In a browser URL, feature/ui/src/x.ts might mean a branch called
-// feature/ui and a file called src/x.ts. Match actual branch names at
-// segment boundaries. A tag or short commit falls back to revision lookup.
-async function fileRevision(name, spec, signal) {
+// In a pasted URL, feature/ui/src may mean the folder src on feature/ui.
+// A tree URL can also end at the branch itself. A blob must have a filename.
+async function pathRevision(name, spec, signal) {
   const { ref, focus } = spec;
+  const path = focus ? focus.path : spec.scope;
   if (
+    path &&
     !hash.test(ref) &&
     ref !== "HEAD" &&
     !ref.includes("/") &&
-    focus.path.includes("/")
+    (!focus || path.includes("/"))
   ) {
     const matches = await api(
       name,
@@ -231,7 +232,7 @@ async function fileRevision(name, spec, signal) {
       signal,
     );
     if (!Array.isArray(matches)) throw Error("Unexpected GitHub branch data.");
-    const full = ref + "/" + focus.path;
+    const full = ref + "/" + path;
     let branch;
     for (const item of matches) {
       if (
@@ -241,27 +242,27 @@ async function fileRevision(name, spec, signal) {
       )
         continue;
       const label = item.ref.slice("refs/heads/".length);
-      if (!projectPath(label) || !full.startsWith(label + "/")) continue;
+      if (!projectPath(label)) continue;
+      if (!full.startsWith(label + "/") && (focus || full !== label)) continue;
       if (branch)
         throw Error(
-          "Ambiguous branch name. Press Y on GitHub to copy a permalink.",
+          "Ambiguous branch name. Use a GitHub URL with a full commit ID.",
         );
       branch = {
         ref: item.object.sha,
-        focus: { ...focus, path: full.slice(label.length + 1) },
+        path: full.slice(label.length + 1),
       };
     }
     if (branch) return branch;
   }
-  return { ref: await resolveFolderRef(name, ref, signal), focus };
+  return { ref: await resolveFolderRef(name, ref, signal), path };
 }
 
 // GitHub file links identify a single tower. Pin its revision before finding
 // the page so an advancing branch cannot change the target during navigation.
 export async function fileURLCity(spec, signal) {
   const name = repository(spec.name);
-  const { ref, focus } = await fileRevision(name, spec, signal);
-  const { path } = focus;
+  const { ref, path } = await pathRevision(name, spec, signal);
   const parent = parentOf(path);
   let city = await fetchCity(name, ref, signal);
   if (city.index.truncated && parent) {
@@ -279,5 +280,8 @@ export async function fileURLCity(spec, signal) {
     );
   }
   const page = 1 + Math.floor(offset / MAX_FILES);
-  return { ...publicPage(city, city.scope, page), sourceFocus: focus };
+  return {
+    ...publicPage(city, city.scope, page),
+    sourceFocus: { ...spec.focus, path },
+  };
 }

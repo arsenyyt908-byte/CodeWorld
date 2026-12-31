@@ -436,3 +436,67 @@ test("raw slashes in branch names resolve on component boundaries without treati
   await assert.rejects(open("feature/ui"), /Ambiguous branch/);
   assert.equal(requests.length, 6);
 });
+
+test("folder URLs identify slash branches at the root and in subdirectories, then reuse the pinned commit", async (t) => {
+  const head = "a".repeat(40),
+    tree = "b".repeat(40),
+    child = "c".repeat(40),
+    signal = new AbortController().signal;
+  const requests = [];
+  const data = new Map([
+    [
+      "git/matching-refs/heads/release",
+      [
+        {
+          ref: "refs/heads/release/1.1",
+          object: { type: "commit", sha: child },
+        },
+        {
+          ref: "refs/heads/release/1.100",
+          object: { type: "commit", sha: head },
+        },
+        {
+          ref: "refs/tags/release/1.100/src",
+          object: { type: "commit", sha: child },
+        },
+      ],
+    ],
+    [
+      "git/trees/" + head + "?recursive=1",
+      { sha: tree, tree: [{ type: "blob", path: "src/editor.ts", size: 38 }] },
+    ],
+    [
+      "git/trees/" + head,
+      { sha: tree, tree: [{ type: "tree", path: "src", sha: child }] },
+    ],
+    [
+      "git/trees/" + child + "?recursive=1",
+      { sha: child, tree: [{ type: "blob", path: "editor.ts", size: 38 }] },
+    ],
+  ]);
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    assert.equal(options.credentials, "omit");
+    const key = url.replace("https://api.github.com/repos/demo/files/", "");
+    assert(data.has(key), key);
+    requests.push(key);
+    return Response.json(data.get(key));
+  });
+  const url = "https://github.com/demo/files/tree/release/1.100";
+  const root = await folderURLCity(folderSpec(url), 1, signal);
+  assert.equal(root.scope, "");
+  assert.equal(root.ref, head);
+  assert.equal(requests.length, 2);
+  const nested = await folderURLCity(folderSpec(url + "/src/"), 1, signal);
+  assert.equal(nested.scope, "src");
+  assert.equal(nested.ref, head);
+  assert.deepEqual(nested.files, root.files);
+  assert.equal(requests.length, 5);
+  data.delete("git/matching-refs/heads/release");
+  const shared = await folderURLCity(
+    { name: nested.name, ref: nested.ref, scope: nested.scope },
+    1,
+    signal,
+  );
+  assert.deepEqual(shared.files, nested.files);
+  assert.equal(requests.length, 7);
+});

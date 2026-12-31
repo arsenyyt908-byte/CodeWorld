@@ -6,8 +6,11 @@ const assert = require("node:assert/strict"),
   { pathToFileURL } = require("node:url");
 
 (async () => {
-  const online = process.argv.includes("--online"),
-    src = pathToFileURL(path.resolve("dist/index.html")).href;
+  const live = process.argv.includes("--live"),
+    online = live || process.argv.includes("--online"),
+    src = live
+      ? "https://arsenyyt908-byte.github.io/CodeWorld/?folders=" + Date.now()
+      : pathToFileURL(path.resolve("dist/index.html")).href;
   const b = await chromium.launch({
       channel: process.env.BROWSER_CHANNEL || "chrome",
     }),
@@ -19,7 +22,8 @@ const assert = require("node:assert/strict"),
     p.setDefaultTimeout(online ? 60000 : 6500);
     p.on("pageerror", (e) => errors.push(e.message));
     p.on("request", (r) => {
-      if (/^https?:/.test(r.url())) network.push(r.url());
+      if (/^https?:/.test(r.url()) && r.url().split("#")[0] !== src)
+        network.push(r.url());
     });
     await p.addInitScript(() =>
       Object.defineProperty(navigator, "clipboard", {
@@ -55,13 +59,39 @@ const assert = require("node:assert/strict"),
       await click("#openFolders");
       await click("button[title='src/vs/editor/contrib']");
       await wait("#stats", "337 files");
+      await p.fill(
+        "#url",
+        "https://github.com/microsoft/vscode/tree/release/1.100/src/vs/editor",
+      );
+      await p.press("#url", "Enter");
+      await p.waitForFunction(() => document.querySelector("#cancel").hidden);
+      assert.match(
+        await p.innerText("#stats"),
+        /1,170 files/,
+        await p.innerText("#note"),
+      );
+      const branch = await share();
+      const params = new URLSearchParams(branch.hash.slice(1));
+      assert.equal(params.get("repo"), "microsoft/vscode");
+      assert.equal(params.get("folder"), "src/vs/editor");
+      assert.match(params.get("ref"), /^[a-f0-9]{40}$/);
+      const before = network.length;
+      await p.goto("about:blank");
+      await p.goto(src + branch.hash);
+      await wait("#stats", "1,170 files");
+      assert.equal((await share()).hash, branch.hash);
+      assert(network.length > before);
+      assert(network.slice(before).every((url) => url.includes("/git/trees/")));
       assert(
         network.every((url) =>
-          url.startsWith("https://api.github.com/repos/microsoft/vscode/"),
+          /^https:\/\/api\.github\.com\/repos\/microsoft\/vscode\/(commits\?|git\/(trees|matching-refs)\/)/.test(
+            url,
+          ),
         ),
       );
+      assert.deepEqual(errors, []);
       console.log(
-        "PASS VS Code 1.100.0 folder URL, exact file totals and pinned links via live GitHub",
+        "PASS VS Code tag and release/1.100 folder, exact totals and pinned share reopened via live GitHub",
       );
       return;
     }

@@ -144,7 +144,9 @@ Tracing uses static matches between visible files on the current page. The Expre
 2. Click **Focus folder** to see its neighbors. The path above the skyline takes you back up. **Color** switches between file types and the five largest folders on screen, with one extra color for the rest.
 3. **Share** and **City Card** include the public folder, page and selected file. Public links are disabled for local projects. Use **Save HTML** for an offline copy.
 
-The offline example includes file paths and byte counts from [VS Code 1.100.0](https://github.com/microsoft/vscode/tree/19e0f9e681ecb8e5c09d8784acaa601316ca4571). You can also paste a GitHub folder URL into **Build city**. For branch names containing slashes, use a commit ID or encode the slashes in the branch as `%2F`. Folder links use a pinned commit. [GitHub can truncate a recursive listing](https://docs.github.com/en/rest/git/trees#get-a-tree). When that happens, the folder browser can still open individual subtrees. Search covers only the loaded index.
+The offline example includes file paths and byte counts from [VS Code 1.100.0](https://github.com/microsoft/vscode/tree/19e0f9e681ecb8e5c09d8784acaa601316ca4571). To explore a live branch, paste [the editor folder URL](https://github.com/microsoft/vscode/tree/release/1.100/src/vs/editor) into the [web app](https://arsenyyt908-byte.github.io/CodeWorld/) and choose **Build city**. CodeWorld recognizes `release/1.100` as the branch and opens `src/vs/editor`. **Share** pins the folder to the commit you viewed.
+
+[GitHub can truncate a recursive listing](https://docs.github.com/en/rest/git/trees#get-a-tree). When that happens, the folder browser can still open individual subtrees. Search covers only the loaded index.
 
 ## Which files would you review first?
 
