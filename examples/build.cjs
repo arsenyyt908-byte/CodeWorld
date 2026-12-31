@@ -245,6 +245,7 @@ function render(projects, ru) {
 <meta property="og:title" content="${title} · CodeWorld">
 <meta property="og:description" content="${desc}">
 <style>${css}</style>
+<script>${script}</script>
 </head>
 <body>
 <a href="#main" class="skip">${t("Skip to example", "К примеру")}</a>
@@ -256,6 +257,7 @@ function render(projects, ru) {
   <a href="${github}">GitHub ${icons.out}</a>
   </div>
 </header>
+<p id="pending" class="wrap" role="status">${t("Loading source files…","Загружаю исходники…")}</p>
 <div class="wrap layout">
 <aside>
   <details open id="picker">
@@ -272,7 +274,6 @@ ${projects.map(article).join("\n")}
 </main>
 </div>
 <div role="status" id="message" aria-live="polite"></div>
-<script>${script}</script>
 </body>
 </html>\n`;
 }

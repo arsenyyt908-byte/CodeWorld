@@ -1,5 +1,21 @@
-(() => {
-  "use strict";
+"use strict";
+
+// The static document contains every project for script-free readers.
+// Start in the head so parsing a partial response never shows all files.
+document.documentElement.classList.add("opening");
+document.addEventListener(
+  "DOMContentLoaded",
+  () => {
+    try {
+      startGuide();
+    } finally {
+      document.documentElement.classList.remove("opening");
+    }
+  },
+  { once: true },
+);
+
+function startGuide() {
   const find = (s, root = document) => root.querySelector(s);
   const all = (s, root = document) => Array.from(root.querySelectorAll(s));
   const projects = all("article"),
@@ -41,6 +57,17 @@
     if (value) a.setAttribute("aria-current", value);
     else a.removeAttribute("aria-current");
   }
+  // Bringing e.g. C++ into view must scroll only the language list.
+  // scrollIntoView also moves the whole document when the sidebar is tall.
+  function revealLanguage() {
+    if (!picker.open) return;
+    const list = find("#languages");
+    const box = list.getBoundingClientRect();
+    const choice = find("[aria-current]", list).getBoundingClientRect();
+    if (choice.top < box.top) list.scrollTop += choice.top - box.top;
+    else if (choice.bottom > box.bottom)
+      list.scrollTop += choice.bottom - box.bottom;
+  }
   function show(hash, reason) {
     active = options.get(hash) || options.values().next().value;
     const { project, file } = active;
@@ -62,8 +89,7 @@
       filter();
       if (small.matches) picker.open = false;
       else picker.open = true;
-      const current = find("#languages [aria-current]");
-      current.scrollIntoView({ block: "nearest" });
+      revealLanguage();
       window.scrollTo(0, 0);
       find("h2", project).focus({ preventScroll: true });
     } else if (reason === "file") {
@@ -222,23 +248,5 @@
   window.addEventListener("hashchange", restore);
   document.documentElement.classList.add("interactive");
   show(location.hash, "initial");
-  // Native fragment positioning is correct in the static document. In the
-  // interactive view an initial deep link also needs its route in view.
-  window.addEventListener(
-    "load",
-    () => {
-      if (!small.matches)
-        find("#languages [aria-current]").scrollIntoView({ block: "nearest" });
-      if (options.has(location.hash)) {
-        const original = location.hash;
-        // Browsers also position the native fragment after the load handler.
-        requestAnimationFrame(() =>
-          requestAnimationFrame(() => {
-            if (location.hash === original) window.scrollTo(0, 0);
-          }),
-        );
-      }
-    },
-    { once: true },
-  );
-})();
+  window.addEventListener("load", revealLanguage, { once: true });
+}

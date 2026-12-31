@@ -1,3 +1,5 @@
+const fs = require("node:fs");
+const http = require("node:http");
 const path = require("node:path");
 const assert = require("node:assert/strict");
 const { pathToFileURL } = require("node:url");
@@ -196,7 +198,7 @@ async function inspect(page, lang) {
   await page.waitForSelector("#luau-3:visible");
   await page.waitForFunction(() => scrollY === 0);
   await page.locator("#locale").click();
-  await page.waitForSelector("#luau-3:visible");
+  await page.waitForSelector("html.interactive #luau-3:visible");
   assert.notEqual(await page.locator("html").getAttribute("lang"), lang);
   assert.equal(await current(page), "src/Hud/Score Counter.luau");
   await page.evaluate(() => {
@@ -265,6 +267,130 @@ async function responsive(page) {
   assert.equal(await current(page), examples[0].start);
   console.log("All routes at nine widths, mobile picker and wrapping");
 }
+async function deepLinks(browser) {
+  const page = await browser.newPage();
+  page.setDefaultTimeout(live ? 20000 : 6000);
+  await page.addInitScript(() => {
+    window.positions = [];
+    function check() {
+      if (document.documentElement?.classList.contains("interactive"))
+        window.positions.push(scrollY);
+      if (window.positions.length < 6) requestAnimationFrame(check);
+    }
+    requestAnimationFrame(check);
+  });
+  try {
+    for (const [width, height, name, step] of [
+      [320, 568, "examples.ru.html", "luau-2"],
+      [390, 844, "examples.html", "go-6"],
+      [1366, 768, "examples.ru.html", "cpp-2"],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await page.goto(url(name) + "#" + step);
+      await page.waitForFunction(() => window.positions.length >= 6);
+      assert.deepEqual(
+        await page.evaluate(() => window.positions),
+        Array(6).fill(0),
+        step + " moved the main viewport",
+      );
+      assert.equal(await page.locator(panel).getAttribute("id"), step);
+      if (width > 760) {
+        const inList = await page.evaluate(() => {
+          const box = document
+            .querySelector("#languages")
+            .getBoundingClientRect();
+          const row = document
+            .querySelector("#languages [aria-current]")
+            .getBoundingClientRect();
+          return row.top >= box.top - 1 && row.bottom <= box.bottom + 1;
+        });
+        assert.ok(
+          inList,
+          "The selected language should remain visible in the sidebar",
+        );
+      }
+    }
+  } finally {
+    await page.close();
+  }
+  console.log("Luau, Go and C++ deep links open without viewport jumps");
+}
+
+// Pause a real language switch as soon as the first project has arrived.
+// A buffered page.route() fixture would hide the partial-document state.
+async function streamingSwitch(browser) {
+  const ru = fs.readFileSync(
+    path.resolve(__dirname, "../docs/examples.ru.html"),
+    "utf8",
+  );
+  const en = fs.readFileSync(
+    path.resolve(__dirname, "../docs/examples.html"),
+    "utf8",
+  );
+  const cut = en.indexOf("</article>") + "</article>".length;
+  let release;
+  const resume = new Promise((resolve) => {
+    release = resolve;
+  });
+  const server = http.createServer(async (req, res) => {
+    if (req.url !== "/examples.html" && req.url !== "/examples.ru.html") {
+      res.writeHead(404).end();
+      return;
+    }
+    res.writeHead(200, {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "no-store",
+    });
+    if (req.url === "/examples.ru.html") {
+      res.end(ru);
+      return;
+    }
+    res.write(en.slice(0, cut));
+    await resume;
+    res.end(en.slice(cut));
+  });
+  const page = await browser.newPage({ viewport: { width: 390, height: 760 } });
+  page.setDefaultTimeout(7000);
+  try {
+    await new Promise((resolve, reject) => {
+      server.on("error", reject);
+      server.listen(0, "127.0.0.1", resolve);
+    });
+    await page.goto(
+      "http://127.0.0.1:" + server.address().port + "/examples.ru.html#luau-2",
+    );
+    assert.equal(await current(page), "src/Hud/init.luau");
+    const committed = page.waitForURL("**/examples.html#luau-2", {
+      waitUntil: "commit",
+    });
+    await page.locator("#locale").click({ noWaitAfter: true });
+    await committed;
+    await page.waitForSelector("#luau-5", { state: "attached" });
+    const visible = await page
+      .locator(".file:visible")
+      .evaluateAll((files) => files.map((f) => f.id));
+    assert.deepEqual(
+      visible.filter((id) => id !== "luau-2"),
+      [],
+      "Unexpected files visible before the full document arrived: " + visible,
+    );
+    release();
+    await page.waitForLoadState("load");
+    await page.waitForSelector("html.interactive #luau-2:visible");
+    assert.equal(await current(page), "src/Hud/init.luau");
+    assert.equal(await page.locator(".file:visible").count(), 1);
+    await page.waitForFunction(() => scrollY === 0);
+    console.log(
+      "Partial page held mid-transfer, no unrelated files visible, selected step restored",
+    );
+  } finally {
+    release();
+    await page.close();
+    server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
+  }
+}
+
 async function noWebGL(browser) {
   const page = await browser.newPage({
     locale: "ru-RU",
@@ -325,6 +451,8 @@ async function run() {
         },
       }),
     );
+    if (!live) await streamingSwitch(browser);
+    await deepLinks(browser);
     await inspect(page, "ru");
     await responsive(page);
     await page.setViewportSize({ width: 1366, height: 860 });

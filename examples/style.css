@@ -73,6 +73,27 @@ h3:focus,
 main:focus {
   outline: 0;
 }
+#pending,
+.opening .layout {
+  display: none;
+}
+.opening #pending {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 38px;
+  color: var(--soft);
+}
+.opening #pending:before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.opening #locale {
+  visibility: hidden;
+}
 .skip {
   position: fixed;
   top: 0;
@@ -264,6 +285,10 @@ footer {
   font-size: 14px;
   color: var(--soft);
   line-height: 1.7;
+}
+.interactive article:target,
+.interactive .file:target {
+  scroll-margin-top: 100vh;
 }
 article,
 .file,
