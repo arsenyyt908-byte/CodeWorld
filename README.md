@@ -18,6 +18,12 @@ Where does `require(script["Score Counter"])` take you? [Start at the import in 
 - **Look around.** Drag or use the arrow keys. Move with **WASD**, hold **Shift** to run and press **E** to select the building in your sights. On a phone, drag the joystick to move, swipe to look and tap a tower. **Esc** returns to the previous view.
 - **Follow a link.** The links button lists direct imports and callers when available. In VS Code, **Open in VS Code** jumps to the matching import when CodeWorld can locate it.
 
+### Open a GitHub file in the city
+
+Paste a public GitHub file URL into the [web app](https://arsenyyt908-byte.github.io/CodeWorld/) and choose **Build city**. CodeWorld finds the right page and selects the building. **Share** preserves the commit, path and any line range, including in Street View. The city uses tree metadata. The source opens on GitHub.
+
+Try [the code that picks a place to stand](https://github.com/arsenyyt908-byte/CodeWorld/blob/b10c56e9f2e767b204f11eef57952eb96844082c/street-model.mjs#L122-L132) or [open its tower](https://arsenyyt908-byte.github.io/CodeWorld/#repo=arsenyyt908-byte%2FCodeWorld&ref=b10c56e9f2e767b204f11eef57952eb96844082c&file=street-model.mjs&lines=L122-L132) and select **View lines 122–132 on GitHub**. To pin a file before copying its address, [press **Y** on GitHub](https://docs.github.com/en/repositories/working-with-files/using-files/getting-permanent-links-to-files).
+
 ### Save a short video
 
 In a browser with WebCodecs and an H.264 encoder, choose **MP4**. Check the suggested tour of up to four buildings. Choose landscape or portrait, select 1080p60 or 720p30, then **Render MP4 → Download MP4**. CodeWorld renders a silent sequence with fixed timestamps. It records only the city and its captions.

@@ -3,7 +3,7 @@
   "version": "3.0.0",
   "description": "Turn code into a 3D city, walk import paths and export offline maps or short MP4 tours",
   "scripts": {
-    "test": "node build.cjs && node --test data.test.mjs v2.test.mjs review.test.mjs folders.test.mjs trace.test.mjs archive.test.mjs source.test.mjs impact.test.mjs history.test.mjs coverage.test.mjs module-imports.test.mjs portable.test.mjs street-model.test.mjs && node test.cjs && node comparison.test.cjs && node review.test.cjs && node folders.test.cjs && node trace.test.cjs && node archive.test.cjs && node impact.test.cjs && node coverage.test.cjs && node import-examples.test.cjs && node portable.test.cjs && node street.test.cjs && node street-film.test.cjs && npm run test:examples",
+    "test": "node build.cjs && node --test data.test.mjs v2.test.mjs review.test.mjs folders.test.mjs trace.test.mjs archive.test.mjs source.test.mjs impact.test.mjs history.test.mjs coverage.test.mjs module-imports.test.mjs portable.test.mjs street-model.test.mjs && node test.cjs && node comparison.test.cjs && node review.test.cjs && node folders.test.cjs && node file-links.test.cjs && node trace.test.cjs && node archive.test.cjs && node impact.test.cjs && node coverage.test.cjs && node import-examples.test.cjs && node portable.test.cjs && node street.test.cjs && node street-film.test.cjs && npm run test:examples",
     "demo:city": "node scripts/city-demo.cjs",
     "test:coverage": "node scripts/test-coverage.cjs",
     "build": "node build.cjs",

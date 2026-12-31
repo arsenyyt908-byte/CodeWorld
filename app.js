@@ -1,6 +1,10 @@
 import { currentDistrict, publicPage, districtBase } from "./scope.mjs";
 import {
   fetchCity,
+  fileSpec,
+  fileURLCity,
+  sourceFocus,
+  sourceLink,
   folderSpec,
   folderURLCity,
   publicScope,
@@ -996,7 +1000,18 @@ function selectTower(f, coverageLine) {
     a.href = githubFile(f);
     a.target = "_blank";
     a.rel = "noopener";
-    a.textContent = activeCity.profile ? "GitHub ↗" : "View source ↗";
+    const lines =
+      !movie && activeCity.sourceFocus?.path === f.path
+        ? activeCity.sourceFocus.lines
+        : "";
+    a.textContent = activeCity.profile
+      ? "GitHub ↗"
+      : lines
+        ? "View " +
+          (lines.includes("-") ? "lines " : "line ") +
+          lines.replaceAll("L", "").replace("-", "–") +
+          " on GitHub ↗"
+        : "View source ↗";
     p.append(a);
   }
   const walkHere = document.createElement("button");
@@ -1153,17 +1168,19 @@ function exitStreet() {
 function githubFile(f) {
   return activeCity.profile
     ? "https://github.com/" + (f.owner ? f.path : repo.slice(1) + "/" + f.path)
-    : "https://github.com/" +
-        repo +
-        "/blob/" +
-        (activeCity.demo && !movie ? demo.sha : ref) +
-        "/" +
-        f.path.split("/").map(encodeURIComponent).join("/");
+    : sourceLink(
+        repo,
+        activeCity.demo && !movie ? demo.sha : ref,
+        f.path,
+        movie ? null : activeCity.sourceFocus,
+      );
 }
 function walkLink(params) {
   const requested = params.get("walk");
   enterStreet(
-    requested === "1" ? undefined : requested,
+    requested === "1" && !items.some((f) => f.path === requested)
+      ? undefined
+      : requested,
     params.get("light"),
     params.get("weather"),
   );
@@ -1248,7 +1265,7 @@ function enterStreet(start, daylight, weatherMode) {
       ? null
       : (file, clock, sky) => {
           if (city !== activeCity || !street) return;
-          const url = cityURL(),
+          const url = cityURL(file.path),
             params = new URLSearchParams(url.hash.slice(1));
           params.delete("file");
           params.set("walk", file.path);
@@ -1599,6 +1616,16 @@ $("form").onsubmit = (e) => {
   e.preventDefault();
   const input = $("#url").value;
   run("Reading GitHub…", async (signal) => {
+    const file = fileSpec(input);
+    if (file) {
+      const city = await fileURLCity(file, signal);
+      return () => {
+        versions.hidden = true;
+        $("#url").value = city.name;
+        load(city);
+        pickPath(city.sourceFocus.path);
+      };
+    }
     const folder = folderSpec(input);
     if (folder) {
       const city = await folderURLCity(folder, 1, signal);
@@ -2905,7 +2932,7 @@ const importExamples =
         walk: walkLink,
       })
     : null;
-function cityURL() {
+function cityURL(path = selectedFile) {
   const url = new URL("https://arsenyyt908-byte.github.io/CodeWorld/");
   const params = new URLSearchParams();
   if (activeCity.importExample) {
@@ -2944,8 +2971,14 @@ function cityURL() {
   if (activeCity.index && !!activeCity.folderColors !== !!activeCity.sampleTag)
     params.set("color", activeCity.folderColors ? "folder" : "type");
   if (activeCity.page > 1) params.set("page", activeCity.page);
-  if (activeCity.index && selectedFile && !trace.active)
-    params.set("file", selectedFile);
+  if (activeCity.index && path && !trace.active) {
+    params.set("file", path);
+    const focus = activeCity.sourceFocus;
+    if (!movie && focus?.path === path) {
+      if (focus.lines) params.set("lines", focus.lines);
+      if (focus.plain) params.set("plain", "1");
+    }
+  }
   if (activeCity.demo && trace.active) {
     const state = trace.state;
     params.set("trace", state.start);
@@ -3142,6 +3175,13 @@ function openLink() {
     const city = scope
       ? await folderURLCity({ name, ref: revision, scope }, page, signal)
       : publicPage(await fetchCity(name, revision, signal), "", page);
+    const linkedPath = params.get("walk") || params.get("file");
+    if (revision !== "HEAD" && city.files.some((f) => f.path === linkedPath))
+      city.sourceFocus = sourceFocus(
+        linkedPath,
+        params.get("lines"),
+        params.get("plain"),
+      );
     return () => {
       versions.hidden = true;
       $("#url").value = name;

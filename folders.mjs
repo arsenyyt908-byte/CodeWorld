@@ -1,5 +1,11 @@
 import { api, repository, parseTree } from "./data.mjs";
-import { projectPath, publicPage, byPath } from "./scope.mjs";
+import {
+  projectPath,
+  publicPage,
+  byPath,
+  MAX_FILES,
+  parentOf,
+} from "./scope.mjs";
 import sample from "./vscode-demo.json" with { type: "json" };
 
 const hash = /^[\da-f]{40}$/i;
@@ -32,19 +38,19 @@ export async function codeSample(scope = "", page = 1) {
   );
 }
 
-// Resolve only a github.com tree URL. An encoded slash is allowed inside
-// the branch component, never as an extra segment in a directory name.
-export function folderSpec(input) {
+// Parse the original path before any URL normalization. Only the revision
+// component may encode a slash. A path component cannot escape its folder.
+function gitPath(input, kind) {
   const match =
-    /^(?:https?:\/\/github\.com\/)?([\w.-]+\/[\w.-]+)\/tree\/([^/?#]+)(?:\/([^?#]*))?(?:[?#].*)?$/i.exec(
+    /^(?:https?:\/\/github\.com\/)?([\w.-]+\/[\w.-]+)\/(tree|blob)\/([^/?#]+)(?:\/([^?#]*))?(?:\?([^#]*))?(?:#(.*))?$/i.exec(
       input.trim(),
     );
-  if (!match) return null;
-  let ref, scope;
+  if (!match || match[2].toLowerCase() !== kind) return null;
+  const raw = match[4] || "";
+  let ref, path;
   try {
-    ref = decodeURIComponent(match[2]);
-    scope = (match[3] || "")
-      .replace(/\/+$/, "")
+    ref = decodeURIComponent(match[3]);
+    path = (kind === "tree" ? raw.replace(/\/+$/, "") : raw)
       .split("/")
       .map((s) => {
         const part = decodeURIComponent(s);
@@ -52,12 +58,66 @@ export function folderSpec(input) {
         return part;
       })
       .join("/");
+    if (!projectPath(ref) || ((path || kind === "blob") && !projectPath(path)))
+      throw Error();
   } catch {
-    throw Error("Invalid GitHub folder URL.");
+    throw Error(
+      kind === "tree"
+        ? "Invalid GitHub folder URL."
+        : "Invalid GitHub file URL.",
+    );
   }
-  if (!projectPath(ref) || (scope && !projectPath(scope)))
-    throw Error("Invalid GitHub folder URL.");
-  return { name: repository(match[1]), ref, scope };
+  return {
+    name: repository(match[1]),
+    ref,
+    path,
+    query: match[5],
+    fragment: match[6],
+  };
+}
+
+export function folderSpec(input) {
+  const parsed = gitPath(input, "tree");
+  if (!parsed) return null;
+  const { name, ref, path: scope } = parsed;
+  return { name, ref, scope };
+}
+
+// Keep only GitHub's plain-text switch and a positive, ordered line range.
+// Never forward unrelated query strings or arbitrary fragments into a city.
+export function sourceFocus(path, fragment, plain) {
+  if (!projectPath(path)) return null;
+  const m = /^L([1-9]\d{0,8})(?:-L([1-9]\d{0,8}))?$/i.exec(fragment || "");
+  let lines = "";
+  if (m && (!m[2] || Number(m[2]) >= Number(m[1])))
+    lines = "L" + m[1] + (m[2] && m[2] !== m[1] ? "-L" + m[2] : "");
+  return { path, lines, plain: plain === "1" };
+}
+
+export function fileSpec(input) {
+  const parsed = gitPath(input, "blob");
+  if (!parsed) return null;
+  const { name, ref, path, fragment, query } = parsed;
+  return {
+    name,
+    ref,
+    focus: sourceFocus(path, fragment, new URLSearchParams(query).get("plain")),
+  };
+}
+
+export function sourceLink(name, ref, path, focus) {
+  let url =
+    "https://github.com/" +
+    name +
+    "/blob/" +
+    ref +
+    "/" +
+    path.split("/").map(encodeURIComponent).join("/");
+  if (focus?.path === path) {
+    if (focus.plain) url += "?plain=1";
+    if (focus.lines) url += "#" + focus.lines;
+  }
+  return url;
 }
 
 export async function resolveFolderRef(name, ref, signal, expected) {
@@ -152,4 +212,72 @@ export async function folderURLCity(spec, page, signal) {
   const name = repository(spec.name);
   const ref = await resolveFolderRef(name, spec.ref, signal);
   return publicScope({ name, ref }, spec.scope, page, signal);
+}
+
+// In a browser URL, feature/ui/src/x.ts might mean a branch called
+// feature/ui and a file called src/x.ts. Match actual branch names at
+// segment boundaries. A tag or short commit falls back to revision lookup.
+async function fileRevision(name, spec, signal) {
+  const { ref, focus } = spec;
+  if (
+    !hash.test(ref) &&
+    ref !== "HEAD" &&
+    !ref.includes("/") &&
+    focus.path.includes("/")
+  ) {
+    const matches = await api(
+      name,
+      "git/matching-refs/heads/" + encodeURIComponent(ref),
+      signal,
+    );
+    if (!Array.isArray(matches)) throw Error("Unexpected GitHub branch data.");
+    const full = ref + "/" + focus.path;
+    let branch;
+    for (const item of matches) {
+      if (
+        !item?.ref?.startsWith("refs/heads/") ||
+        item.object?.type !== "commit" ||
+        !hash.test(item.object.sha)
+      )
+        continue;
+      const label = item.ref.slice("refs/heads/".length);
+      if (!projectPath(label) || !full.startsWith(label + "/")) continue;
+      if (branch)
+        throw Error(
+          "Ambiguous branch name. Press Y on GitHub to copy a permalink.",
+        );
+      branch = {
+        ref: item.object.sha,
+        focus: { ...focus, path: full.slice(label.length + 1) },
+      };
+    }
+    if (branch) return branch;
+  }
+  return { ref: await resolveFolderRef(name, ref, signal), focus };
+}
+
+// GitHub file links identify a single tower. Pin its revision before finding
+// the page so an advancing branch cannot change the target during navigation.
+export async function fileURLCity(spec, signal) {
+  const name = repository(spec.name);
+  const { ref, focus } = await fileRevision(name, spec, signal);
+  const { path } = focus;
+  const parent = parentOf(path);
+  let city = await fetchCity(name, ref, signal);
+  if (city.index.truncated && parent) {
+    signal.throwIfAborted();
+    city = await publicScope(city, parent, 1, signal);
+  }
+  const offset = city.index.entries.findIndex((entry) => entry.path === path);
+  if (offset < 0) {
+    if (city.index.truncated)
+      throw Error(
+        "GitHub returned a partial tree without this file. Try opening the project locally.",
+      );
+    throw Error(
+      "File not found at this revision. For branches with slashes, copy a GitHub permalink with Y.",
+    );
+  }
+  const page = 1 + Math.floor(offset / MAX_FILES);
+  return { ...publicPage(city, city.scope, page), sourceFocus: focus };
 }

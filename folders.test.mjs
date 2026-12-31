@@ -13,6 +13,10 @@ import { indexFolder, localPage } from "./data.mjs";
 import {
   codeSample,
   folderSpec,
+  fileSpec,
+  fileURLCity,
+  sourceFocus,
+  sourceLink,
   fetchCity,
   publicScope,
   folderURLCity,
@@ -243,4 +247,192 @@ test("a pinned city rejects a malformed commit before fetching and keeps a valid
   assert.equal(city.ref, ref);
   assert.equal(city.files[0].path, "app.js");
   assert.equal(fetch.mock.callCount(), 1);
+});
+
+test("GitHub file links preserve Unicode paths, escaped branches, plain view and line anchors only", () => {
+  const spec = fileSpec(
+    " https://github.com/a/b/blob/release%2Fnext/тест/Score%20%231.luau?token=discard&plain=1#L7-L12 ",
+  );
+  assert.deepEqual(spec, {
+    name: "a/b",
+    ref: "release/next",
+    focus: { path: "тест/Score #1.luau", lines: "L7-L12", plain: true },
+  });
+  const commit = "f".repeat(40);
+  assert.equal(
+    sourceLink(spec.name, commit, spec.focus.path, spec.focus),
+    "https://github.com/a/b/blob/" +
+      commit +
+      "/%D1%82%D0%B5%D1%81%D1%82/Score%20%231.luau?plain=1#L7-L12",
+  );
+  assert.equal(
+    sourceLink(spec.name, commit, "other.md", spec.focus),
+    "https://github.com/a/b/blob/" + commit + "/other.md",
+  );
+  assert.equal(fileSpec("a/b/blob/main/foo.ts#L3-L3").focus.lines, "L3");
+  assert.equal(fileSpec("a/b/blob/main/a+b.ts#L2").focus.path, "a+b.ts");
+  for (const fragment of [
+    "section",
+    "L12-L2",
+    "L0",
+    "L-1",
+    "L3.8",
+    "L3?plain=1",
+    "L1000000000",
+    "L9-L20#L7",
+  ])
+    assert.equal(sourceFocus("x.rb", fragment, "0").lines, "", fragment);
+  assert.equal(sourceFocus(null, "L3", "1"), null);
+  assert.equal(sourceFocus("x", "L23", "yes").plain, false);
+});
+
+test("file parsing keeps other input modes separate and rejects ambiguous paths", () => {
+  for (const input of [
+    "https://example.org/a/b/blob/main/a",
+    "a/b",
+    "a/b/tree/main/a",
+    "a/b/pull/1",
+    "@developer",
+    "https://github.com.example.org/a/b/blob/main/a",
+  ])
+    assert.equal(fileSpec(input), null, input);
+  for (const input of [
+    "a/b/blob/main/",
+    "a/b/blob/main",
+    "a/b/blob/main/%2e%2e/a",
+    "a/b/blob/main/a%2Fb",
+    "a/b/blob/main/%5C",
+    "a/b/blob/%00/foo",
+    "a/b/blob/main/a//b",
+    "a/b/blob/main/%ff",
+    "a/b/blob/main/f.js/",
+  ])
+    assert.throws(() => fileSpec(input), /Invalid GitHub file URL/, input);
+});
+
+test("opening a file resolves once, selects the right page and never fetches source bodies", async (t) => {
+  const head = "d".repeat(40),
+    treeId = "b".repeat(40),
+    requests = [];
+  const listing = Array.from({ length: MAX_FILES }, (_, i) => ({
+    type: "blob",
+    path: "src/" + i + ".js",
+    size: i,
+  }));
+  listing.unshift({ type: "blob", path: "z/late.js", size: 3 });
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    assert.equal(options.credentials, "omit");
+    const target = url.replace("https://api.github.com/repos/demo/app/", "");
+    requests.push(target);
+    if (target === "commits?per_page=1&sha=feature%2Fone")
+      return Response.json([{ sha: head }]);
+    assert.equal(target, "git/trees/" + head + "?recursive=1");
+    return Response.json({ sha: treeId, tree: listing });
+  });
+  const signal = new AbortController().signal;
+  const result = await fileURLCity(
+    fileSpec(
+      "https://github.com/demo/app/blob/feature%2Fone/z/late.js?x=drop#L42",
+    ),
+    signal,
+  );
+  assert.equal(result.page, 2);
+  assert.equal(result.total, MAX_FILES + 1);
+  assert.equal(result.ref, head);
+  assert.equal(result.sourceFocus.lines, "L42");
+  assert.deepEqual(result.files, [{ path: "z/late.js", size: 3 }]);
+  assert.equal(requests.length, 2);
+  const prefix = "demo/app/blob/" + head + "/";
+  await assert.rejects(
+    fileURLCity(fileSpec(prefix + "gone.js"), signal),
+    /File not found/,
+  );
+  assert.equal(requests.length, 3);
+});
+
+test("truncated repository file links fall back to the target folder at the same commit", async (t) => {
+  const head = "3".repeat(40),
+    root = "1".repeat(40),
+    sub = "2".repeat(40);
+  const data = new Map([
+    [
+      head + "?recursive=1",
+      {
+        sha: root,
+        truncated: true,
+        tree: [{ type: "blob", path: "README.md", size: 42 }],
+      },
+    ],
+    [root, { sha: root, tree: [{ type: "tree", path: "src", sha: sub }] }],
+    [
+      sub + "?recursive=1",
+      {
+        sha: sub,
+        tree: [{ type: "blob", path: "missing-from-root.py", size: 173 }],
+      },
+    ],
+  ]);
+  const requests = [];
+  t.mock.method(globalThis, "fetch", async (url) => {
+    const key = url.replace(
+      "https://api.github.com/repos/demo/repo/git/trees/",
+      "",
+    );
+    assert.ok(data.has(key), url);
+    requests.push(key);
+    return Response.json(data.get(key));
+  });
+  const result = await fileURLCity(
+    fileSpec("demo/repo/blob/" + head + "/src/missing-from-root.py#L12"),
+    new AbortController().signal,
+  );
+  assert.equal(result.scope, "src");
+  assert.equal(result.ref, head);
+  assert.equal(result.files[0].path, result.sourceFocus.path);
+  assert.deepEqual(requests, [...data.keys()]);
+});
+
+test("raw slashes in branch names resolve on component boundaries without treating a tag as a branch", async (t) => {
+  const sha = "a".repeat(40),
+    other = "b".repeat(40);
+  const requests = [];
+  const heads = [
+    { ref: "refs/heads/feature/u", object: { type: "commit", sha: other } },
+    { ref: "refs/heads/feature/ui", object: { type: "commit", sha } },
+    { ref: "refs/tags/feature/ui/src", object: { type: "commit", sha: other } },
+  ];
+  t.mock.method(globalThis, "fetch", async (url) => {
+    const key = url.replace("https://api.github.com/repos/demo/files/", "");
+    requests.push(key);
+    if (key === "git/matching-refs/heads/feature") return Response.json(heads);
+    if (key === "git/matching-refs/heads/v3.0.0") return Response.json([]);
+    if (key === "commits?per_page=1&sha=v3.0.0")
+      return Response.json([{ sha }]);
+    assert.equal(key, "git/trees/" + sha + "?recursive=1");
+    return Response.json({
+      sha: other,
+      tree: [{ type: "blob", path: "src/app.js", size: 100 }],
+    });
+  });
+  const open = (route) =>
+    fileURLCity(
+      fileSpec("demo/files/blob/" + route + "/src/app.js#L38"),
+      new AbortController().signal,
+    );
+  const branch = await open("feature/ui");
+  assert.equal(branch.ref, sha);
+  assert.deepEqual(branch.sourceFocus, {
+    path: "src/app.js",
+    lines: "L38",
+    plain: false,
+  });
+  assert.equal(requests.length, 2);
+  assert.equal((await open("v3.0.0")).sourceFocus.path, "src/app.js");
+  assert.equal(requests.length, 5);
+  heads.push({
+    ref: "refs/heads/feature",
+    object: { type: "commit", sha: other },
+  });
+  await assert.rejects(open("feature/ui"), /Ambiguous branch/);
+  assert.equal(requests.length, 6);
 });
