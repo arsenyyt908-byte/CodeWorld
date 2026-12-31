@@ -4,6 +4,8 @@
 
 The source guide highlights the line that leads to the next file. Choose a tower to read its code. **Copy link** shares that exact file, and **Download ZIP** saves every file in the example. Follow [a Go package with two source files](https://arsenyyt908-byte.github.io/CodeWorld/examples.html#go), [a Rust module](https://arsenyyt908-byte.github.io/CodeWorld/examples.html#rust-2) or [a C++ header](https://arsenyyt908-byte.github.io/CodeWorld/examples.html#cpp-2). No WebGL is required to read or download the examples.
 
+To start a 3D walk at the file you are reading, choose **Walk from this file**. Try [the import in Hud/init.luau](https://arsenyyt908-byte.github.io/CodeWorld/examples.html#luau-2), press **N** to reach `Score Counter.luau` and **Esc** to see the full route.
+
 [Open the Luau example](https://arsenyyt908-byte.github.io/CodeWorld/#imports=luau) and choose **View source**. The launch script waits for `Hud`. Close the source, choose step 2 and open the source again. The highlighted `require` explains how `Hud/init.luau` reaches a file named `Score Counter.luau`. The last step opens the destination itself.
 
 To try this with your own code, choose **Open folder** or **Open ZIP**, pick a tower and select **Trace imports**. **Imports** follows dependencies and **Used by** follows callers. Select a result to see a shortest path in import order. In VS Code, right-click a saved file and choose **CodeWorld: Trace Imports**. Select **Open in VS Code** on a step to jump to the import in your editor.

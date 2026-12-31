@@ -13,6 +13,7 @@ import { setupCoverage } from "./coverage-ui.mjs";
 import { band, coverageBands, percent } from "./coverage.mjs";
 import { setupImpact } from "./impact-ui.mjs";
 import { streets } from "./living.mjs";
+import { streetView } from "./street-ui.mjs";
 import { setupReportView } from "./cli/view.mjs";
 import { setupCityTable } from "./portable-view.mjs";
 import { setupCityExport } from "./portable-ui.mjs";
@@ -107,6 +108,7 @@ canvas.addEventListener("webglcontextlost", (e) => {
     stopVideo(true);
     playing(false);
   }
+  exitStreet();
   contextLost = true;
   note("Graphics paused. Waiting for WebGL to recover…");
 });
@@ -122,7 +124,8 @@ ctrl.addEventListener("change", invalidate);
 ctrl.maxPolarAngle = 1.49;
 ctrl.enableDamping = true;
 ctrl.minDistance = 1.2;
-let tour = null,
+let street = null,
+  tour = null,
   route = null,
   flight,
   air,
@@ -332,6 +335,7 @@ function reviewColor(f) {
   return color;
 }
 function build() {
+  exitStreet();
   overlay?.dispose();
   overlay = null;
   if (scene) {
@@ -749,6 +753,7 @@ function fitDistance(
   return distance;
 }
 function load(city, initialMovie) {
+  exitStreet();
   exitMovie();
   for (const dialog of [
     $("#zipDialog"),
@@ -988,20 +993,17 @@ function selectTower(f, coverageLine) {
   }
   if (!local && !activeCity.comparison) {
     let a = document.createElement("a");
-    a.href = activeCity.profile
-      ? "https://github.com/" +
-        (f.owner ? f.path : repo.slice(1) + "/" + f.path)
-      : "https://github.com/" +
-        repo +
-        "/blob/" +
-        (activeCity.demo && !movie ? demo.sha : ref) +
-        "/" +
-        f.path.split("/").map(encodeURIComponent).join("/");
+    a.href = githubFile(f);
     a.target = "_blank";
     a.rel = "noopener";
     a.textContent = activeCity.profile ? "GitHub ↗" : "View source ↗";
     p.append(a);
   }
+  const walkHere = document.createElement("button");
+  walkHere.textContent = "Walk here";
+  walkHere.className = "walkHere";
+  walkHere.onclick = () => enterStreet(f.path);
+  p.append(walkHere);
   folders.decorate(p, f);
   const dismiss = document.createElement("button");
   dismiss.className = "dismiss";
@@ -1116,8 +1118,7 @@ const lockFailed = () =>
   );
 document.onpointerlockerror = lockFailed;
 $("#fly").hidden = !canvas.requestPointerLock;
-let walking = false,
-  focusAfterFlight = null,
+let focusAfterFlight = null,
   aimTime = 0;
 $("#route").onclick = () => {
   toolsDialog.close();
@@ -1134,14 +1135,137 @@ $("#route").onclick = () => {
   $("#routeStop").hidden = false;
 };
 $("#routeStop").onclick = center;
-$("#walk").hidden = !!editor || !canvas.requestPointerLock;
-$("#walk").onclick = () => {
-  toolsDialog.close();
-  enterCamera(true);
-};
-$("#fly").onclick = () => enterCamera(false);
-async function enterCamera(onFoot) {
-  walking = onFoot;
+$("#walk").onclick = $("#walkQuick").onclick = () => enterStreet();
+$("#traceWalk").onclick = () => enterStreet(trace.exportData.path?.[0]);
+$("#fly").onclick = enterCamera;
+let sourceRequest = null;
+function exitStreet() {
+  if (!street) return;
+  if (sourceRequest && sourceRequest === pending) stop();
+  sourceRequest = null;
+  const old = street;
+  street = null;
+  old.dispose();
+  keys.clear();
+  pointer = down = null;
+  invalidate();
+}
+function githubFile(f) {
+  return activeCity.profile
+    ? "https://github.com/" + (f.owner ? f.path : repo.slice(1) + "/" + f.path)
+    : "https://github.com/" +
+        repo +
+        "/blob/" +
+        (activeCity.demo && !movie ? demo.sha : ref) +
+        "/" +
+        f.path.split("/").map(encodeURIComponent).join("/");
+}
+function walkLink(params) {
+  const requested = params.get("walk");
+  enterStreet(
+    requested === "1" ? undefined : requested,
+    params.get("light"),
+    params.get("weather"),
+  );
+}
+function enterStreet(start, daylight, weatherMode) {
+  if (
+    street ||
+    !items?.length ||
+    capture ||
+    contextLost ||
+    document.pointerLockElement
+  )
+    return;
+  if (toolsDialog.open) toolsDialog.close();
+  if (movie) playing(false);
+  if (morph) animateRevision(1);
+  const visible = items.filter(
+    (f) => f.h > 0 && (!movie || movie.frames[movie.index].sizes.has(f.path)),
+  );
+  if (!visible.length) {
+    note("No buildings in this snapshot.");
+    return;
+  }
+  stopTour();
+  stop();
+  tip.hidden = true;
+  pointer = down = null;
+  const city = activeCity;
+  const focus = trace.active ? trace.exportData : null;
+  const origin =
+    start ||
+    focus?.chosen ||
+    selectedFile ||
+    (city.demo ? "lib/express.js" : null);
+  const canShare =
+    !movie &&
+    !editor &&
+    !reportNode &&
+    !city.comparison &&
+    !city.coverage &&
+    (!local || city.importExample);
+  const visitSource =
+    !movie &&
+    !city.comparison &&
+    !city.coverage &&
+    city.local &&
+    !reportNode &&
+    (editor || (city.index && viewSource));
+  street = streetView({
+    files: visible,
+    blocks: roads,
+    span,
+    project: repo,
+    renderer,
+    graph,
+    itinerary: focus?.path || [],
+    start: origin,
+    light: daylight || light.value,
+    sky: weatherMode || weather.value,
+    traffic: traffic.checked,
+    profile: city.profile,
+    editor: !!editor,
+    publicLink:
+      !local && !movie && !reportNode && !editor && !city.comparison
+        ? githubFile
+        : null,
+    source: !visitSource
+      ? null
+      : (file, target) => {
+          if (editor)
+            editor.postMessage({
+              type: "open",
+              path: file.path,
+              ...(target ? { importTarget: target } : {}),
+            });
+          else {
+            viewSource(city, file.path, target);
+            sourceRequest = pending;
+          }
+        },
+    share: !canShare
+      ? null
+      : (file, clock, sky) => {
+          if (city !== activeCity || !street) return;
+          const url = cityURL(),
+            params = new URLSearchParams(url.hash.slice(1));
+          params.delete("file");
+          params.set("walk", file.path);
+          if (clock !== "Night") params.set("light", clock);
+          if (sky !== "Clear") params.set("weather", sky);
+          url.hash = params.toString();
+          return url.href;
+        },
+    details(file) {
+      exitStreet();
+      if (trace.active) trace.close(file.path);
+      else selectTower(file);
+    },
+    exit: exitStreet,
+  });
+}
+async function enterCamera() {
   stopTour();
   focusAfterFlight = null;
   flight.reset();
@@ -1155,6 +1279,7 @@ async function enterCamera(onFoot) {
 }
 const keys = new Set();
 window.onkeydown = (e) => {
+  if (street) return;
   if (!ctrl.enabled) {
     if (e.code === "Space") e.preventDefault();
     keys.add(e.code);
@@ -1175,22 +1300,16 @@ document.onpointerlockchange = () => {
   document.body.classList.toggle("flying", !ctrl.enabled);
   $("#flightHud").hidden = ctrl.enabled;
   $("#targetName").textContent = "";
-  $("#flightStatus").textContent = walking ? "STREET VIEW" : "FREE FLIGHT";
+  $("#flightStatus").textContent = "FREE FLIGHT";
   aimTime = 0;
   keys.clear();
   tip.hidden = true;
   if (!ctrl.enabled) {
     atOverview = false;
     camera.rotation.order = "YXZ";
-    if (walking) {
-      const street = roads.reduce((a, b) => (a.w > b.w ? a : b));
-      camera.position.set(street.x + 0.38, 0.55, street.z + 0.32);
-      camera.rotation.set(0.1, -1.47, 0, "YXZ");
-      note("WASD walk · Mouse look · Esc exit");
-    } else
-      note(
-        "WASD fly · Q/E down/up · Shift boost · Space brake · Click a tower · Esc exit",
-      );
+    note(
+      "WASD fly · Q/E down/up · Shift boost · Space brake · Click a tower · Esc exit",
+    );
   } else {
     note("");
     center();
@@ -1225,6 +1344,11 @@ function frame(t) {
     ? 1 / capture.fps
     : Math.min(0.05, (t - last) / 1000);
   last = t;
+  if (street) {
+    if (!document.hidden && !contextLost) street.draw(dt, t);
+    requestAnimationFrame(frame);
+    return;
+  }
   if (morph) animateRevision(dt);
   if (capture?.fixed) {
     paint(((movie.frames.length - 1) * capture.index) / (capture.count - 1));
@@ -1254,25 +1378,6 @@ function frame(t) {
     if (tour) orbit(dt);
     else glide(dt);
     ctrl.update(dt);
-  } else if (walking) {
-    const forward = Number(keys.has("KeyW")) - Number(keys.has("KeyS")),
-      right = Number(keys.has("KeyD")) - Number(keys.has("KeyA"));
-    if (forward || right) {
-      const speed = (dt * 3) / Math.hypot(forward, right),
-        yaw = camera.rotation.y;
-      const dx = speed * (right * Math.cos(yaw) - forward * Math.sin(yaw)),
-        dz = speed * (-right * Math.sin(yaw) - forward * Math.cos(yaw));
-      const p = camera.position;
-      const clear = (x, z) =>
-        Math.max(Math.abs(x), Math.abs(z)) < span * 0.56 &&
-        !items.some(
-          (f) =>
-            f.h > 0 && Math.abs(f.x - x) < 0.72 && Math.abs(f.z - z) < 0.72,
-        );
-      if (clear(p.x + dx, p.z)) p.x += dx;
-      if (clear(p.x, p.z + dz)) p.z += dz;
-    }
-    invalidate();
   } else {
     invalidate();
     const speed = flight.update(camera, keys, span, dt);
@@ -2319,6 +2424,7 @@ $("#openTools").onclick = () => {
 window.addEventListener("keydown", (e) => {
   if (
     e.key === "/" &&
+    !street &&
     !$("dialog[open]") &&
     ctrl.enabled &&
     !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)
@@ -2796,6 +2902,7 @@ const importExamples =
         run,
         load,
         openRoute: trace.open,
+        walk: walkLink,
       })
     : null;
 function cityURL() {
@@ -2992,6 +3099,7 @@ function openLink() {
       if (!opened || (params.has("via") && !trace.state.end))
         note("This import path is unavailable in the current view.");
     } else if (activeCity.index) pickPath(params.get("file"));
+    if (params.has("walk")) walkLink(params);
   };
   if (params.has("battle")) {
     compare(params.get("battle").split(","), apply);

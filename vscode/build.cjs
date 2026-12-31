@@ -9,7 +9,7 @@ const manifest = {
   version,
   publisher: "arsenyyt908-byte",
   description:
-    "Explore code as a 3D city. Trace imports, export an offline HTML map, review test coverage and replay Git history.",
+    "Walk through your code as a 3D city. Follow imports into the editor, export offline maps and replay Git history.",
   categories: ["Visualization", "Other"],
   keywords: [
     "code city",

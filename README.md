@@ -1,16 +1,34 @@
 # CodeWorld
 
-**Explore a codebase as a 3D city.** Every file becomes a tower. Top-level folders form districts. Fly between them, inspect a file or compare the skyline across commits.
+**Walk through your code as a 3D city.** Each file is a building. Folders form districts. Follow an import through the streets, open its source or see how the skyline changed across commits.
 
-**[Launch the demo](https://arsenyyt908-byte.github.io/CodeWorld/)** · **[VS Code 2.9.0 extension](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.9.0/CodeWorld-2.9.0.vsix)** · [Download the standalone HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html) · [Language catalog](LANGUAGES.md) · [Release notes](CHANGELOG.md) · [Русский](README.ru.md)
+**[Launch the demo](https://arsenyyt908-byte.github.io/CodeWorld/)** · **[VS Code 3.0.0 extension](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.0.0/CodeWorld-3.0.0.vsix)** · [Download the standalone HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html) · [Language catalog](LANGUAGES.md) · [Release notes](CHANGELOG.md) · [Русский](README.ru.md)
 
 [**Explore 21 import examples**](https://arsenyyt908-byte.github.io/CodeWorld/examples.html) · [Watch the 35-second walkthrough](https://youtu.be/50AgW774-EE) · [VS Code in 29 seconds](https://youtube.com/shorts/DXFt10dlDAg) · [Offline Git reports](cli/README.md)
+
+[![Follow express.js to application.js and utils.js at street level](docs/street.webp)](https://arsenyyt908-byte.github.io/CodeWorld/#walk=lib%2Fexpress.js)
+
+## Walk through the code
+
+**[Walk through Express](https://arsenyyt908-byte.github.io/CodeWorld/#walk=lib%2Fexpress.js)** · [Follow four Luau files](https://arsenyyt908-byte.github.io/CodeWorld/#imports=luau&walk=1) · [Watch the 1080p60 MP4](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.0.0/CodeWorld-3.0.0-Street-View.mp4)
+
+Where does `require(script["Score Counter"])` take you? [Start at the import in Luau](https://arsenyyt908-byte.github.io/CodeWorld/examples.html#luau-2) and choose **Walk from this file**. Open **View source** to read the highlighted line, then press **N** to walk to the counter. The next step leads to the star beside the score.
+
+- **Start anywhere.** Choose **Walk** in the city, **Walk here** on a tower or **Walk path** on an import route. Select a building on the mini-map or press **/** to find one by name.
+- **Look around.** Drag or use the arrow keys. Move with **WASD**, hold **Shift** to run and press **E** to select the building in your sights. On a phone, drag the joystick to move, swipe to look and tap a tower. **Esc** returns to the previous view.
+- **Follow a link.** The links button lists direct imports and callers when available. In VS Code, **Open in VS Code** jumps to the matching import when CodeWorld can locate it.
+
+### Save a short video
+
+In a browser with WebCodecs and an H.264 encoder, choose **MP4**. Check the suggested tour of up to four buildings. Choose landscape or portrait, select 1080p60 or 720p30, then **Render MP4 → Download MP4**. CodeWorld renders a silent sequence with fixed timestamps. It records only the city and its captions.
+
+Local projects start with numbered labels. Enable **Show file paths** only if the paths can be shared. Layout and building heights remain visible either way. Street sharing is disabled for private folders and ZIPs. Public links open the selected building, lighting and weather.
 
 [![Save a three-hop import route as an offline city, hide filenames and open the exported table.](docs/portable.webp)](https://arsenyyt908-byte.github.io/CodeWorld/city.html)
 
 ## Share a codebase as one offline HTML file
 
-[**Open CodeWorld’s own city**](https://arsenyyt908-byte.github.io/CodeWorld/city.html) · [Try an export with Luau](https://arsenyyt908-byte.github.io/CodeWorld/#imports=luau) · [Download the CLI](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.9.0/CodeWorld-CLI.cjs)
+[**Open CodeWorld’s own city**](https://arsenyyt908-byte.github.io/CodeWorld/city.html) · [Try an export with Luau](https://arsenyyt908-byte.github.io/CodeWorld/#imports=luau) · [Download the CLI](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.0.0/CodeWorld-CLI.cjs)
 
 Which file has the most direct importers? Open the city and switch to **Table view**. The table puts `data.mjs` first. Twenty files import it directly. Choose **Trace** to see another twelve that rely on it indirectly. This snapshot covers the 81 JavaScript files in [CodeWorld 2.8](https://github.com/arsenyyt908-byte/CodeWorld/tree/v2.8.0).
 
@@ -50,9 +68,9 @@ The CodeWorld 2.6 module tests ran 2,289 of 2,427 measured lines. They reached l
 
 The last snapshot in this demo has 112 files. One changed without gaining or losing a byte. Open **Changes → Same size** and select `package-lock.json`. Click a bar in the file’s size chart to jump to an earlier commit. A gap means the file was absent. **Snapshots** opens the printable table.
 
-**In VS Code**, install the [2.9.0 extension](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.9.0/CodeWorld-2.9.0.vsix) and run **CodeWorld: Git Time Machine** in a trusted local repository. Pick a tower and choose **Open snapshot** to read its committed contents. You can also focus a folder in the city and press **Time Machine** to replay just that folder.
+**In VS Code**, install the [3.0.0 extension](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.0.0/CodeWorld-3.0.0.vsix) and run **CodeWorld: Git Time Machine** in a trusted local repository. Pick a tower and choose **Open snapshot** to read its committed contents. You can also focus a folder in the city and press **Time Machine** to replay just that folder.
 
-**From a terminal**, download the [standalone CLI](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.9.0/CodeWorld-CLI.cjs) and run this inside your project with Git and Node.js 22 or newer.
+**From a terminal**, download the [standalone CLI](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.0.0/CodeWorld-CLI.cjs) and run this inside your project with Git and Node.js 22 or newer.
 
 ```sh
 node CodeWorld-CLI.cjs --timeline --steps 20 -o history.html
@@ -68,7 +86,7 @@ Open the one-file report in a browser. The history comes from local commits. You
 
 The diff between CodeWorld 2.3 and 2.4 lists 30 changed files. Another 20 unchanged files import something that changed. The example traces `review.test.mjs → review.mjs → data.mjs`. Only the last file changed.
 
-1. Compare two ZIPs in the browser or two local commits in [CodeWorld for VS Code](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.9.0/CodeWorld-2.9.0.vsix). Choose **Check impact**.
+1. Compare two ZIPs in the browser or two local commits in [CodeWorld for VS Code](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.0.0/CodeWorld-3.0.0.vsix). Choose **Check impact**.
 2. Pick one changed file or leave all changes selected. Choose **Base only** for old imports, **Head only** for the new snapshot or **Both snapshots** to check both independently.
 3. Filter by path, direct or indirect imports, or test names. Select a result to see a shortest path. **← Impact list** keeps your filters. **Copy checklist** copies matching file names and distances as Markdown, up to 200 rows or 64,000 characters.
 
@@ -154,7 +172,7 @@ Open **Compare** in the browser, enter a public GitHub repository and pick two b
 
 Compare checks Git object IDs and modes, so it catches equal-size edits. It compares two snapshots directly. A rename appears as one removal and one addition. Incomplete trees and pairs with more than 3,500 distinct file paths are rejected. The browser reads GitHub metadata and links to the source at each revision.
 
-**[Download the 2.9.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.9.0/CodeWorld-2.9.0.vsix)** to compare commits in a local repository. Select a modified tower and choose **Open diff in VS Code**. Both snapshots are read-only and your working tree stays untouched.
+**[Download the 3.0.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.0.0/CodeWorld-3.0.0.vsix)** to compare commits in a local repository. Select a modified tower and choose **Open diff in VS Code**. Both snapshots are read-only and your working tree stays untouched.
 
 ## CodeWorld in VS Code
 
@@ -173,7 +191,7 @@ Turn on **Git heat** to see which files changed most often over the last 50 loca
 code --install-extension arsenyyt908-byte.codeworld-city
 ```
 
-For manual installation, [download the 2.9.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.9.0/CodeWorld-2.9.0.vsix), press **F1** and run **Extensions: Install from VSIX…**.
+For manual installation, [download the 3.0.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.0.0/CodeWorld-3.0.0.vsix), press **F1** and run **Extensions: Install from VSIX…**.
 
 </details>
 
@@ -181,7 +199,7 @@ For manual installation, [download the 2.9.0 VSIX](https://github.com/arsenyyt90
 
 [Watch the walkthrough in Russian](https://youtu.be/Gcm1cvUByDQ)
 
-**Time Machine → Heatmap** counts additions, removals and edits across the loaded snapshots, including edits that preserve byte length. **Find & City → Walk streets** uses WASD and mouse look. Press Esc to exit. **City Score** rewards the number and variety of visible buildings and districts.
+**Time Machine → Heatmap** counts additions, removals and edits across the loaded snapshots, including edits that preserve byte length. **Find & City → Walk streets** uses WASD and drag to look. Press Esc to exit. **City Score** rewards the number and variety of visible buildings and districts.
 
 ### Living City
 
@@ -256,7 +274,7 @@ Use Node.js 22. Run `npm ci` followed by `npm run build`. Open `dist/index.html`
 
 `npm test` builds the app, runs the Node data tests and exercises desktop Chrome using controlled network responses. The default suite needs no live API access. Use `npm run test:online` to check Express and its history against GitHub. Set the environment variable `BROWSER_CHANNEL=msedge` to run the same tests in Edge. Both browser suites require the selected browser to be installed. Run `node test.cjs --preview` after a build to refresh the screenshot.
 
-Use `npm run test:cli` to test the self-contained report generator. Run `npm run demo:city` with the v2.8.0 commit available locally to regenerate the public import map. Run `node comparison.test.cjs --online`, `node review.test.cjs --online` and `node folders.test.cjs --online` after a build for live GitHub comparisons, PR and folder checks. [Rebuild the VS Code snapshot](https://github.com/arsenyyt908-byte/CodeWorld/blob/v2.9.0/scripts/vscode-demo.cjs) from its public file tree. The browser and the extension share the snapshot comparison logic in `comparison.mjs`. Navigation lives in `flight.mjs`, the comparison controls in `revisions-ui.mjs`, and the local Git adapter in `vscode/git.js`.
+Use `npm run test:cli` to test the self-contained report generator. Run `npm run demo:reports` with full history to rebuild the four public reports from pinned data. Run `npm run test:street` to check movement, street navigation, local privacy and MP4 export. Run `node comparison.test.cjs --online`, `node review.test.cjs --online` and `node folders.test.cjs --online` after a build for live GitHub comparisons, PR and folder checks. [Rebuild the VS Code snapshot](https://github.com/arsenyyt908-byte/CodeWorld/blob/v3.0.0/scripts/vscode-demo.cjs) from its public file tree. The browser and the extension share the snapshot comparison logic in `comparison.mjs`. Navigation lives in `flight.mjs`, the comparison controls in `revisions-ui.mjs`, and the local Git adapter in `vscode/git.js`.
 
 Contributions welcome, particularly language-aware dependency parsers, accessible navigation and file-level CI annotations. Include a test fixture or a screenshot for visual changes.
 

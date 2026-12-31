@@ -220,6 +220,7 @@ function render(projects, ru) {
       ${order.length > route.length ? `<div class="links extra"><span>${t("Other files", "Другие файлы")}</span> ${order.slice(route.length).map(fileLink).join(" ")}</div>` : ""}
       </div>
       <div class="bottom">
+      <a class="action" data-street href="./index.html#imports=${ex.id}&amp;walk=${encodeURIComponent(ex.start)}">${icons.arrow}${t("Walk from this file", "Начать прогулку")}</a>
       <a class="action" download="${name}.zip" href="data:application/zip;base64,${data}">${icons.zip}${t("Download ZIP", "Скачать ZIP")}</a>
       <button type="button" class="action" data-copy="url">${icons.link}${t("Copy link", "Скопировать ссылку")}</button>
       </div>
@@ -257,7 +258,7 @@ function render(projects, ru) {
   <a href="${github}">GitHub ${icons.out}</a>
   </div>
 </header>
-<p id="pending" class="wrap" role="status">${t("Loading source files…","Загружаю исходники…")}</p>
+<p id="pending" class="wrap" role="status">${t("Loading source files…", "Загружаю исходники…")}</p>
 <div class="wrap layout">
 <aside>
   <details open id="picker">

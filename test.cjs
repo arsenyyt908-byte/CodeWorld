@@ -140,7 +140,10 @@ async function test() {
     for (const width of [320, 390, 561, 701, 901, 1141, 1451, 1280]) {
       await p.setViewportSize({ width, height: 760 });
       assert(await install.isVisible());
-      assert(await p.isHidden("#saveCity"), "Offline export requires a local city");
+      assert(
+        await p.isHidden("#saveCity"),
+        "Offline export requires a local city",
+      );
       assert(
         await p.evaluate(() => {
           const controls = document.querySelectorAll(
@@ -222,13 +225,17 @@ async function test() {
     await p.click("#score");
     await wait("#scoreboard", "Tallest");
     await p.click("#walk");
-    await wait("#note", "WASD walk");
+    await p.waitForSelector("#streetHud");
+    assert.equal(await p.evaluate(() => document.pointerLockElement), null);
+    assert.ok(await p.locator("#streetName").textContent());
     await p.keyboard.down("w");
     await p.waitForTimeout(100);
     await p.keyboard.up("w");
-    await p.evaluate(() => document.exitPointerLock());
-    await p.waitForFunction(() => !document.pointerLockElement);
-    console.log("PASS Explore, city score, street walking and pointer release");
+    await p.keyboard.press("Escape");
+    await p.waitForSelector("#streetHud", { state: "hidden" });
+    console.log(
+      "PASS free flight, pointer release, city score and street walking",
+    );
 
     await p.click("#machine");
     await p.waitForSelector("#timeline");

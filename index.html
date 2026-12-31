@@ -6,7 +6,7 @@
   /><title>CodeWorld — Explore a GitHub repository as a 3D city</title>
   <meta
     name="description"
-    content="Explore a GitHub repository, local folder or ZIP as a 3D city. Trace imports, compare two versions and read changed lines in your browser."
+    content="Walk through a GitHub repository, local folder or ZIP as a 3D city. Follow imports, compare versions and export a video tour in your browser."
   />
   <meta
     property="og:title"
@@ -14,7 +14,7 @@
   />
   <meta
     property="og:description"
-    content="Fly through a 3D city built from your repository. Each tower is a file. Open the live demo in your browser."
+    content="Each tower is a file. Walk through Express, follow an import and see how a codebase fits together in 3D."
   />
   <meta property="og:type" content="website" />
   <meta
@@ -758,6 +758,7 @@
     /*history-ui*/
     /*coverage-ui*/
     /*portable-ui*/
+    /*street-css*/
   </style>
   <header>
     <b><i>◈</i> CodeWorld<span id="version">v__VERSION__ STABLE</span></b>
@@ -951,6 +952,7 @@
     <div class="traceHeading">
       <small id="traceLabel">IMPORT PATHS</small>
       <button id="backImpact" hidden>← Impact list</button>
+      <button id="traceWalk" title="Walk between files on this path">Walk path</button>
       <button id="traceExit" aria-label="Close import paths" title="Close (Esc)">×</button>
     </div>
     <button id="traceRoot" title="Change starting file"></button>
@@ -978,6 +980,7 @@
     </div>
     <div id="traceScope"></div>
   </section>
+  <!--street-ui-->
   <div id="flightHud" hidden>
     <div id="reticle" aria-hidden="true"></div>
     <div id="targetName"></div>
@@ -1045,6 +1048,7 @@
     <button id="openTools" title="Search (/) · Traffic · Weather · City Battle">
       ⌕ Find &amp; City
     </button>
+    <button id="walkQuick" title="Explore the city from street level">Walk</button>
     <button id="machine">▷ Time Machine</button>
     <button id="compareGit" title="Compare two branches, tags or commits">
       ⇄ Compare

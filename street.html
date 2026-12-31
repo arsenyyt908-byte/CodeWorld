@@ -1,0 +1,194 @@
+<section id="streetHud" aria-label="Street view" hidden>
+  <div
+    id="streetLook"
+    tabindex="0"
+    role="application"
+    aria-label="Walk with WASD. Drag or use arrow keys to look. Press E to select a tower, slash to find files, Escape to return."
+  ></div>
+  <div id="streetBar">
+    <button id="streetExit" title="Return to the city (Esc)">
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <path d="m9 4-6 6 6 6M3 10h14" /></svg
+      >Exit
+    </button>
+    <div id="streetIdentity">
+      <em>STREET VIEW</em><span id="streetProject"></span>
+    </div>
+    <div id="streetOptions">
+      <button
+        id="streetTime"
+        title="Change lighting"
+        aria-label="Change lighting"
+      ></button>
+      <button
+        id="streetWeather"
+        title="Change weather"
+        aria-label="Change weather"
+      ></button>
+      <button id="streetExport" title="Make a silent MP4 street tour" hidden>
+        MP4
+      </button>
+      <button id="streetShare" hidden title="Copy a link to this building">
+        Share
+      </button>
+    </div>
+    <button id="streetFind" title="Find a tower (/)">
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <circle cx="8" cy="8" r="5.5" />
+        <path d="m12 12 5 5" /></svg
+      >Find
+    </button>
+  </div>
+  <div id="streetMapBox">
+    <button
+      id="streetMap"
+      aria-label="Walk to a building on the map"
+      title="Choose a tower on the map"
+    ></button>
+    <div id="streetNorth" aria-hidden="true">N</div>
+    <button
+      id="streetZoom"
+      title="Switch between city and local map"
+      aria-label="Zoom map"
+      aria-pressed="false"
+    >
+      +
+    </button>
+  </div>
+  <div id="streetCross" aria-hidden="true"></div>
+  <button id="streetTarget" hidden title="Select this building (E)"></button>
+  <div id="streetReport" role="status" aria-live="polite" hidden></div>
+  <div id="streetTrip" hidden>
+    <span>Walking to <strong id="streetDestination"></strong></span>
+    <progress id="streetProgress" max="1" value="0"></progress>
+    <button id="streetSkip">Arrive now</button>
+    <button id="streetStop" aria-label="Stop walking">Stop</button>
+  </div>
+  <div id="streetPad" role="group" aria-label="Drag to move">
+    <span id="streetStick"></span>
+  </div>
+  <div id="streetCard">
+    <div id="streetTop">
+      <button
+        id="streetBack"
+        title="Return to previous tower"
+        aria-label="Previous tower"
+        hidden
+      >
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M3 8h10a4.5 4.5 0 0 1 0 9H9M7 3 2 8l5 5" />
+        </svg>
+      </button>
+      <div id="streetTitle">
+        <div id="streetWhere">
+          <em id="streetStep"></em><span id="streetFolder"></span>
+        </div>
+        <strong id="streetName" dir="ltr"></strong>
+      </div>
+      <button
+        id="streetHome"
+        title="Return to this tower"
+        aria-label="Stand at this tower"
+      >
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="10" cy="10" r="6" />
+          <circle cx="10" cy="10" r="2" />
+          <path d="M10 1v3m0 12v3M1 10h3m12 0h3" />
+        </svg>
+      </button>
+    </div>
+    <div id="streetMeta"></div>
+    <div id="streetActions">
+      <button id="streetSource">View source</button>
+      <a id="streetPublic" hidden target="_blank" rel="noopener noreferrer"
+        >GitHub ↗</a
+      >
+      <button id="streetLinks" hidden></button>
+      <button
+        id="streetInspect"
+        title="Return to the city with this file selected"
+      >
+        Details
+      </button>
+    </div>
+    <button id="streetNext" hidden>
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M2 15h8c5 0 5-10 10-10M12 3l6 2-1 6" />
+      </svg>
+      <span id="streetNextLabel">Walk to</span>
+      <strong id="streetNextName"></strong>
+      <kbd>N</kbd>
+    </button>
+  </div>
+  <div id="streetHelp">
+    <span><kbd>WASD</kbd> Move</span><span>Drag to look</span
+    ><span><kbd>E</kbd> Select</span><span><kbd>Shift</kbd> Run</span>
+  </div>
+  <div id="streetTouchHelp">Drag to look · Tap a tower</div>
+</section>
+<dialog id="streetFilm" aria-labelledby="filmTitle">
+  <div id="filmHead">
+    <h2 id="filmTitle">Export street tour</h2>
+    <button id="filmClose" aria-label="Close export">×</button>
+  </div>
+  <div id="filmStage">
+    <canvas
+      id="filmPreview"
+      width="480"
+      height="270"
+      aria-label="Preview of first building"
+    ></canvas>
+  </div>
+  <div id="filmPlan"></div>
+  <div id="filmFormat">
+    <label
+      >Frame
+      <select id="filmShape">
+        <option value="wide">16:9 · Landscape</option>
+        <option value="tall">9:16 · Portrait</option>
+      </select>
+    </label>
+    <label
+      >Quality
+      <select id="filmQuality">
+        <option value="60">1080p · 60 fps</option>
+        <option value="30">720p · 30 fps</option>
+      </select>
+    </label>
+  </div>
+  <label id="filmConsent"
+    ><input type="checkbox" id="filmNames" /> Show file paths on signs and
+    captions</label
+  >
+  <p id="filmPrivacy"></p>
+  <progress id="filmProgress" max="1" value="0" hidden></progress>
+  <div id="filmStatus" role="status" aria-live="polite"></div>
+  <div id="filmButtons">
+    <button id="filmRender">Render MP4</button>
+    <a id="filmDownload" download="CodeWorld-Street-View.mp4" hidden
+      >Download MP4</a
+    >
+  </div>
+</dialog>
+<dialog id="streetPicker" aria-labelledby="streetPickerTitle">
+  <div id="streetPickerHead">
+    <h2 id="streetPickerTitle">Walk to a tower</h2>
+    <button id="streetDismiss" aria-label="Close destination list">×</button>
+  </div>
+  <div id="streetOrigin"></div>
+  <div id="streetFilters">
+    <button data-walk-list="all">All</button>
+    <button data-walk-list="imports">Imports</button>
+    <button data-walk-list="users">Used by</button>
+  </div>
+  <input
+    id="streetQuery"
+    placeholder="Find a file or folder…"
+    autocomplete="off"
+    spellcheck="false"
+    aria-label="Find a destination"
+    type="search"
+  />
+  <div id="streetResults"></div>
+  <div id="streetMore"></div>
+</dialog>

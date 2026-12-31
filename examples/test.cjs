@@ -129,6 +129,12 @@ async function inspect(page, lang) {
           .locator(panel + (i % 2 === 0 ? " .follow" : " .current"))
           .click();
       assert.equal(await current(page), route[i]);
+      const street = await page
+        .locator(shown + " [data-street]")
+        .evaluate((a) => a.hash);
+      const params = new URLSearchParams(street.slice(1));
+      assert.equal(params.get("imports"), ex.id);
+      assert.equal(params.get("walk"), route[i]);
       assert.equal(
         await page
           .locator(shown + " .route [aria-current]")
@@ -491,6 +497,23 @@ async function run() {
         (/^ru(-|$)/i.test(lang) ? "examples.ru.html" : "examples.html") +
         "#luau",
     );
+    await page.goto(url("examples.ru.html") + "#luau-2");
+    const walk = page.locator("#luau [data-street]");
+    assert.match(await walk.textContent(), /Начать прогулку/);
+    await walk.click();
+    await page.locator('#streetCard[data-file="src/Hud/init.luau"]').waitFor();
+    await page.locator("#streetSource").click();
+    assert.match(
+      await page.locator("#sourceRows .sourceLine[aria-current]").innerText(),
+      /Score Counter/,
+    );
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("n");
+    await page
+      .locator('#streetCard[data-file="src/Hud/Score Counter.luau"]')
+      .waitFor();
+    await page.keyboard.press("Escape");
+    await page.locator("#traceRows .traceRow").first().waitFor();
     await noWebGL(browser);
     assert.deepEqual(errors, []);
     console.log(

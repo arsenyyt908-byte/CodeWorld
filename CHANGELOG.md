@@ -1,3 +1,28 @@
+# CodeWorld 3.0.0 Stable
+
+[**Walk through Express**](https://arsenyyt908-byte.github.io/CodeWorld/#walk=lib%2Fexpress.js) · [Try Luau](https://arsenyyt908-byte.github.io/CodeWorld/#imports=luau&walk=1) · [Watch the 1080p60 tour](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.0.0/CodeWorld-3.0.0-Street-View.mp4) · [Install the VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.0.0/CodeWorld-3.0.0.vsix) · [На русском](https://github.com/arsenyyt908-byte/CodeWorld/blob/v3.0.0/README.ru.md)
+
+Start at `lib/express.js` and follow the imports to `application.js` and `utils.js`. Each building is a file. You can read the code, pick a different route on the map or record a short tour.
+
+[![A street-level tour of three files in Express](https://raw.githubusercontent.com/arsenyyt908-byte/CodeWorld/v3.0.0/docs/street.webp)](https://arsenyyt908-byte.github.io/CodeWorld/#walk=lib%2Fexpress.js)
+
+### Explore on foot
+
+- Choose **Walk** in the city, **Walk here** on a building or **Walk path** on an import route. Use **WASD** to move, drag to look around and press **E** to select a tower. On a phone, use the joystick, swipe to look and tap a building.
+- Press **N** to follow the next connection, **/** to find another file and **Esc** to return to the overview. The mini-map shows your position. **Arrive now** skips the walk, and reduced motion skips it automatically.
+- Open [the second Luau example step](https://arsenyyt908-byte.github.io/CodeWorld/examples.html#luau-2) and choose **Walk from this file**. **View source** highlights the line that loads `Score Counter.luau`. In the VS Code extension, **Open in VS Code** jumps to the matching import when available.
+- Try the day, night, rain and fog controls. A shared link to a built-in example remembers the starting building, light and weather. Local folders and ZIPs have no public walk link.
+
+### Export a tour
+
+Choose **MP4** in a browser with WebCodecs and H.264 encoding. Preview a route of up to four buildings, choose portrait or landscape, then render a silent 1080p60 or 720p30 video. Local projects use numbered labels unless you enable **Show file paths**. CodeWorld renders the city and its captions directly without recording your screen.
+
+### Downloads
+
+Open **CodeWorld.html** for the standalone app, use **CodeWorld-CLI.cjs** for Git reports or install the **VSIX** through **Extensions → Install from VSIX** in VS Code. The **Stable ZIP** includes all three, the guides and offline examples. The MP4 is a separate download.
+
+**По-русски.** [Открой пример Luau](https://arsenyyt908-byte.github.io/CodeWorld/examples.ru.html#luau-2) и нажми «Начать прогулку». Клавиша **N** ведёт к следующему файлу. Для записи ролика открой **MP4** в браузере. В локальных проектах имена файлов по умолчанию скрыты.
+
 # CodeWorld 2.9.0 Stable
 
 [**Explore the offline city**](https://arsenyyt908-byte.github.io/CodeWorld/city.html) · [Try the Luau example](https://arsenyyt908-byte.github.io/CodeWorld/#imports=luau) · [Download the VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v2.9.0/CodeWorld-2.9.0.vsix) · [На русском](https://github.com/arsenyyt908-byte/CodeWorld/blob/v2.9.0/README.ru.md)

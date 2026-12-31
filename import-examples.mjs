@@ -30,7 +30,7 @@ export function showExampleGuide(anchor, id) {
 }
 
 const $ = (id) => document.getElementById(id);
-export function setupImportExamples({ run, load, openRoute }) {
+export function setupImportExamples({ run, load, openRoute, walk }) {
   const catalog = $("importLanguage"),
     picker = $("traceLanguage");
   const sorted = examples
@@ -62,6 +62,7 @@ export function setupImportExamples({ run, load, openRoute }) {
         ) {
           openRoute(sample.start, "imports", sample.end);
         }
+        if (params?.has("walk")) walk?.(params);
       };
     });
     return true;

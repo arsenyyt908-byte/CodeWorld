@@ -419,7 +419,7 @@ export function setupTrace({
       return !!walk;
     },
     get exportData() {
-      return { path, walk, city, cyclic, snapshot };
+      return { path, walk, city, cyclic, snapshot, chosen };
     },
     get state() {
       return (

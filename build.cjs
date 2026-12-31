@@ -66,6 +66,8 @@ async function build(embedded = false, editor = false) {
       .replace("/*history-ui*/", () => fs.readFileSync("history.css", "utf8"))
       .replace("/*portable-ui*/", () => fs.readFileSync("portable.css", "utf8"))
       .replace("/*coverage-ui*/", () => fs.readFileSync("coverage.css", "utf8"))
+      .replace("/*street-css*/", () => fs.readFileSync("street.css", "utf8"))
+      .replace("<!--street-ui-->", () => fs.readFileSync("street.html", "utf8"))
       .replaceAll("__VERSION__", version)
       .replace("/*bundle*/", () => code.replaceAll("</script", "<\\/script")) +
     "<!--" +

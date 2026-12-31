@@ -344,6 +344,36 @@ const fs = require("node:fs"),
     await p.waitForSelector("#traceRoot:has-text('math.ts')");
     await p.click(".traceRow[title='src/main.ts']");
     await p.waitForSelector("#traceHeadline:has-text('1 hop')");
+    await p.click("#traceWalk");
+    await p.waitForSelector("#streetHud");
+    assert.equal(
+      await p.getAttribute("#streetCard", "data-file"),
+      "src/main.ts",
+    );
+    assert.ok(await p.isHidden("#streetShare"));
+    assert.ok(await p.isHidden("#streetPublic"));
+    await p.click("#streetSource");
+    assert.deepEqual(await p.evaluate(() => out.at(-1)), {
+      type: "open",
+      path: "src/main.ts",
+      importTarget: "src/lib/math.ts",
+    });
+    await p.emulateMedia({ reducedMotion: "reduce" });
+    await p.click("#streetNext");
+    assert.equal(
+      await p.getAttribute("#streetCard", "data-file"),
+      "src/lib/math.ts",
+    );
+    await p.click("#streetSource");
+    assert.deepEqual(await p.evaluate(() => out.at(-1)), {
+      type: "open",
+      path: "src/lib/math.ts",
+    });
+    await p.click("#streetExit");
+    assert.ok(await p.isVisible("#tracePanel"));
+    console.log(
+      "PASS street route into VS Code, import line target and editor isolation",
+    );
     await p.click("#traceEdit");
     assert.deepEqual(await p.evaluate(() => out.at(-1)), {
       type: "open",
