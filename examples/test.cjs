@@ -87,6 +87,19 @@ async function inspect(page, lang) {
   assert.equal(await page.locator("html").getAttribute("lang"), lang);
   assert.equal(await current(page), "src/Hud/init.luau");
   assert.equal(await page.locator("#languages a").count(), examples.length);
+  const install = page.locator("#installEditor");
+  assert.equal(
+    await install.getAttribute("href"),
+    "https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city",
+  );
+  assert.equal(await install.getAttribute("rel"), "noopener noreferrer");
+  assert.equal(await install.getAttribute("target"), "_blank");
+  assert.match(
+    await install.textContent(),
+    lang === "ru" ? /Установить CodeWorld/ : /Install CodeWorld/,
+  );
+  const editorPath = page.locator("#editorPath");
+  assert.equal(await editorPath.textContent(), await current(page));
   // Downloads are disabled in this context. Verify the click and suggested
   // filename without writing anything to the user's Downloads folder.
   const [download] = await Promise.all([
@@ -135,6 +148,7 @@ async function inspect(page, lang) {
       const params = new URLSearchParams(street.slice(1));
       assert.equal(params.get("imports"), ex.id);
       assert.equal(params.get("walk"), route[i]);
+      assert.equal(await editorPath.textContent(), route[i]);
       assert.equal(
         await page
           .locator(shown + " .route [aria-current]")
@@ -148,6 +162,7 @@ async function inspect(page, lang) {
     for (const a of await page.locator(shown + " .extra a").all()) {
       await a.click();
       assert.equal(await current(page), await a.textContent());
+      assert.equal(await editorPath.textContent(), await current(page));
       checked++;
     }
   }
@@ -236,7 +251,7 @@ async function responsive(page) {
           // The connector intentionally spans two adjacent steps. Check its
           // container and the actual label bounds independently.
           for (const el of article.querySelectorAll(
-            ".heading,.route,.filename,.folder,.file:not([hidden]) h3,.bottom,.primary,.links,.action,.follow",
+            ".heading,.route,.filename,.folder,.file:not([hidden]) h3,.bottom,.primary,.links,.action,.follow,.editorTip,#installEditor",
           )) {
             if (!el.clientWidth) continue;
             const { left, right } = el.getBoundingClientRect();
@@ -476,6 +491,11 @@ async function run() {
       examples.reduce((n, e) => n + Object.keys(e.files).length, 0),
     );
     assert.equal(await staticPage.locator("button:visible").count(), 0);
+    assert.ok(await staticPage.locator("#installEditor").isVisible());
+    assert.equal(
+      await staticPage.locator("#editorPath").innerText(),
+      "файл с кодом",
+    );
     assert.match(
       await staticPage.locator("#cpp-2 code").textContent(),
       /config.hpp/,

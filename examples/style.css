@@ -578,6 +578,26 @@ footer {
   border-top: 1px solid var(--line);
   padding-top: 20px;
 }
+.editorTip {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 18px;
+  overflow-wrap: anywhere;
+}
+.editorTip a {
+  justify-self: start;
+  font-size: 16px;
+  font-weight: 650;
+}
+.editorTip strong,
+.editorTip b {
+  font-weight: 600;
+  color: var(--fg);
+}
+.editorTip strong {
+  font: 14px/1.45 var(--mono);
+  color: var(--gold);
+}
 footer svg {
   width: 14px;
   height: 14px;

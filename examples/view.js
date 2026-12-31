@@ -77,6 +77,7 @@ function startGuide() {
     for (const a of all(".route a,.extra a", project))
       mark(a, a.hash === "#" + file.id && "step");
     locale.hash = "#" + file.id;
+    find("#editorPath").textContent = find("h3", file).textContent;
     find("[data-street]", project).hash =
       "imports=" +
       project.id +

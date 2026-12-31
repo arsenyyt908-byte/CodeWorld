@@ -81,7 +81,8 @@ test("Trace Imports opens the selected file's page without reading earlier pages
   assert.deepEqual(city.files[0].deps, ["./zz"]);
 });
 
-test("packaged workspace scanner preserves module boundaries and Luau child names", async (t) => {
+test("packaged workspace scanner matches the browser for every example, including Luau child names and module boundaries", async (t) => {
+  const { exampleProject } = await import("../import-examples.mjs");
   const { importGraph, traceFrom } = await import("../trace.mjs");
   const fixtures = require("../imports-demo.json");
   const tmp = fs.realpathSync(os.tmpdir());
@@ -91,21 +92,50 @@ test("packaged workspace scanner preserves module boundaries and Luau child name
     assert.match(path.basename(dir), /^cw-imports-/);
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
   });
-  for (const target of ["go", "luau", "kotlin", "rust", "csharp", "godot"]) {
-    const sample = fixtures.find((e) => e.id === target);
+  const fixedLengths = new Map([
+    ["go", 3],
+    ["luau", 4],
+    ["kotlin", 3],
+    ["rust", 3],
+    ["csharp", 3],
+    ["godot", 3],
+  ]);
+  const signal = new AbortController().signal;
+  const links = (node) => node.imports.map((f) => f.path).sort();
+  for (const sample of fixtures) {
+    const target = sample.id;
+    assert.match(target, /^[a-z0-9-]+$/);
     const project = path.join(dir, target);
     for (const [relative, text] of Object.entries(sample.files)) {
-      const file = path.join(project, relative);
+      const file = path.resolve(project, relative);
+      assert.ok(file.startsWith(project + path.sep));
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.writeFileSync(file, text);
     }
-    const city = await scan(project, new AbortController().signal);
+    const city = await scan(project, signal, "", 1, sample.start);
     const graph = importGraph(city.files);
-    assert.equal(
-      traceFrom(graph, sample.start, "imports").route(sample.end).length,
-      target === "luau" ? 4 : 3,
+    const browser = importGraph((await exampleProject(sample, signal)).files);
+    assert.deepEqual(
+      [...graph.nodes.keys()].sort(),
+      Object.keys(sample.files).sort(),
       target,
     );
+    for (const [name, node] of graph.nodes) {
+      assert.deepEqual(
+        links(node),
+        links(browser.nodes.get(name)),
+        target + " " + name,
+      );
+    }
+    const route = traceFrom(graph, sample.start, "imports").route(sample.end);
+    assert.equal(route.at(-1), sample.end, target);
+    assert.deepEqual(
+      route,
+      traceFrom(browser, sample.start, "imports").route(sample.end),
+      target,
+    );
+    if (fixedLengths.has(target))
+      assert.equal(route.length, fixedLengths.get(target), target);
     assert(!JSON.stringify(city.files).includes("#ffc364"));
   }
 });

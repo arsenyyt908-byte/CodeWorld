@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3bx0/NwDh3iOJ/JoFTYhJc+F6y18PAJVeD3Kb2IhZiI='; style-src 'sha256-T/oTtZgR20gHjLWaW9jH0tzUDCHjOzbZ6BgtvH/KWF0='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uWwyYizWolXCP8fPrqXkddbS3q3jCAPIztyizph9YYU='; style-src 'sha256-aCmOS7N7kkrwBpCqZ2UpKYsSPK++oip2n+t2zFAApac='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>Импорты в коде · 21 пример · CodeWorld</title>
 <meta name="description" content="Разбери импорты в Luau, Lua, Python, C++ и других языках. Переходи по выделенным строкам, скачивай примеры или открывай их в 3D в CodeWorld.">
 <link rel="icon" href="data:,">
@@ -597,6 +597,26 @@ footer {
   border-top: 1px solid var(--line);
   padding-top: 20px;
 }
+.editorTip {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 18px;
+  overflow-wrap: anywhere;
+}
+.editorTip a {
+  justify-self: start;
+  font-size: 16px;
+  font-weight: 650;
+}
+.editorTip strong,
+.editorTip b {
+  font-weight: 600;
+  color: var(--fg);
+}
+.editorTip strong {
+  font: 14px/1.45 var(--mono);
+  color: var(--gold);
+}
 footer svg {
   width: 14px;
   height: 14px;
@@ -997,6 +1017,7 @@ function startGuide() {
     for (const a of all(".route a,.extra a", project))
       mark(a, a.hash === "#" + file.id && "step");
     locale.hash = "#" + file.id;
+    find("#editorPath").textContent = find("h3", file).textContent;
     find("[data-street]", project).hash =
       "imports=" +
       project.id +
@@ -2982,7 +3003,12 @@ function startGuide() {
       <button type="button" class="action" data-copy="url"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="m10 14 4-4m-1-4 1-1a4 4 0 1 1 6 6l-4 4a4 4 0 0 1-5 0m0 3-1 1a4 4 0 1 1-6-6l4-4a4 4 0 0 1 5 0"/></svg>Скопировать ссылку</button>
       </div>
     </article>
-<footer>Хочешь разобрать свой проект? <a href="./index.html">Открой CodeWorld</a> и выбери Open folder или Open ZIP. Примеры показывают связи файлов. Для запуска может понадобиться настройка проекта.
+<footer>
+<div class="editorTip">
+  <a id="installEditor" href="https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city" target="_blank" rel="noopener noreferrer">Установить CodeWorld в VS Code <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <p>Распакуй ZIP с примером и открой папку в доверенной рабочей области VS Code. В проводнике редактора нажми правой кнопкой на <strong id="editorPath">файл с кодом</strong> и выбери <b>CodeWorld: Trace Imports</b>.</p>
+</div>
+Хочешь разобрать свой проект? <a href="./index.html">Открой CodeWorld</a> и выбери Open folder или Open ZIP. Примеры показывают связи файлов. Для запуска может понадобиться настройка проекта.
 <a href="https://github.com/arsenyyt908-byte/CodeWorld/blob/main/IMPORTS.md">Ограничения анализа <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer>
 </main>
 </div>

@@ -2,7 +2,7 @@
 
 **Walk through your code as a 3D city.** Each file is a building. Folders form districts. Follow an import through the streets, open its source or see how the skyline changed across commits.
 
-**[Launch the demo](https://arsenyyt908-byte.github.io/CodeWorld/)** · **[VS Code 3.0.0 extension](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.0.0/CodeWorld-3.0.0.vsix)** · [Download the standalone HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html) · [Language catalog](LANGUAGES.md) · [Release notes](CHANGELOG.md) · [Русский](README.ru.md)
+**[Launch the demo](https://arsenyyt908-byte.github.io/CodeWorld/)** · **[Install in VS Code](https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city)** · [Offline VSIX 3.0.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.0.0/CodeWorld-3.0.0.vsix) · [Download the standalone HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html) · [Language catalog](LANGUAGES.md) · [Release notes](CHANGELOG.md) · [Русский](README.ru.md)
 
 [**Explore 21 import examples**](https://arsenyyt908-byte.github.io/CodeWorld/examples.html) · [Watch the 35-second walkthrough](https://youtu.be/50AgW774-EE) · [VS Code in 29 seconds](https://youtube.com/shorts/DXFt10dlDAg) · [Offline Git reports](cli/README.md)
 
@@ -68,7 +68,7 @@ The CodeWorld 2.6 module tests ran 2,289 of 2,427 measured lines. They reached l
 
 The last snapshot in this demo has 112 files. One changed without gaining or losing a byte. Open **Changes → Same size** and select `package-lock.json`. Click a bar in the file’s size chart to jump to an earlier commit. A gap means the file was absent. **Snapshots** opens the printable table.
 
-**In VS Code**, install the [3.0.0 extension](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.0.0/CodeWorld-3.0.0.vsix) and run **CodeWorld: Git Time Machine** in a trusted local repository. Pick a tower and choose **Open snapshot** to read its committed contents. You can also focus a folder in the city and press **Time Machine** to replay just that folder.
+**In VS Code**, install [CodeWorld](https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city) and run **CodeWorld: Git Time Machine** in a trusted local repository. Pick a tower and choose **Open snapshot** to read its committed contents. You can also focus a folder in the city and press **Time Machine** to replay just that folder.
 
 **From a terminal**, download the [standalone CLI](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.0.0/CodeWorld-CLI.cjs) and run this inside your project with Git and Node.js 22 or newer.
 
@@ -86,7 +86,7 @@ Open the one-file report in a browser. The history comes from local commits. You
 
 The diff between CodeWorld 2.3 and 2.4 lists 30 changed files. Another 20 unchanged files import something that changed. The example traces `review.test.mjs → review.mjs → data.mjs`. Only the last file changed.
 
-1. Compare two ZIPs in the browser or two local commits in [CodeWorld for VS Code](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.0.0/CodeWorld-3.0.0.vsix). Choose **Check impact**.
+1. Compare two ZIPs in the browser or two local commits in [CodeWorld for VS Code](https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city). Choose **Check impact**.
 2. Pick one changed file or leave all changes selected. Choose **Base only** for old imports, **Head only** for the new snapshot or **Both snapshots** to check both independently.
 3. Filter by path, direct or indirect imports, or test names. Select a result to see a shortest path. **← Impact list** keeps your filters. **Copy checklist** copies matching file names and distances as Markdown, up to 200 rows or 64,000 characters.
 
@@ -172,7 +172,7 @@ Open **Compare** in the browser, enter a public GitHub repository and pick two b
 
 Compare checks Git object IDs and modes, so it catches equal-size edits. It compares two snapshots directly. A rename appears as one removal and one addition. Incomplete trees and pairs with more than 3,500 distinct file paths are rejected. The browser reads GitHub metadata and links to the source at each revision.
 
-**[Download the 3.0.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.0.0/CodeWorld-3.0.0.vsix)** to compare commits in a local repository. Select a modified tower and choose **Open diff in VS Code**. Both snapshots are read-only and your working tree stays untouched.
+**[Install CodeWorld in VS Code](https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city)** to compare commits in a local repository. Select a modified tower and choose **Open diff in VS Code**. Both snapshots are read-only and your working tree stays untouched.
 
 ## CodeWorld in VS Code
 
@@ -267,6 +267,8 @@ Select a speed and choose **Export MP4** for a silent video. On supported browse
 One page displays up to 3,500 files and 430 import arcs. Search covers all detected connections on that page even when only 430 arcs fit. The local scanner examines up to 128 distinct import requests and 128 targets per supported file. Use Cancel to stop indexing or a pending GitHub request. Local mode skips files of 500,000 bytes or more and common dependency and output directories. GitHub trees may be truncated. The offline [Express snapshot](https://github.com/expressjs/express/tree/43fca52d28a422c8be48fd489cbd4f2d6152bab6) contains paths, sizes and 154 local import links. Source links in the timeline follow the selected snapshot. To reproduce the graph, run `node scripts/express-imports.mjs /path/to/express` with a local Express clone containing the pinned commit.
 
 ## Development
+
+After a release, run `npm run check:marketplace` to compare the latest stable universal extension in the public VS Code catalog with `package.json`. This read-only check also looks for the manifest, VSIX and signature in the listing. It requires no sign-in and downloads no package.
 
 Build and test the extension with `npm ci` and `npm run test:extension`. To package, run `npx @vscode/vsce package --no-dependencies` inside `dist/vscode`.
 

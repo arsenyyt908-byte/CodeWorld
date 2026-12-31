@@ -11,6 +11,8 @@ const notes = require("./notes.json");
 
 const site = "https://arsenyyt908-byte.github.io/CodeWorld/";
 const github = "https://github.com/arsenyyt908-byte/CodeWorld";
+const marketplace =
+  "https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city";
 const read = (name) =>
   fs
     .readFileSync(path.join(__dirname, name), "utf8")
@@ -270,7 +272,12 @@ function render(projects, ru) {
 </aside>
 <main id="main" tabindex="-1">
 ${projects.map(article).join("\n")}
-<footer>${t("Want to explore your own code?", "Хочешь разобрать свой проект?")} <a href="./index.html">${t("Open CodeWorld", "Открой CodeWorld")}</a> ${t("and choose Open folder or Open ZIP. These source samples illustrate imports. Running them may require project setup.", "и выбери Open folder или Open ZIP. Примеры показывают связи файлов. Для запуска может понадобиться настройка проекта.")}
+<footer>
+<div class="editorTip">
+  <a id="installEditor" href="${marketplace}" target="_blank" rel="noopener noreferrer">${t("Install CodeWorld in VS Code", "Установить CodeWorld в VS Code")} ${icons.out}</a>
+  <p>${t("Extract the example ZIP and open the folder in a trusted VS Code workspace. In Explorer, right-click", "Распакуй ZIP с примером и открой папку в доверенной рабочей области VS Code. В проводнике редактора нажми правой кнопкой на")} <strong id="editorPath">${t("a source file", "файл с кодом")}</strong> ${t("and choose", "и выбери")} <b>CodeWorld: Trace Imports</b>.</p>
+</div>
+${t("Want to explore your own code?", "Хочешь разобрать свой проект?")} <a href="./index.html">${t("Open CodeWorld", "Открой CodeWorld")}</a> ${t("and choose Open folder or Open ZIP. These source samples illustrate imports. Running them may require project setup.", "и выбери Open folder или Open ZIP. Примеры показывают связи файлов. Для запуска может понадобиться настройка проекта.")}
 <a href="${github}/blob/main/IMPORTS.md">${t("Scanner limits", "Ограничения анализа")} ${icons.out}</a></footer>
 </main>
 </div>

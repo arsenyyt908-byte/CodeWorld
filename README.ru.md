@@ -2,7 +2,7 @@
 
 **Пройдись по своему проекту в 3D.** Каждый файл становится башней, папки образуют районы. Пройди по цепочке импортов, открой исходник или посмотри, как менялся город от коммита к коммиту.
 
-**[Открыть демо](https://arsenyyt908-byte.github.io/CodeWorld/)** · **[Скачать VSIX 3.0.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.0.0/CodeWorld-3.0.0.vsix)** · [Скачать HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html) · [Каталог языков](LANGUAGES.md) · [English](README.md)
+**[Открыть демо](https://arsenyyt908-byte.github.io/CodeWorld/)** · **[Установить в VS Code](https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city)** · [Скачать VSIX 3.0.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.0.0/CodeWorld-3.0.0.vsix) · [Скачать HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html) · [Каталог языков](LANGUAGES.md) · [English](README.md)
 
 [**Разобрать импорты на 21 примере**](https://arsenyyt908-byte.github.io/CodeWorld/examples.ru.html) · [Обзор за 35 секунд](https://youtu.be/50AgW774-EE) · [Расширение для VS Code за 29 секунд](https://youtube.com/shorts/DXFt10dlDAg) · [Утилита для Git](cli/README.md)
 
@@ -68,7 +68,7 @@
 
 На последнем снимке в этом примере 112 файлов. Один из них изменился, но сохранил прежний размер. Открой **Changes → Same size** и выбери `package-lock.json`. Нажми на столбик в карточке файла, чтобы перейти к другому коммиту. Пробел на графике означает, что файла ещё или уже не было. Кнопка **Snapshots** открывает таблицу для печати.
 
-**В VS Code** установи [расширение 3.0.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.0.0/CodeWorld-3.0.0.vsix) и запусти **CodeWorld: Git Time Machine** в доверенном локальном репозитории. Выбери башню и нажми **Open snapshot**, чтобы прочитать файл из коммита. Чтобы посмотреть историю одной папки, открой её в городе и нажми **Time Machine**.
+**В VS Code** установи [CodeWorld](https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city) и запусти **CodeWorld: Git Time Machine** в доверенном локальном репозитории. Выбери башню и нажми **Open snapshot**, чтобы прочитать файл из коммита. Чтобы посмотреть историю одной папки, открой её в городе и нажми **Time Machine**.
 
 **В терминале** скачай [утилиту CodeWorld](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.0.0/CodeWorld-CLI.cjs). Понадобятся Git и Node.js 22 или новее. Из папки проекта выполни команду.
 
@@ -86,7 +86,7 @@ node CodeWorld-CLI.cjs --timeline --steps 20 -o history.html
 
 Между CodeWorld 2.3 и 2.4 изменились 30 файлов. Ещё 20 остались без правок, но зависят от изменённых модулей. Например, в цепочке `review.test.mjs → review.mjs → data.mjs` изменился только последний файл.
 
-1. Сравни два ZIP в браузере или два локальных коммита в [расширении для VS Code](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.0.0/CodeWorld-3.0.0.vsix). Нажми **Check impact**.
+1. Сравни два ZIP в браузере или два локальных коммита в [расширении для VS Code](https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city). Нажми **Check impact**.
 2. Выбери одну правку или оставь все. **Base only** покажет связи до правки, **Head only** — после неё. **Both snapshots** проверит обе версии по отдельности.
 3. Отфильтруй результаты по пути, прямым или косвенным связям либо именам тестов. Выбери строку, чтобы увидеть один из кратчайших путей. Кнопка **← Impact list** вернёт к списку с теми же фильтрами. **Copy checklist** копирует пути и число переходов в формате Markdown, до 200 записей или 64 000 символов.
 
@@ -171,7 +171,7 @@ node CodeWorld-CLI.cjs --base HEAD~1 --head HEAD --out review.html
 
 Сравнение учитывает идентификаторы объектов Git и режимы файлов. Видны даже правки без изменения размера. Переименование считается удалением старого пути и добавлением нового. Для сравнения нужны два полных дерева с общим числом уникальных путей до 3 500.
 
-**[Скачай расширение 3.0.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.0.0/CodeWorld-3.0.0.vsix)** для сравнения локальных веток. Выбери изменённую башню и нажми **Open diff in VS Code**. Редактор покажет две версии рядом в режиме чтения. Файлы в рабочей папке останутся на месте.
+**[Установи CodeWorld в VS Code](https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city)** для сравнения локальных веток. Выбери изменённую башню и нажми **Open diff in VS Code**. Редактор покажет две версии рядом в режиме чтения. Файлы в рабочей папке останутся на месте.
 
 ## CodeWorld в VS Code
 
@@ -253,5 +253,7 @@ code --install-extension arsenyyt908-byte.codeworld-city
 На странице отображается до 3 500 файлов и до 430 дуг. При поиске используются все найденные связи между видимыми файлами. Сканер учитывает до 128 разных импортов и до 128 связанных с ними файлов для каждого исходника. Локальный режим пропускает файлы размером от 500 000 байт и некоторые каталоги сборки. Язык определяется по имени и расширению. У GitHub есть ограничения на число запросов. Для запуска необходим WebGL 2.
 
 ## Разработка
+
+После релиза запустите `npm run check:marketplace`. Команда сверит версию из `package.json` с последней стабильной универсальной версией в каталоге VS Code и проверит наличие ссылок на манифест, VSIX и подпись. Для проверки не нужны вход в аккаунт и скачивание расширения.
 
 Установите Node.js 22. Выполните npm ci и npm run build. Откройте dist/index.html. Для проверок запустите npm test при установленном Chrome. Проект распространяется по лицензии MIT. Веб-версия и автономные отчёты используют [Mediabunny 1.66.8](https://www.npmjs.com/package/mediabunny/v/1.66.8) для экспорта MP4 по лицензии MPL 2.0.
