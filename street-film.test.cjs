@@ -46,6 +46,65 @@ async function inspect(buffer, width, height, fps, duration) {
     input.dispose();
   }
 }
+async function checkExportLayout(p) {
+  for (const [width, height] of [
+    [320, 568],
+    [480, 320],
+    [568, 320],
+    [667, 375],
+    [812, 375],
+    [1024, 600],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    const issues = await p.evaluate(() => {
+      const dialog = document.querySelector("#streetFilm");
+      const errors = [];
+      const bounds = dialog.getBoundingClientRect();
+      if (
+        dialog.scrollWidth > dialog.clientWidth + 1 ||
+        dialog.scrollHeight > dialog.clientHeight + 1
+      )
+        errors.push(
+          "dialog scroll " +
+            dialog.scrollWidth +
+            "×" +
+            dialog.scrollHeight +
+            " vs " +
+            dialog.clientWidth +
+            "×" +
+            dialog.clientHeight,
+        );
+      for (const el of dialog.querySelectorAll(
+        "a,button,select,input,#filmPrivacy,#filmStatus",
+      )) {
+        if (el.hidden) continue;
+        const box = el.getBoundingClientRect();
+        if (
+          !box.width ||
+          !box.height ||
+          box.left < bounds.left ||
+          box.right > bounds.right ||
+          box.top < bounds.top ||
+          box.bottom > bounds.bottom ||
+          !el.contains(
+            document.elementFromPoint(
+              box.x + box.width / 2,
+              box.y + box.height / 2,
+            ),
+          )
+        )
+          errors.push(el.id);
+      }
+      return errors;
+    });
+    assert.deepEqual(
+      issues,
+      [],
+      width + " × " + height + " " + JSON.stringify(issues),
+    );
+  }
+}
 async function run() {
   const channel = process.env.BROWSER_CHANNEL || "chrome";
   const browser = await chromium.launch({ channel });
@@ -109,7 +168,9 @@ async function run() {
     assert.equal(await p.inputValue("#filmShape"), "tall");
     assert.equal(await p.isChecked("#filmNames"), false);
     assert.match(await p.textContent("#filmPlan"), /^Tower \d+  →  Tower \d+$/);
+    await checkExportLayout(p);
     await p.selectOption("#filmShape", "wide");
+    await checkExportLayout(p);
     assert.match(await p.textContent("#filmStatus"), /1920 × 1080/);
     await p.click("#filmRender");
     await p.waitForFunction(
@@ -136,6 +197,7 @@ async function run() {
       console.log("Local AVC encoder declined this configuration:", status);
       return;
     }
+    await checkExportLayout(p);
     const labels = await p.evaluate(() => [...window.labels].join(" "));
     assert.doesNotMatch(labels, /personal|secret|private|DO_NOT_RENDER/i);
     assert.match(labels, /Tower \d+/);
@@ -156,6 +218,7 @@ async function run() {
     );
     await p.check("#filmNames");
     assert.match(await p.textContent("#filmPlan"), /secret-app.js/);
+    await checkExportLayout(p);
     assert.ok(await p.isHidden("#filmDownload"));
     assert.equal(await p.getAttribute("#filmDownload", "href"), null);
     await p.click("#filmClose");

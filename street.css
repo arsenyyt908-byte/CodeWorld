@@ -727,11 +727,10 @@ body.onStreet {
     max-width: 55vw;
   }
 }
-@media (max-height: 510px) and (min-width: 501px) {
+@media (max-height: 510px) and (min-width: 480px) {
   #streetHud {
     --edge: 9px;
   }
-  #streetOptions,
   #streetHelp,
   #streetTouchHelp {
     display: none;
@@ -934,14 +933,131 @@ body.onStreet {
     font-size: 13px;
   }
 }
-@media (max-height: 510px) and (min-width: 501px) {
-  #streetHud #streetOptions {
-    display: flex;
-  }
-  #streetHud #streetOptions :is(#streetTime, #streetWeather, #streetShare) {
-    display: none;
+@media (max-height: 510px) and (min-width: 480px) {
+  #streetBar {
+    max-width: calc(100% - 3 * var(--edge) - 98px);
+    gap: 5px;
   }
   #streetHud #streetOptions {
     position: static;
+    flex-wrap: nowrap;
+    max-width: none;
+    gap: 3px;
+  }
+  #streetHud #streetOptions button {
+    padding-inline: 7px;
+  }
+}
+@media (max-height: 510px) and (min-width: 480px) and (max-width: 630px) {
+  #streetIdentity {
+    display: none;
+  }
+  #streetHud #streetBar button {
+    padding-inline: 6px;
+  }
+}
+
+/* Keep the export action and its privacy notice in the same view when
+   the device is rotated. The route can scroll for long project names. */
+@media (max-height: 700px) {
+  #streetFilm {
+    padding: 12px;
+  }
+  #filmHead {
+    margin-bottom: 8px;
+  }
+  #filmHead h2 {
+    font-size: 18px;
+  }
+  #filmPlan {
+    font-size: 12px;
+    line-height: 1.4;
+    padding: 6px 0;
+    max-height: calc(2.8em + 12px);
+    overflow: auto;
+  }
+  #filmPreview {
+    max-height: 25dvh;
+  }
+  #filmConsent {
+    margin-top: 9px;
+    font-size: 13px;
+  }
+  #filmPrivacy {
+    margin: 6px 0 8px;
+    line-height: 1.35;
+  }
+  #filmButtons {
+    margin-top: 7px;
+    gap: 7px;
+  }
+  #filmButtons :is(button, a) {
+    padding: 9px;
+    font-size: 13px;
+  }
+}
+@media (max-height: 630px) and (min-width: 480px) {
+  #streetFilm[open] {
+    display: grid;
+    width: min(760px, 96vw);
+    padding: 10px;
+    grid-template-columns: minmax(0, 1fr) minmax(278px, 1.14fr);
+    grid-template-areas:
+      "heading heading"
+      "preview format"
+      "preview consent"
+      "preview privacy"
+      "preview progress"
+      "route status"
+      "route actions";
+    column-gap: 14px;
+    row-gap: 5px;
+    align-items: center;
+  }
+  #filmHead {
+    grid-area: heading;
+    margin-bottom: 0;
+  }
+  #filmStage {
+    grid-area: preview;
+    align-self: stretch;
+    display: grid;
+    place-items: center;
+  }
+  #filmPreview {
+    max-height: clamp(115px, 40dvh, 215px);
+  }
+  #filmFormat {
+    grid-area: format;
+    font-size: 13px;
+  }
+  #filmFormat label {
+    gap: 2px;
+  }
+  #filmFormat select {
+    padding: 8px 4px;
+  }
+  #filmConsent {
+    grid-area: consent;
+    margin: 1px 0;
+  }
+  #filmPrivacy {
+    grid-area: privacy;
+    margin: 0;
+  }
+  #filmPlan {
+    grid-area: route;
+    max-height: calc(4.2em + 12px);
+    align-self: start;
+  }
+  #filmProgress {
+    grid-area: progress;
+  }
+  #filmStatus {
+    grid-area: status;
+  }
+  #filmButtons {
+    grid-area: actions;
+    margin-top: 0;
   }
 }

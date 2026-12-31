@@ -147,11 +147,15 @@ async function run() {
       [768, 1024],
       [667, 375],
       [568, 320],
+      [480, 320],
+      [812, 375],
       [390, 844],
       [360, 640],
       [320, 568],
     ]) {
       await fit(p, w, h);
+      for (const id of ["#streetWeather", "#streetTime", "#streetShare"])
+        assert.ok(await p.isVisible(id), id + " at " + w + " × " + h);
     }
     const pad = await p.locator("#streetPad").boundingBox();
     assert.ok(pad);
@@ -186,7 +190,7 @@ async function run() {
     await p.keyboard.press("Escape");
     await p.waitForSelector("#streetHud", { state: "hidden" });
     console.log(
-      "PASS street source lines, shared sample link, reverse imports, back, nine layouts, touch, details and orbit restore",
+      "PASS street source lines, shared sample link, reverse imports, back, eleven layouts, touch, details and orbit restore",
     );
 
     await p.setViewportSize({ width: 1060, height: 710 });
