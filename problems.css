@@ -1,0 +1,453 @@
+#tools #problemTools[hidden],
+#problemSummary[hidden],
+.problemMode
+  :is(
+    #languages,
+    #compareGit,
+    #theme,
+    #machine,
+    #heat,
+    #imports,
+    #legend,
+    #score
+  ) {
+  display: none !important;
+}
+#problemTools button {
+  flex: auto;
+  color: var(--mint);
+}
+.problemMode {
+  --error: #ff7893;
+  --warning: #ffcc70;
+  --panel: #0a152cf7;
+  --line: #88b5f339;
+  --subtle: #aac3df;
+}
+.problemMode aside {
+  gap: 8px;
+}
+.problemMode aside h1 {
+  font-size: clamp(24px, 2.75vw, 46px);
+}
+.problemMode #stats {
+  font-size: 14px;
+}
+#problemSummary,
+#problemDialog,
+.problemMode #detail {
+  font-variant-numeric: tabular-nums;
+  text-shadow: none;
+  box-sizing: border-box;
+  background: linear-gradient(125deg, #132743f7, #091328fa 80%);
+  border: 1px solid #779fda66;
+  border-radius: 16px;
+  box-shadow: 0 12px 35px #03081955;
+  color: #f2f8ff;
+}
+#problemSummary {
+  width: min(302px, 94vw);
+  margin-top: 7px;
+  padding: 12px;
+  pointer-events: auto;
+}
+#problemMeters,
+#problemActions,
+.problemRowTop,
+.problemRowBottom,
+.problemNav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#problemMeters button {
+  flex: 1;
+  display: flex;
+  gap: 3px 8px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: #07112785;
+  border: 1px solid transparent;
+  color: var(--tone);
+  font-size: 13px;
+  text-align: left;
+  white-space: normal;
+}
+#problemMeters button:hover {
+  border-color: var(--tone);
+}
+#problemMeters b {
+  font-size: 24px;
+  margin: 0;
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -0.5px;
+}
+#problemErrors,
+[data-level="2"] {
+  --tone: var(--error);
+}
+#problemWarnings,
+[data-level="1"] {
+  --tone: var(--warning);
+}
+#problemStatus {
+  font-size: 13px;
+  color: #d7e5f9;
+  padding: 10px 2px 11px;
+}
+#problemActions button {
+  flex: auto;
+  padding: 7px 5px;
+  font-size: 13px;
+}
+#openProblems,
+.problemMode #detail .openProblem {
+  color: var(--mint);
+  background: #123544;
+  border-color: #53ead074;
+}
+#problemDialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  width: min(635px, 94vw);
+  max-height: 88dvh;
+  padding: 24px;
+  overflow: hidden;
+}
+#problemDialog h2 {
+  font-size: 27px;
+  line-height: 1.1;
+  margin: 0;
+  letter-spacing: -0.5px;
+}
+#problemFilters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 9px;
+}
+#problemFilters > * {
+  max-width: 100%;
+  min-width: 0;
+}
+#problemCount,
+#problemHint {
+  color: var(--subtle);
+  letter-spacing: normal;
+  font:
+    13px/1.45 system-ui,
+    sans-serif;
+}
+#problemRows {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding-right: 2px;
+}
+#problemRows .problemRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  width: 100%;
+  text-align: left;
+  margin: 0 0 7px;
+  padding: 11px 13px 12px;
+  background: #12233fbb;
+  border-color: var(--line);
+  border-left: 3px solid var(--tone);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border-radius: 10px;
+}
+#problemRows .problemRow:hover,
+#problemRows .problemRow:focus-visible {
+  background: #193759;
+  border-color: var(--tone);
+}
+.problemRowBottom {
+  justify-content: space-between;
+  font-size: 13px;
+}
+.problemRule,
+.problemLocation,
+.problemFile,
+.problemCode {
+  font:
+    13px/1.45 Consolas,
+    monospace;
+}
+.problemRule {
+  color: #e4f2ff;
+  overflow-wrap: anywhere;
+}
+.problemRowTop .problemSeverity,
+.problemMode #detail .problemSeverity {
+  color: var(--tone);
+  font:
+    650 13px/1.45 system-ui,
+    sans-serif;
+}
+.problemMessage {
+  margin: 0;
+  color: #c4d7f3;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.problemPath {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+.problemLocation {
+  color: #afc9e4;
+  white-space: nowrap;
+  margin-left: auto;
+}
+#problemMore {
+  align-self: center;
+  font-size: 13px;
+  padding: 6px 14px;
+}
+/* Leave a strip of the skyline visible between the two cards on short phones. */
+@media (max-width: 550px) and (max-height: 740px) and (orientation: portrait) {
+  body.problemMode:has(#detail:not([hidden])) aside h1,
+  body.problemMode:has(#detail:not([hidden])) #openProblems {
+    display: none;
+  }
+  body.problemMode:has(#detail:not([hidden])) #problemSummary {
+    display: flex;
+    gap: 5px;
+    padding: 6px;
+  }
+  body.problemMode:has(#detail:not([hidden])) #problemActions {
+    margin: 0;
+  }
+  body.problemMode:has(#detail:not([hidden])) #problemMeters {
+    flex: 1;
+    gap: 4px;
+  }
+  body.problemMode:has(#detail:not([hidden])) #problemMeters button {
+    gap: 4px;
+    justify-content: center;
+    padding: 4px;
+  }
+  body.problemMode:has(#detail:not([hidden])) #problemMeters b {
+    font-size: 14px;
+  }
+  body.problemMode:has(#detail:not([hidden])) #nextProblem {
+    white-space: normal;
+    font-size: 11px;
+  }
+  body.problemMode #detail:not([hidden]) {
+    max-height: 40dvh;
+    padding: 9px;
+  }
+  body.problemMode .problemDetail {
+    gap: 2px;
+    padding-top: 4px;
+  }
+  body.problemMode .problemMessage {
+    font-size: 12px;
+  }
+  body.problemMode .problemCode {
+    font-size: 12px;
+    padding: 4px 6px;
+  }
+  body.problemMode #detail .problemNav {
+    margin-top: 6px;
+  }
+  body.problemMode #detail .walkHere {
+    font-size: 12px;
+    padding: 4px 8px;
+    margin-top: 3px;
+  }
+}
+.problemMode #detail {
+  width: min(348px, 94vw);
+  max-width: 94vw;
+  max-height: min(64dvh, 550px);
+  padding: 15px;
+  overflow: auto;
+  line-height: 1.4;
+  white-space: normal;
+}
+.problemFile {
+  color: #f6fbff;
+  padding-right: 22px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.problemDetail {
+  padding-top: 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.problemClear {
+  font-size: 13px;
+  color: var(--subtle);
+  margin: 9px 0;
+}
+.problemCode {
+  border-radius: 8px;
+  padding: 9px 11px;
+  color: #cfe2ff;
+  background: #050d20;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.problemCode mark {
+  color: #071126;
+  background: var(--tone);
+  border-radius: 3px;
+}
+#detail .problemNav {
+  font-size: 13px;
+  color: #d7e5fc;
+  gap: 9px;
+  margin: 10px 0 2px;
+}
+#detail .problemNav button {
+  margin: 0;
+  padding: 4px 11px;
+  font-size: 17px;
+}
+#detail .problemNav button:last-child {
+  padding: 5px 12px;
+  font-size: 13px;
+  margin-left: auto;
+}
+.problemMode #detail :is(.openProblem, .walkHere) {
+  display: inline-block;
+  margin: 8px 6px 0 0;
+  font-size: 13px;
+}
+@media (max-width: 900px) {
+  .problemMode aside {
+    gap: 5px;
+  }
+  .problemMode #problemSummary {
+    margin: 0;
+    padding: 9px;
+  }
+  .problemMode #rail {
+    bottom: 60px;
+    max-width: 94vw;
+  }
+  .problemMode #detail {
+    max-height: 44dvh;
+    padding: 12px;
+  }
+  .problemMode #stats {
+    font-size: 12px;
+  }
+  .problemMode:has(#detail:not([hidden])) aside :is(#stats, #tag) {
+    display: none;
+  }
+  .problemMode:has(#detail:not([hidden])) #problemStatus {
+    display: none;
+  }
+  .problemMode:has(#detail:not([hidden])) #problemActions {
+    margin-top: 6px;
+  }
+}
+@media (max-width: 550px), (max-height: 555px) {
+  #problemDialog[open] {
+    padding: 15px;
+    gap: 9px;
+  }
+  #problemDialog h2 {
+    font-size: 21px;
+  }
+  #problemHint {
+    font-size: 12px;
+  }
+  #problemRows .problemRow {
+    padding: 9px;
+  }
+  #problemSummary #problemMeters button {
+    font-size: 12px;
+    padding: 5px 7px;
+  }
+  #problemSummary #problemMeters b {
+    font-size: 18px;
+  }
+  #problemActions button {
+    font-size: 12px;
+    padding: 6px;
+  }
+  #problemStatus {
+    padding: 6px 2px;
+    font-size: 12px;
+  }
+  .problemMode aside h1 {
+    font-size: 20px;
+  }
+  .problemMode #detail {
+    padding: 11px;
+  }
+  .problemMode #detail .problemFile {
+    font-size: 14px;
+  }
+}
+@media (max-height: 555px) {
+  #problemDialog[open] {
+    gap: 7px;
+    max-height: 94dvh;
+  }
+  #problemDialog :is(#problemOrigin, #problemHint) {
+    display: none;
+  }
+  #problemDialog h2 {
+    font-size: 17px;
+  }
+  .problemMode aside {
+    top: 94px;
+    max-width: 43vw;
+    max-height: calc(100dvh - 155px);
+    overflow: auto;
+    pointer-events: auto;
+  }
+  .problemMode #problemSummary {
+    max-width: 100%;
+    margin: 0;
+    padding: 7px;
+  }
+  .problemMode aside :is(#tag, #stats) {
+    display: none;
+  }
+  .problemMode #problemSummary button {
+    font-size: 11px;
+    white-space: normal;
+  }
+  .problemMode #problemMeters button {
+    padding: 4px;
+  }
+  .problemMode #rail {
+    bottom: 50px;
+  }
+  .problemMode #detail {
+    max-width: 46vw;
+    max-height: calc(100dvh - 155px);
+  }
+  .problemMode #problemActions {
+    margin-top: 5px;
+  }
+  .problemMode aside h1 {
+    font-size: 16px;
+  }
+  .problemMode:not(.loaded) aside {
+    top: 125px;
+    max-height: calc(100dvh - 180px);
+  }
+  .problemMode:not(.loaded) #detail {
+    max-height: calc(100dvh - 180px);
+  }
+  .problemMode:has(#detail:not([hidden])) aside h1 {
+    display: none;
+  }
+}

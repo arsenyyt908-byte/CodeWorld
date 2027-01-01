@@ -457,6 +457,60 @@ const fs = require("node:fs"),
     await p.click("#refresh");
     assert.equal(await p.evaluate(() => out.at(-1).type), "refresh");
     console.log("PASS editor coverage, selected range and unmatched source");
+    const { problemCity } = await import("../problems.mjs");
+    const reportProblems = (version, issues, focus) =>
+      send({
+        type: "city",
+        city: problemCity(
+          [
+            { path: "src/plan.ts", issues },
+            { path: "src/lib.ts", issues: [] },
+          ],
+          { live: true, version },
+        ),
+        focus,
+      });
+    const warning = { level: 1, line: 5, column: 7, rule: "ts · 100", slot: 1 };
+    const error = { level: 2, line: 5, column: 20, rule: "ts · 200", slot: 0 };
+    await reportProblems(1, [error, warning], 1);
+    await p.waitForSelector("#detail .openProblem");
+    assert.match(await p.innerText("#detail"), /L5 · Col 7/);
+    assert(await p.isHidden("#heat"));
+    await p.click("#detail .openProblem");
+    assert.deepEqual(await p.evaluate(() => out.at(-1)), {
+      type: "problem",
+      version: 1,
+      slot: 1,
+    });
+    await p.click("#problemWarnings");
+    await p.fill("#problemQuery", "100");
+    await reportProblems(2, [{ ...warning, slot: 0 }]);
+    await p.waitForFunction(
+      () => document.querySelector("#problemErrors b").textContent === "0",
+    );
+    assert.equal(await p.inputValue("#problemQuery"), "100");
+    assert(await p.isVisible("#problemRows button"));
+    await p.click("#closeProblems");
+    await p.click("#detail .openProblem");
+    assert.deepEqual(await p.evaluate(() => out.at(-1)), {
+      type: "problem",
+      version: 2,
+      slot: 0,
+    });
+    await p.click("#detail .walkHere");
+    await p.waitForSelector("#streetCard:visible");
+    await reportProblems(3, []);
+    assert(await p.isVisible("#streetCard"));
+    await p.click("#streetInspect");
+    await p.waitForFunction(
+      () => document.querySelector("#problemWarnings b").textContent === "0",
+    );
+    assert.match(await p.innerText("#detail"), /No errors or warnings/);
+    assert(await p.isHidden("#detail .openProblem"));
+    assert(await p.isHidden("#share"));
+    console.log(
+      "PASS editor cursor focus, exact problem, filtered live update, walk and cleared diagnostic",
+    );
     assert.deepEqual(errors, []);
     console.log(
       "PASS workspace scan, offline webview, heatmap, Lua navigation, refresh, line review, folder explorer, scoped paths and error recovery",

@@ -2,9 +2,22 @@
 
 **Пройдись по своему проекту в 3D.** Каждый файл становится башней, папки образуют районы. Пройди по цепочке импортов, открой исходник или посмотри, как менялся город от коммита к коммиту.
 
-**[Открыть демо](https://arsenyyt908-byte.github.io/CodeWorld/)** · **[Установить в VS Code](https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city)** · [Скачать VSIX 3.0.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.0.0/CodeWorld-3.0.0.vsix) · [Скачать HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html) · [Каталог языков](LANGUAGES.md) · [English](README.md)
+**[Открыть демо](https://arsenyyt908-byte.github.io/CodeWorld/)** · **[Установить в VS Code](https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city)** · [Скачать VSIX 3.1.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.1.0/CodeWorld-3.1.0.vsix) · [Скачать HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html) · [Каталог языков](LANGUAGES.md) · [English](README.md)
 
 [**Разобрать импорты на 21 примере**](https://arsenyyt908-byte.github.io/CodeWorld/examples.ru.html) · [Обзор за 35 секунд](https://youtu.be/50AgW774-EE) · [Расширение для VS Code за 29 секунд](https://youtube.com/shorts/DXFt10dlDAg) · [Утилита для Git](cli/README.md)
+
+## Две проблемы на одной строке
+
+[**Открыть ошибку**](https://arsenyyt908-byte.github.io/CodeWorld/#problems=eslint&file=routes%2Fplan.js&line=3&column=31&rule=no-undef) · [Перейти к предупреждению](https://arsenyyt908-byte.github.io/CodeWorld/#problems=eslint&file=routes%2Fplan.js&line=3&column=12&rule=eqeqeq) · [Посмотреть 10 секунд в 1080p60](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.1.0/CodeWorld-3.1.0-Problem-Map.mp4)
+
+[![Карта проекта Night Transit показывает два замечания в третьей строке routes/plan.js](docs/problems.webp)](https://arsenyyt908-byte.github.io/CodeWorld/#problems=eslint&file=routes%2Fplan.js&line=3&column=31&rule=no-undef)
+
+В третьей строке файла `routes/plan.js` ESLint нашёл сразу две проблемы. В столбце 31 вызывается необъявленная функция `nightRoute`, а в столбце 12 стоит сравнение `==`. Кнопки **‹** и **›** в карточке башни переключают замечания. Красный цвет означает, что есть ошибка, янтарный — только предупреждения. Для синих зданий замечания не поступили. Чем больше замечаний, тем выше башня.
+
+- **В VS Code** поставь курсор на подчёркнутый участок и выбери в контекстном меню **CodeWorld: Open Problem Map**. Кнопка **Open at line** выделит нужный участок в редакторе рядом с картой. Для общего обзора убери курсор с подчёркивания и вызови ту же команду через **F1**. Карта обновляется по сообщениям VS Code. Некоторые языковые инструменты проверяют только открытые файлы.
+- **В браузере** перетащи [отчёт ESLint в формате JSON](https://eslint.org/docs/latest/use/formatters/#json) в город или нажми **ZIP / Report**. Если ESLint уже настроен, добавь к своей обычной команде запуска ESLint параметры `--format json --output-file codeworld-eslint.json`. Поддерживается и формат `json-with-metadata`. Отчёт остаётся во вкладке. Для карты ошибок публичная ссылка доступна только во встроенном примере.
+
+На карте помещаются до 3 500 файлов и 25 000 ошибок и предупреждений суммарно. В браузере нужен отчёт в UTF-8 размером до 16 МиБ. В больших проектах расширение сначала показывает файлы с замечаниями и отмечает, что на карте видна лишь часть проекта.
 
 [![Прогулка по Express от express.js к application.js и utils.js](docs/street.webp)](https://arsenyyt908-byte.github.io/CodeWorld/#walk=lib%2Fexpress.js)
 
@@ -34,7 +47,7 @@
 
 ## Как отправить 3D-город одним HTML-файлом
 
-[**Открой город самого CodeWorld**](https://arsenyyt908-byte.github.io/CodeWorld/city.html) · [Попробуй экспорт на Luau](https://arsenyyt908-byte.github.io/CodeWorld/#imports=luau) · [Скачай CLI](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.0.0/CodeWorld-CLI.cjs)
+[**Открой город самого CodeWorld**](https://arsenyyt908-byte.github.io/CodeWorld/city.html) · [Попробуй экспорт на Luau](https://arsenyyt908-byte.github.io/CodeWorld/#imports=luau) · [Скачай CLI](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.1.0/CodeWorld-CLI.cjs)
 
 Какой модуль используют чаще всего? Нажми **Table view**. На первой строке окажется `data.mjs`. Его напрямую подключают 20 файлов. Нажми **Trace**, чтобы увидеть ещё 12 файлов, которые зависят от него через другие модули. Для примера мы взяли 81 JavaScript-файл из [CodeWorld 2.8](https://github.com/arsenyyt908-byte/CodeWorld/tree/v2.8.0).
 
@@ -76,7 +89,7 @@
 
 **В VS Code** установи [CodeWorld](https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city) и запусти **CodeWorld: Git Time Machine** в доверенном локальном репозитории. Выбери башню и нажми **Open snapshot**, чтобы прочитать файл из коммита. Чтобы посмотреть историю одной папки, открой её в городе и нажми **Time Machine**.
 
-**В терминале** скачай [утилиту CodeWorld](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.0.0/CodeWorld-CLI.cjs). Понадобятся Git и Node.js 22 или новее. Из папки проекта выполни команду.
+**В терминале** скачай [утилиту CodeWorld](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.1.0/CodeWorld-CLI.cjs). Понадобятся Git и Node.js 22 или новее. Из папки проекта выполни команду.
 
 ```sh
 node CodeWorld-CLI.cjs --timeline --steps 20 -o history.html
@@ -198,7 +211,7 @@ node CodeWorld-CLI.cjs --base HEAD~1 --head HEAD --out review.html
 code --install-extension arsenyyt908-byte.codeworld-city
 ```
 
-Для ручной установки [скачай VSIX 3.0.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.0.0/CodeWorld-3.0.0.vsix), нажми **F1** и выбери **Extensions: Install from VSIX…**.
+Для ручной установки [скачай VSIX 3.1.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.1.0/CodeWorld-3.1.0.vsix), нажми **F1** и выбери **Extensions: Install from VSIX…**.
 
 </details>
 

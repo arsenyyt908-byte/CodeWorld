@@ -1,3 +1,28 @@
+# CodeWorld 3.1.0 Stable
+
+[**Explore the problem map**](https://arsenyyt908-byte.github.io/CodeWorld/#problems=eslint&file=routes%2Fplan.js&line=3&column=31&rule=no-undef) · [**Install in VS Code**](https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city) · [Watch 10 seconds in 1080p60](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.1.0/CodeWorld-3.1.0-Problem-Map.mp4) · [Download VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.1.0/CodeWorld-3.1.0.vsix) · [На русском](https://github.com/arsenyyt908-byte/CodeWorld/blob/v3.1.0/README.ru.md)
+
+ESLint found eight errors and eight warnings across nine files in Night Transit. Try [column 31](https://arsenyyt908-byte.github.io/CodeWorld/#problems=eslint&file=routes%2Fplan.js&line=3&column=31&rule=no-undef) and [column 12](https://arsenyyt908-byte.github.io/CodeWorld/#problems=eslint&file=routes%2Fplan.js&line=3&column=12&rule=eqeqeq) of the same line. The selected tower shows the rule and exact position.
+
+[![From a red tower to two different findings on line 3](https://raw.githubusercontent.com/arsenyyt908-byte/CodeWorld/v3.1.0/docs/problems.webp)](https://arsenyyt908-byte.github.io/CodeWorld/#problems=eslint&file=routes%2Fplan.js&line=3&column=31&rule=no-undef)
+
+### Live problem map for VS Code
+
+- Place the cursor on an error or warning in a trusted local project, right-click and choose **CodeWorld: Open Problem Map**. Use **Open at line** to select its current range beside the map.
+- Choose **Errors** or **Warnings** to filter the list. Red means errors, amber means warnings only and blue means no problems reported. Height reflects the number of findings. The map follows the diagnostics VS Code receives. Some tools only check open documents.
+
+### Browser and standalone HTML
+
+- Drop an ESLint `json` or `json-with-metadata` report into the browser or open it with **ZIP / Report**. The report stays local. You can share a link to a specific finding in the built-in example.
+- Paste a public GitHub file link with a line range to open its tower. **Share** pins the commit and selected lines. File and folder links also recognize branches such as `release/1.100`.
+- On smaller screens the street map, export controls and file cards leave more room for the city. Both language guides now link to the extension and the selected example file.
+
+### Downloads
+
+Open **CodeWorld.html** for the standalone viewer. The **Stable ZIP** includes that viewer, the **VSIX**, the standalone CLI, documentation and examples. The video is a separate download. The problem map supports up to 3,500 files and 25,000 findings. ESLint JSON reports must be UTF-8 and at most 16 MiB.
+
+**По-русски** — [открой карту ошибок](https://arsenyyt908-byte.github.io/CodeWorld/#problems=eslint&file=routes%2Fplan.js&line=3&column=31&rule=no-undef). В VS Code поставь курсор на подчёркнутый участок и выбери **CodeWorld: Open Problem Map** в контекстном меню. Кнопка **Open at line** вернёт тебя к нужной строке и выделит участок кода.
+
 # CodeWorld 3.0.0 Stable
 
 [**Walk through Express**](https://arsenyyt908-byte.github.io/CodeWorld/#walk=lib%2Fexpress.js) · [Try Luau](https://arsenyyt908-byte.github.io/CodeWorld/#imports=luau&walk=1) · [Watch the 1080p60 tour](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.0.0/CodeWorld-3.0.0-Street-View.mp4) · [Install the VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.0.0/CodeWorld-3.0.0.vsix) · [На русском](https://github.com/arsenyyt908-byte/CodeWorld/blob/v3.0.0/README.ru.md)

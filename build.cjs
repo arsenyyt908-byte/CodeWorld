@@ -8,7 +8,7 @@ const omitSamples = {
     builder.onLoad(
       {
         filter:
-          /[\\/]((zip|comparison|impact|review|vscode|coverage|imports)-demo|timeline|demo|express-imports)\.json$/,
+          /[\\/]((zip|comparison|impact|review|vscode|coverage|imports|problems)-demo|timeline|demo|express-imports)\.json$/,
       },
       ({ path }) => {
         // A single placeholder keeps the renderer ready until the first
@@ -66,6 +66,7 @@ async function build(embedded = false, editor = false) {
       .replace("/*history-ui*/", () => fs.readFileSync("history.css", "utf8"))
       .replace("/*portable-ui*/", () => fs.readFileSync("portable.css", "utf8"))
       .replace("/*coverage-ui*/", () => fs.readFileSync("coverage.css", "utf8"))
+      .replace("/*problems-ui*/", () => fs.readFileSync("problems.css", "utf8"))
       .replace("/*street-css*/", () => fs.readFileSync("street.css", "utf8"))
       .replace("<!--street-ui-->", () => fs.readFileSync("street.html", "utf8"))
       .replaceAll("__VERSION__", version)

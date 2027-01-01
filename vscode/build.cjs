@@ -9,12 +9,12 @@ const manifest = {
   version,
   publisher: "arsenyyt908-byte",
   description:
-    "Walk through your code as a 3D city. Follow imports into the editor, export offline maps and replay Git history.",
+    "Find errors and warnings on a live 3D map. Walk your code, follow imports into the editor and replay Git history.",
   categories: ["Visualization", "Other"],
   keywords: [
     "code city",
     "git diff",
-    "git",
+    "diagnostics",
     "visualization",
     "luau",
     "lcov",
@@ -42,6 +42,11 @@ const manifest = {
         command: "codeworld.open",
         title: "CodeWorld: Open City",
         icon: "$(symbol-structure)",
+      },
+      {
+        command: "codeworld.problems",
+        title: "CodeWorld: Open Problem Map",
+        icon: "$(warning)",
       },
       {
         command: "codeworld.exportCity",
@@ -84,6 +89,11 @@ const manifest = {
       ],
       commandPalette: [{ command: "codeworld.openFolder", when: "false" }],
       "editor/context": [
+        {
+          command: "codeworld.problems",
+          when: "resourceScheme == file && isWorkspaceTrusted",
+          group: "navigation@92",
+        },
         {
           command: "codeworld.traceImports",
           when: "resourceScheme == file && isWorkspaceTrusted",

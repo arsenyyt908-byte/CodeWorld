@@ -12,6 +12,7 @@ export function setupArchives({
   load,
   pickPath,
   openCoverage,
+  openProblems,
 }) {
   const input = $("#zipFiles"),
     other = $("#otherZip"),
@@ -43,6 +44,8 @@ export function setupArchives({
     if (!files.length) return;
     if (files.length === 1 && /\.(?:info|lcov)$/i.test(files[0].name))
       return openCoverage(files[0]);
+    if (files.length === 1 && /\.json$/i.test(files[0].name))
+      return openProblems(files[0]);
     stop();
     if (
       files.length > 2 ||

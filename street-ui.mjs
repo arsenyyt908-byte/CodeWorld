@@ -132,9 +132,11 @@ export function streetView({
           : "FILE";
     const stats = [
       file.language,
-      profile
-        ? (file.size / 1024).toLocaleString() + " KiB"
-        : file.size.toLocaleString() + " bytes",
+      file.issues
+        ? count(file.errors, "error") + " · " + count(file.warnings, "warning")
+        : profile
+          ? (file.size / 1024).toLocaleString() + " KiB"
+          : file.size.toLocaleString() + " bytes",
     ];
     if (profile) stats.push("★ " + file.stars);
     else if (Number.isFinite(file.lines)) stats.push(count(file.lines, "line"));

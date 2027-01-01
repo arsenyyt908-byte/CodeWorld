@@ -2,9 +2,22 @@
 
 **Walk through your code as a 3D city.** Each file is a building. Folders form districts. Follow an import through the streets, open its source or see how the skyline changed across commits.
 
-**[Launch the demo](https://arsenyyt908-byte.github.io/CodeWorld/)** · **[Install in VS Code](https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city)** · [Offline VSIX 3.0.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.0.0/CodeWorld-3.0.0.vsix) · [Download the standalone HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html) · [Language catalog](LANGUAGES.md) · [Release notes](CHANGELOG.md) · [Русский](README.ru.md)
+**[Launch the demo](https://arsenyyt908-byte.github.io/CodeWorld/)** · **[Install in VS Code](https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city)** · [Offline VSIX 3.1.0](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.1.0/CodeWorld-3.1.0.vsix) · [Download the standalone HTML](https://github.com/arsenyyt908-byte/CodeWorld/releases/latest/download/CodeWorld.html) · [Language catalog](LANGUAGES.md) · [Release notes](CHANGELOG.md) · [Русский](README.ru.md)
 
 [**Explore 21 import examples**](https://arsenyyt908-byte.github.io/CodeWorld/examples.html) · [Watch the 35-second walkthrough](https://youtu.be/50AgW774-EE) · [VS Code in 29 seconds](https://youtube.com/shorts/DXFt10dlDAg) · [Offline Git reports](cli/README.md)
+
+## Which tower has two problems on the same line?
+
+[**Open the error**](https://arsenyyt908-byte.github.io/CodeWorld/#problems=eslint&file=routes%2Fplan.js&line=3&column=31&rule=no-undef) · [Jump to the warning](https://arsenyyt908-byte.github.io/CodeWorld/#problems=eslint&file=routes%2Fplan.js&line=3&column=12&rule=eqeqeq) · [Watch 10 seconds in 1080p60](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.1.0/CodeWorld-3.1.0-Problem-Map.mp4)
+
+[![The Night Transit problem map opens two findings on line 3 of routes/plan.js](docs/problems.webp)](https://arsenyyt908-byte.github.io/CodeWorld/#problems=eslint&file=routes%2Fplan.js&line=3&column=31&rule=no-undef)
+
+In Night Transit, ESLint flags `nightRoute` in column 31 and the `==` comparison in column 12. Both are on line 3. Use **‹** and **›** on the tower to switch between findings. Red means a file has an error, amber means warnings only, and blue means no problems were reported. Taller buildings have more findings.
+
+- **In VS Code**, place the cursor on a diagnostic and right-click **CodeWorld: Open Problem Map**. Use **Open at line** to select its exact range beside the map. To browse the workspace instead, run the command from **F1** with the cursor away from a problem. The map follows the diagnostics reported by VS Code. Language tools may check only open files.
+- **In a browser**, drop an [ESLint JSON report](https://eslint.org/docs/latest/use/formatters/#json) into the city or choose **ZIP / Report**. For a project with ESLint configured, add `--format json --output-file codeworld-eslint.json` to your usual ESLint command. The viewer also accepts `json-with-metadata`. Reports stay in the tab. Only the built-in problem example has a public share link.
+
+The map displays up to 3,500 files and 25,000 errors and warnings. Browser reports must be UTF-8 and at most 16 MiB. In larger workspaces, the extension prioritizes files with reported problems and marks a partial view. [How the editor handles local data](vscode/README.md#local-data-and-limits)
 
 [![Follow express.js to application.js and utils.js at street level](docs/street.webp)](https://arsenyyt908-byte.github.io/CodeWorld/#walk=lib%2Fexpress.js)
 
@@ -34,7 +47,7 @@ Local projects start with numbered labels. Enable **Show file paths** only if th
 
 ## Share a codebase as one offline HTML file
 
-[**Open CodeWorld’s own city**](https://arsenyyt908-byte.github.io/CodeWorld/city.html) · [Try an export with Luau](https://arsenyyt908-byte.github.io/CodeWorld/#imports=luau) · [Download the CLI](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.0.0/CodeWorld-CLI.cjs)
+[**Open CodeWorld’s own city**](https://arsenyyt908-byte.github.io/CodeWorld/city.html) · [Try an export with Luau](https://arsenyyt908-byte.github.io/CodeWorld/#imports=luau) · [Download the CLI](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.1.0/CodeWorld-CLI.cjs)
 
 Which file has the most direct importers? Open the city and switch to **Table view**. The table puts `data.mjs` first. Twenty files import it directly. Choose **Trace** to see another twelve that rely on it indirectly. This snapshot covers the 81 JavaScript files in [CodeWorld 2.8](https://github.com/arsenyyt908-byte/CodeWorld/tree/v2.8.0).
 
@@ -76,7 +89,7 @@ The last snapshot in this demo has 112 files. One changed without gaining or los
 
 **In VS Code**, install [CodeWorld](https://marketplace.visualstudio.com/items?itemName=arsenyyt908-byte.codeworld-city) and run **CodeWorld: Git Time Machine** in a trusted local repository. Pick a tower and choose **Open snapshot** to read its committed contents. You can also focus a folder in the city and press **Time Machine** to replay just that folder.
 
-**From a terminal**, download the [standalone CLI](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.0.0/CodeWorld-CLI.cjs) and run this inside your project with Git and Node.js 22 or newer.
+**From a terminal**, download the [standalone CLI](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.1.0/CodeWorld-CLI.cjs) and run this inside your project with Git and Node.js 22 or newer.
 
 ```sh
 node CodeWorld-CLI.cjs --timeline --steps 20 -o history.html
@@ -199,7 +212,7 @@ Turn on **Git heat** to see which files changed most often over the last 50 loca
 code --install-extension arsenyyt908-byte.codeworld-city
 ```
 
-For manual installation, [download the 3.0.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.0.0/CodeWorld-3.0.0.vsix), press **F1** and run **Extensions: Install from VSIX…**.
+For manual installation, [download the 3.1.0 VSIX](https://github.com/arsenyyt908-byte/CodeWorld/releases/download/v3.1.0/CodeWorld-3.1.0.vsix), press **F1** and run **Extensions: Install from VSIX…**.
 
 </details>
 
@@ -284,7 +297,7 @@ Use Node.js 22. Run `npm ci` followed by `npm run build`. Open `dist/index.html`
 
 `npm test` builds the app, runs the Node data tests and exercises desktop Chrome using controlled network responses. The default suite needs no live API access. Use `npm run test:online` to check Express and its history against GitHub. Set the environment variable `BROWSER_CHANNEL=msedge` to run the same tests in Edge. Both browser suites require the selected browser to be installed. Run `node test.cjs --preview` after a build to refresh the screenshot.
 
-Use `npm run test:cli` to test the self-contained report generator. Run `npm run demo:reports` with full history to rebuild the four public reports from pinned data. Run `npm run test:street` to check movement, street navigation, local privacy and MP4 export. Run `node comparison.test.cjs --online`, `node review.test.cjs --online` and `node folders.test.cjs --online` after a build for live GitHub comparisons, PR and folder checks. [Rebuild the VS Code snapshot](https://github.com/arsenyyt908-byte/CodeWorld/blob/v3.0.0/scripts/vscode-demo.cjs) from its public file tree. The browser and the extension share the snapshot comparison logic in `comparison.mjs`. Navigation lives in `flight.mjs`, the comparison controls in `revisions-ui.mjs`, and the local Git adapter in `vscode/git.js`.
+Use `npm run test:cli` to test the self-contained report generator. Run `npm run demo:reports` with full history to rebuild the four public reports from pinned data. Run `npm run test:street` to check movement, street navigation, local privacy and MP4 export. Run `node comparison.test.cjs --online`, `node review.test.cjs --online` and `node folders.test.cjs --online` after a build for live GitHub comparisons, PR and folder checks. [Rebuild the VS Code snapshot](https://github.com/arsenyyt908-byte/CodeWorld/blob/v3.1.0/scripts/vscode-demo.cjs) from its public file tree. The browser and the extension share the snapshot comparison logic in `comparison.mjs`. Navigation lives in `flight.mjs`, the comparison controls in `revisions-ui.mjs`, and the local Git adapter in `vscode/git.js`.
 
 Contributions welcome, particularly language-aware dependency parsers, accessible navigation and file-level CI annotations. Include a test fixture or a screenshot for visual changes.
 

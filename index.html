@@ -757,6 +757,7 @@
     /*impact-ui*/
     /*history-ui*/
     /*coverage-ui*/
+    /*problems-ui*/
     /*portable-ui*/
     /*street-css*/
   </style>
@@ -774,8 +775,8 @@
     <div id="actions">
       <button id="folder">Open folder</button>
       <input type="file" id="files" webkitdirectory hidden />
-      <button id="archive" aria-label="Open ZIP or LCOV, or compare two ZIPs" title="Open an LCOV report, one ZIP or two ZIPs to compare">ZIP / LCOV</button>
-      <input type="file" id="zipFiles" multiple accept=".zip,.info,.lcov,application/zip,application/x-zip-compressed" hidden />
+      <button id="archive" aria-label="Open a ZIP, LCOV or ESLint JSON report, or compare two ZIPs" title="Open ESLint JSON, LCOV, one ZIP or two ZIPs to compare">ZIP / Report</button>
+      <input type="file" id="zipFiles" multiple accept=".zip,.info,.lcov,.json,application/json,application/zip,application/x-zip-compressed" hidden />
       <input type="file" id="otherZip" accept=".zip,application/zip,application/x-zip-compressed" hidden />
       <button id="save"><span>Export </span>PNG ↓</button>
       <button id="saveCity" aria-label="Save offline HTML city" title="Save this view as an offline HTML city" hidden><span>Save </span>HTML ↓</button>
@@ -814,7 +815,7 @@
     >
   </header>
   <div id="dropZone" hidden>
-    <strong>Drop a ZIP or LCOV report</strong>
+    <strong>Drop a ZIP, LCOV or ESLint JSON report</strong>
     <span>Drop two ZIPs to compare versions</span>
     <small>LOCAL ONLY &nbsp; / &nbsp; NO UPLOAD</small>
   </div>
@@ -883,6 +884,17 @@
         <button id="coverageNext">Next file ↓</button>
       </div>
     </div>
+    <section id="problemSummary" aria-label="Problems" hidden>
+      <div id="problemMeters">
+        <button id="problemErrors" title="Browse errors"><b>0</b><span>Errors</span></button>
+        <button id="problemWarnings" title="Browse warnings"><b>0</b><span>Warnings</span></button>
+      </div>
+      <div id="problemStatus" role="status"></div>
+      <div id="problemActions">
+        <button id="openProblems">Problem list</button>
+        <button id="nextProblem">Next issue →</button>
+      </div>
+    </section>
     <div id="legend"></div>
     <section id="comparison" aria-label="Comparison results" hidden>
       <div id="refLabels"></div>
@@ -1066,6 +1078,23 @@
     ><select id="versions" hidden aria-label="Commit"></select
     ><span id="keys">Drag to orbit · Scroll to zoom · Click a tower</span>
   </footer>
+  <dialog id="problemDialog" aria-labelledby="problemTitle">
+    <button class="dismiss" id="closeProblems" aria-label="Close problem list">×</button>
+    <small id="problemOrigin"></small>
+    <h2 id="problemTitle">Problems</h2>
+    <div id="problemFilters">
+      <input type="search" id="problemQuery" placeholder="Find a file or rule…" aria-label="Filter by path, rule or message" />
+      <select id="problemSeverity" aria-label="Severity">
+        <option value="0">All levels</option>
+        <option value="2">Errors</option>
+        <option value="1">Warnings</option>
+      </select>
+    </div>
+    <div id="problemCount" role="status"></div>
+    <div id="problemRows"></div>
+    <button id="problemMore" hidden>Show more problems</button>
+    <small id="problemHint"></small>
+  </dialog>
   <dialog id="coverageDialog" aria-labelledby="coverageTitle" aria-describedby="coverageHint">
     <button class="dismiss" id="closeCoverage" aria-label="Close coverage list">×</button>
     <small>LCOV / LINE COVERAGE</small>
@@ -1321,6 +1350,11 @@
         id="scoreboard"
         style="white-space: pre-line; line-height: 1.75"
       ></div>
+      <section id="problemTools" hidden>
+        <button id="tryProblems">Try problem map</button>
+        <button id="loadProblems">Open ESLint JSON</button>
+        <input id="problemInput" type="file" accept=".json,application/json" hidden/>
+      </section>
       <section id="coverageTools" hidden>
         <button id="tryCoverage">Try test coverage</button>
         <button id="loadCoverage">Open LCOV</button>

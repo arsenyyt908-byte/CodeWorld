@@ -4,6 +4,7 @@ const path = require("node:path");
 const { randomBytes } = require("node:crypto");
 const { exportCity } = require("./export-city.js");
 const { attachCoverage } = require("./coverage.js");
+const { attachProblems } = require("./problems.js");
 const { scan, inside } = require("./scan.js");
 const { importLine } = require("../imports.mjs");
 const { MAX_SOURCE_BYTES } = require("../data.mjs");
@@ -74,9 +75,10 @@ exports.activate = (context) => {
   const register = (name, fn) =>
     context.subscriptions.push(vscode.commands.registerCommand(name, fn));
   register("codeworld.open", () => openCity());
+  register("codeworld.problems", () => openCity({ problems: true }));
   register("codeworld.exportCity", exportCity);
-  register("codeworld.openFolder", (uri) => openCity(uri));
-  register("codeworld.timeMachine", () => openCity(undefined, false, true));
+  register("codeworld.openFolder", (uri) => openCity({ selection: uri }));
+  register("codeworld.timeMachine", () => openCity({ playHistory: true }));
   register("codeworld.coverage", async () => {
     const [report] =
       (await vscode.window.showOpenDialog({
@@ -90,7 +92,7 @@ exports.activate = (context) => {
     if (!report) return;
     if (report.scheme !== "file")
       return vscode.window.showWarningMessage("Choose a local LCOV file.");
-    return openCity(undefined, false, false, report.fsPath);
+    return openCity({ coverageFile: report.fsPath });
   });
   register("codeworld.traceImports", (uri) => {
     const file = uri || vscode.window.activeTextEditor?.document.uri;
@@ -98,22 +100,32 @@ exports.activate = (context) => {
       return vscode.window.showInformationMessage(
         "Open a saved file inside a local workspace first.",
       );
-    return openCity(file, true);
+    return openCity({ selection: file, tracing: true });
   });
-  async function openCity(
+  async function openCity({
     selection,
     tracing = false,
     playHistory = false,
     coverageFile,
-  ) {
+    problems = false,
+  } = {}) {
     const roots = vscode.workspace.workspaceFolders;
     if (!roots?.length)
       return vscode.window.showInformationMessage("Open a folder first.");
+    // Capture the cursor before opening the webview changes the active tab.
+    const active = problems ? vscode.window.activeTextEditor : undefined;
+    const uri = active?.document.uri;
+    const origin =
+      uri?.scheme === "file" && active.selection?.active
+        ? { uri, position: active.selection.active }
+        : undefined;
+    const preferred = origin && vscode.workspace.getWorkspaceFolder(origin.uri);
     const folder = selection
       ? vscode.workspace.getWorkspaceFolder(selection)
-      : roots.length === 1
-        ? roots[0]
-        : await vscode.window.showWorkspaceFolderPick();
+      : preferred ||
+        (roots.length === 1
+          ? roots[0]
+          : await vscode.window.showWorkspaceFolderPick());
     if (!folder) return;
     if (folder.uri.scheme !== "file")
       return vscode.window.showErrorMessage("CodeWorld needs a local folder.");
@@ -143,7 +155,11 @@ exports.activate = (context) => {
     }
     const panel = vscode.window.createWebviewPanel(
       "codeworld",
-      (coverageFile ? "Coverage · " : "CodeWorld · ") + folder.name,
+      (problems
+        ? "Problems · "
+        : coverageFile
+          ? "Coverage · "
+          : "CodeWorld · ") + folder.name,
       vscode.ViewColumn.Active,
       {
         enableScripts: true,
@@ -157,8 +173,9 @@ exports.activate = (context) => {
       "utf8",
     );
     const nonce = randomBytes(20).toString("hex");
-    if (coverageFile) {
-      attachCoverage(panel, root, coverageFile);
+    if (coverageFile || problems) {
+      if (problems) attachProblems(panel, root, preferred ? origin : undefined);
+      else attachCoverage(panel, root, coverageFile);
       view.html = template.replaceAll("__CW_NONCE__", nonce);
       return panel;
     }

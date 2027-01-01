@@ -1,0 +1,299 @@
+{
+  "name": "Night Transit",
+  "local": true,
+  "files": [
+    {
+      "path": "board/clock.js",
+      "issues": [],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "path": "board/delay.js",
+      "issues": [
+        {
+          "level": 1,
+          "line": 2,
+          "column": 7,
+          "rule": "prefer-const",
+          "message": "'wait' is never reassigned. Use 'const' instead.",
+          "excerpt": "  let wait = minutes;"
+        },
+        {
+          "level": 1,
+          "line": 3,
+          "column": 15,
+          "rule": "eqeqeq",
+          "message": "Expected '===' and instead saw '=='.",
+          "excerpt": "  return wait == 0 ? 'On time' : wait + ' min';"
+        }
+      ],
+      "errors": 0,
+      "warnings": 2
+    },
+    {
+      "path": "board/platform.js",
+      "issues": [],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "path": "board/status.js",
+      "issues": [],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "path": "map/colors.js",
+      "issues": [],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "path": "map/grid.js",
+      "issues": [
+        {
+          "level": 2,
+          "line": 1,
+          "column": 44,
+          "rule": "no-dupe-keys",
+          "message": "Duplicate key 'rows'.",
+          "excerpt": "export const grid = { rows: 9, columns: 6, rows: 4 };"
+        }
+      ],
+      "errors": 1,
+      "warnings": 0
+    },
+    {
+      "path": "map/labels.js",
+      "issues": [
+        {
+          "level": 2,
+          "line": 3,
+          "column": 10,
+          "rule": "no-undef",
+          "message": "'name' is not defined.",
+          "excerpt": "  return name.toUpperCase();"
+        },
+        {
+          "level": 1,
+          "line": 2,
+          "column": 9,
+          "rule": "no-unused-vars",
+          "message": "'text' is assigned a value but never used.",
+          "excerpt": "  const text = station.name;"
+        }
+      ],
+      "errors": 1,
+      "warnings": 1
+    },
+    {
+      "path": "map/scale.js",
+      "issues": [],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "path": "map/tiles.js",
+      "issues": [],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "path": "routes/fare.js",
+      "issues": [
+        {
+          "level": 1,
+          "line": 1,
+          "column": 36,
+          "rule": "eqeqeq",
+          "message": "Expected '===' and instead saw '=='.",
+          "excerpt": "export const fare = stops => stops == 1 ? 2 : 4;"
+        }
+      ],
+      "errors": 0,
+      "warnings": 1
+    },
+    {
+      "path": "routes/merge.js",
+      "issues": [
+        {
+          "level": 2,
+          "line": 4,
+          "column": 3,
+          "rule": "no-undef",
+          "message": "'report' is not defined.",
+          "excerpt": "  report(merged.length);"
+        },
+        {
+          "level": 2,
+          "line": 4,
+          "column": 3,
+          "rule": "no-unreachable",
+          "message": "Unreachable code.",
+          "excerpt": "  report(merged.length);"
+        },
+        {
+          "level": 1,
+          "line": 2,
+          "column": 7,
+          "rule": "prefer-const",
+          "message": "'merged' is never reassigned. Use 'const' instead.",
+          "excerpt": "  let merged = [...a, ...b];"
+        }
+      ],
+      "errors": 2,
+      "warnings": 1
+    },
+    {
+      "path": "routes/night.js",
+      "issues": [],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "path": "routes/plan.js",
+      "issues": [
+        {
+          "level": 2,
+          "line": 3,
+          "column": 31,
+          "rule": "no-undef",
+          "message": "'nightRoute' is not defined.",
+          "excerpt": "  if (mode == 'night') return nightRoute(stops);"
+        },
+        {
+          "level": 2,
+          "line": 4,
+          "column": 10,
+          "rule": "no-undef",
+          "message": "'routes' is not defined.",
+          "excerpt": "  return routes.map(stop => stop.name);"
+        },
+        {
+          "level": 1,
+          "line": 2,
+          "column": 9,
+          "rule": "no-unused-vars",
+          "message": "'cache' is assigned a value but never used.",
+          "excerpt": "  const cache = new Map();"
+        },
+        {
+          "level": 1,
+          "line": 3,
+          "column": 12,
+          "rule": "eqeqeq",
+          "message": "Expected '===' and instead saw '=='.",
+          "excerpt": "  if (mode == 'night') return nightRoute(stops);"
+        }
+      ],
+      "errors": 2,
+      "warnings": 2
+    },
+    {
+      "path": "routes/window.js",
+      "issues": [],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "path": "signals/phase.js",
+      "issues": [],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "path": "signals/stop.js",
+      "issues": [],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "path": "signals/switch.js",
+      "issues": [
+        {
+          "level": 1,
+          "line": 2,
+          "column": 9,
+          "rule": "no-unused-vars",
+          "message": "'debug' is assigned a value but never used.",
+          "excerpt": "  const debug = false;"
+        }
+      ],
+      "errors": 0,
+      "warnings": 1
+    },
+    {
+      "path": "signals/timer.js",
+      "issues": [],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "path": "tickets/pass.js",
+      "issues": [
+        {
+          "level": 2,
+          "line": 1,
+          "column": 47,
+          "rule": "no-undef",
+          "message": "'now' is not defined.",
+          "excerpt": "export const isValid = pass => pass.expires > now;"
+        }
+      ],
+      "errors": 1,
+      "warnings": 0
+    },
+    {
+      "path": "tickets/price.js",
+      "issues": [],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "path": "tickets/print.js",
+      "issues": [],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "path": "vehicles/capacity.js",
+      "issues": [
+        {
+          "level": 2,
+          "line": 1,
+          "column": 29,
+          "rule": "no-undef",
+          "message": "'maxSeats' is not defined.",
+          "excerpt": "export const space = car => maxSeats - car.used;"
+        }
+      ],
+      "errors": 1,
+      "warnings": 0
+    },
+    {
+      "path": "vehicles/cars.js",
+      "issues": [],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "path": "vehicles/doors.js",
+      "issues": [],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "path": "vehicles/speed.js",
+      "issues": [],
+      "errors": 0,
+      "warnings": 0
+    }
+  ],
+  "problems": {
+    "errors": 8,
+    "warnings": 8,
+    "affected": 9
+  },
+  "problemExample": true
+}
